@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.5 – 22.12.2026
+
+- Barrierefreiheit nach Prüfung mit axe-core: Würfelseiten als Bild mit Namen, vorgelesene Namen beginnen mit dem sichtbaren Text (Bewegen, Stadtkarte, Kniffe), mehr Kontrast bei nicht nutzbaren Kniffen, unsichtbare Hauptüberschrift im Streifzug.
+
 ## 0.7.4 – 22.12.2026
 
 - Kampf im Querformat auf dem Handy: Kampfbild links, Würfel und Felder rechts. Vorher lag das Kampfbild außerhalb des Bildschirms.

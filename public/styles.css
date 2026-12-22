@@ -185,7 +185,7 @@ body.in-fight { overflow: hidden; overscroll-behavior: none; }
 .pouch .bar { width: 100%; }
 
 .tricks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.trick { min-height: 44px; border-radius: 10px; border: 1px solid var(--trick); background: transparent; color: #e8cdf5; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 4px 8px; font-size: .8rem; opacity: .45; text-align: left; }
+.trick { min-height: 44px; border-radius: 10px; border: 1px solid var(--trick); background: transparent; color: #e8cdf5; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 4px 8px; font-size: .8rem; opacity: .62; text-align: left; }
 .trick.ready { opacity: 1; background: var(--trick-bg); }
 .trick.active { box-shadow: 0 0 0 3px var(--gold); }
 .trick .cost { display: inline-flex; align-items: center; gap: 2px; }

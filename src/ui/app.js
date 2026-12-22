@@ -127,7 +127,8 @@ function setMsg(text) {
 
 /** Eine Würfelseite als Knopf oder Bild. */
 function faceTile(f, attrs = {}) {
-  return h(attrs.onclick ? 'button' : 'span', { class: 'face', 'aria-label': `${faceName(f)}. ${t(`face.${f.k}.desc`)}`, title: t(`face.${f.k}.desc`), ...attrs }, raw(dieArt(f.p, { kind: f.k })));
+  // Ohne Klick ist die Seite ein Bild mit Namen (role img), sonst ein Knopf.
+  return h(attrs.onclick ? 'button' : 'span', { class: 'face', role: attrs.onclick ? null : 'img', 'aria-label': `${faceName(f)}. ${t(`face.${f.k}.desc`)}`, title: t(`face.${f.k}.desc`), ...attrs }, raw(dieArt(f.p, { kind: f.k })));
 }
 
 function profile() {
@@ -176,6 +177,8 @@ function renderRun() {
   document.body.classList.toggle('in-fight', want === '#/zug/kampf');
   const screen = { map: renderMap, reward: renderReward, bench: renderBench, event: renderEvent, fight: renderFight }[s.phase] || renderEnd;
   screen();
+  // Jede Seite braucht eine Hauptüberschrift; im Streifzug ist sie unsichtbar (Ort des Kapitels).
+  if (!app.querySelector('h1')) app.firstElementChild.prepend(h('h1', { class: 'sr-only' }, `${t('app.title')}: ${t(`chapter.${chapterOf(s).id}`)}`));
   if (ui.stories.length) {
     app.firstElementChild.append(storyOverlay());
     app.querySelector('.story [autofocus]')?.focus();
@@ -519,7 +522,7 @@ function renderCity() {
         return h('button', {
           class: `spot${p.hardest[ch.id] != null ? ' done' : ''}${setout.chapter === ch.id ? ' sel' : ''}`,
           style: `left:${(at.x / 360) * 100}%;top:${(at.y / 300) * 100}%`,
-          'aria-label': `${t(`chapter.${ch.id}`)}. ${status(ch)}`,
+          'aria-label': `${i + 1}. ${t(`chapter.${ch.id}`)}. ${status(ch)}`,
           onclick: () => pick(ch.id),
         }, String(i + 1));
       })),
@@ -1104,7 +1107,8 @@ function renderFields(s, c, f) {
   for (let col = 0; col < c.story.columns; col++) {
     movs.push(h('button', {
       class: `field f-mov${col === f.col ? ' here' : ''}`, 'data-f': 'mov', 'data-to': col,
-      'aria-label': `${t('field.mov')}: ${t(`col.${col}`)}`,
+      // Der vorgelesene Name beginnt mit dem sichtbaren Text (WCAG 2.5.3).
+      'aria-label': `${col === f.col ? t('mov.here') : t(`col.${col}`)}: ${t('field.mov')}`,
       disabled: col === f.col,
       onclick: (ev) => onFieldTap(ev.currentTarget),
     }, col < f.col ? raw(icon('left')) : col > f.col ? raw(icon('right')) : raw(icon('paws')), h('span', { class: 'fname' }, col === f.col ? t('mov.here') : t(`col.${col}`))));
@@ -1124,10 +1128,11 @@ function renderTricks(s, f) {
     const ok = !err || (err === 'no_target' && tr.effect.target === 'column' && f.pouch >= cost && f.enemies.length > 0);
     return h('button', {
       class: `trick${ok ? ' ready' : ''}${ui.targeting === tr.id ? ' active' : ''}`,
-      'aria-label': `${t(`trick.${tr.id}`)}, ${cost}: ${t(`trick.${tr.id}.desc`)}`,
       title: t(`trick.${tr.id}.desc`),
       onclick: () => onTrick(tr, err, cost),
-    }, h('b', {}, t(`trick.${tr.id}`)), h('span', { class: 'cost' }, raw(icon('pouch')), String(cost)));
+    }, h('b', {}, t(`trick.${tr.id}`)), h('span', { class: 'cost' }, raw(icon('pouch')), String(cost)),
+    // Name = sichtbarer Text plus Beschreibung (WCAG 2.5.3)
+    h('span', { class: 'sr-only' }, `: ${t(`trick.${tr.id}.desc`)}`));
   }));
 }
 
