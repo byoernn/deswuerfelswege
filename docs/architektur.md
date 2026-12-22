@@ -1,6 +1,6 @@
 # Des Würfels Wege – Architektur
 
-Stand: 22.12.2026 · Status: M3 Inhalte gebaut am 22.12.2026 · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: M4 Kapitel 2 und 3 gebaut am 22.12.2026 · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 „Des Würfels Wege“ ist eine Einzelspieler-App ohne Server für Würfel-Abenteuer in mehreren Geschichten. Die erste Geschichte heißt „Kleiner Wurf“. Es nutzt aus dem TrueGames CoreService nur die Client-Bibliothek mit `LocalRoom`, um einen Streifzug zu speichern und fortzusetzen. Regeln, Bildschirme und Inhalte stehen in [spiel.md](spiel.md). Die [Architektur von truegames-core](https://github.com/byoernn/truegames-core/blob/main/docs/architektur.md) beschreibt den Kern.
 
@@ -106,7 +106,7 @@ beute k  = stream(master, "loot", k)
 
 `stream` ist ein Hash aus den Teilen, der einen `mulberry32`-Generator startet, wie `stepRng` im Kern. Der Kern übergibt weiterhin seinen Generator. Das Plugin nutzt ihn nur in `setup` für den Haupt-Startwert eines normalen Streifzugs (Entscheidung D3).
 
-### Stand M3 im Code
+### Stand M4 im Code
 
 | Datei | Inhalt |
 | --- | --- |
@@ -126,6 +126,8 @@ Der Stand hat eine **Phase**: `map` (Weg), `fight` (Kampf), `reward` (Belohnung)
 Der **Planer** prüft für jede Zielspalte jede Verteilung der übrigen Würfel auf Angriff, Deckung und Kniff (höchstens 3⁴ Fälle). Er bewertet den Stand nach dem Gegnerzug: Schaden an Gegnern, besiegte Gegner, verlorene Leben, Gift, Beutel. Seine Gewichte stehen im Code, weil sie zum Bot gehören und nicht zum Spiel.
 
 Fundstücke und Erschwernisse sind Daten mit einer Art (`type`) und einem Wert (`n`). Der Code kennt nur die Arten (`RELIC_TYPES`, `HARD_TYPES` in `mods.js`). Neue Fundstücke einer bekannten Art brauchen keinen Code. Dasselbe gilt für Kniffe (`EFFECTS`), Eigenschaften (`TRAITS`) und Wirkungen in Ereignissen (`EVENT_EFFECTS`).
+
+Neue Absichten in M4: `summon` (Rufen, Feld `id` im Muster), `swap`, `stick` (Liste `fight.stuck` mit `Würfel:Seite`), `steal`, `venom` (Gift auf der Figur in `fight.venom`). Neue Zufallsströme in M4: `summon` und `stick`. Kapitel haben ein Feld `level` (1 bis 3) für die Stadtkarte.
 
 Neue Zufallsströme in M3: `start` (leere Seiten der Schwierigkeit), `relic` (Fundstück nach Kampf `k`), `event` (Ereignis an einem Knoten), `eventfx` (Zufall in der Wirkung einer Wahl), `echo` (Neuwurf eines Echo-Würfels).
 
@@ -250,6 +252,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`.
 | Aufbruch | Bildschirm vor dem Streifzug: Rolle, Schwierigkeit, Übung |
 | Eigenschaft | Dauerhafte Regel einer Rolle, zum Beispiel „Jede Bewegung gibt 2 Deckung“ |
 | Erschwernis | Regel einer Stufe der Schwierigkeit, zum Beispiel „Gegner haben 10 % mehr Leben“ |
+| Stadtkarte | Bildschirm `#/karte`: Wahl des Kapitels mit Stand, Schwierigkeit und besten Punkten |
 | Ereignis | Knoten mit 2 oder 3 Wahlen; eine Wahl ändert Leben, Seiten oder Fundstücke |
 | Gelenk (Bone) | Gruppe in einer Figur mit eigenem Drehpunkt; eine CSS-Animation dreht oder verschiebt sie |
 | Geschichtskarte | Bild mit kurzem Text vor dem Streifzug, bei jedem neuen Abschnitt und vor jedem Wächter |

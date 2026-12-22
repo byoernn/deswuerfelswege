@@ -4,7 +4,7 @@ import { stream, pick } from './random.js';
 import { relic, hard, trait } from './mods.js';
 
 export const FIELDS = ['atk', 'def', 'mov', 'trick'];
-export const INTENTS = ['strike', 'aim', 'sweep', 'side', 'armor', 'lurk', 'web'];
+export const INTENTS = ['strike', 'aim', 'sweep', 'side', 'armor', 'lurk', 'web', 'summon', 'swap', 'stick', 'steal', 'venom'];
 export const ATTACKS = ['strike', 'aim', 'sweep', 'side'];
 export const EFFECTS = ['damage', 'heal', 'mult', 'bash', 'guard', 'lure', 'pepper', 'whirl', 'shadow', 'nettle', 'chamomile', 'bittertea'];
 export const TRAITS = ['none', 'keepBlock', 'moveBlock', 'poisonSlow'];
@@ -47,17 +47,29 @@ export function startFight(c, s, group, scale) {
     web: false,
     firstAtk: relic(c, s, 'firstAtk'),
     dodge: false,
+    venom: 0,
+    stuck: [],
+    secScale: scale,
+    nextUid: group.length,
     dice: [],
     enemies: group.map((g, i) => {
-      const d = enemyDef(c, g.id);
-      const k = d.guardian ? 1 : scale;
-      const hpK = 1 + hard(c, s, 'enemyHp') + (d.guardian ? hard(c, s, 'guardianHp') : 0);
-      const hp = Math.round(d.hp * k * hpK);
-      return { uid: i, id: d.id, col: g.col, w: d.width, hp, max: hp, block: 0, step: pick(r, d.pattern.length), scale: k * dmg, intent: null, lurk: false, poison: relic(c, s, 'startPoison') };
+      const e = newEnemy(c, s, g.id, g.col, scale, i);
+      e.step = pick(r, enemyDef(c, g.id).pattern.length);
+      return e;
     }),
   };
   s.fight.pouch = Math.min(s.fight.pouchMax, relic(c, s, 'startPouch'));
   startTurn(c, s);
+}
+
+/** Gegner aus den Inhalten mit Leben und Schaden für Abschnitt und Schwierigkeit. */
+function newEnemy(c, s, id, col, scale, uid) {
+  const d = enemyDef(c, id);
+  const k = d.guardian ? 1 : scale;
+  const hpK = 1 + hard(c, s, 'enemyHp') + (d.guardian ? hard(c, s, 'guardianHp') : 0);
+  const hp = Math.round(d.hp * k * hpK);
+  const dmg = 1 + hard(c, s, 'enemyDmg');
+  return { uid, id: d.id, col, w: d.width, hp, max: hp, block: 0, step: 0, scale: k * dmg, intent: null, lurk: false, poison: relic(c, s, 'startPoison') };
 }
 
 function startTurn(c, s) {
@@ -74,7 +86,9 @@ function startTurn(c, s) {
   for (const e of f.enemies) {
     const d = enemyDef(c, e.id);
     const p = d.pattern[e.step % d.pattern.length];
-    e.intent = p.n != null ? { k: p.k, n: Math.round(p.n * e.scale) } : { k: p.k };
+    // Gift auf Pip wächst nicht mit dem Abschnitt, weil es sich über mehrere Züge aufsummiert.
+    const k = p.k === 'venom' ? 1 : e.scale;
+    e.intent = p.n != null ? { k: p.k, n: Math.max(1, Math.round(p.n * k)) } : p.id ? { k: p.k, id: p.id } : { k: p.k };
     e.step += 1;
   }
   roll(s);
@@ -83,8 +97,10 @@ function startTurn(c, s) {
 function setFace(s, i, idx) {
   const d = s.fight.dice[i];
   d.face = idx;
-  d.k = s.set[i][idx].k;
-  d.p = s.set[i][idx].p;
+  // Kleben: Die Seite zählt in diesem Kampf als Leer.
+  const stuck = s.fight.stuck.includes(`${i}:${idx}`);
+  d.k = stuck ? 'empty' : s.set[i][idx].k;
+  d.p = stuck ? 0 : s.set[i][idx].p;
 }
 
 export function roll(s) {
@@ -212,7 +228,7 @@ export function trickError(c, s, m) {
     case 'lure': return f.lure !== null ? 'already_active' : null;
     case 'whirl': return whirlTargets(f).length === 0 ? 'no_target' : null;
     case 'shadow': return f.dodge ? 'already_active' : null;
-    case 'chamomile': return s.hp >= s.maxHp && !f.dice.some((d) => d.trapped && d.at === null) ? 'full_life' : null;
+    case 'chamomile': return s.hp >= s.maxHp && !f.venom && !f.dice.some((d) => d.trapped && d.at === null) ? 'full_life' : null;
     case 'bittertea': return !f.enemies.some((e) => e.poison > 0) ? 'no_poison' : null;
     default: return null;
   }
@@ -292,6 +308,7 @@ export function trick(c, s, m, events) {
     case 'chamomile':
       heal(s, fx.n, events);
       for (const d of f.dice) d.trapped = false;
+      f.venom = 0;
       break;
     case 'bittertea': for (const e of f.enemies) if (e.poison > 0) poisonEnemy(e, e.poison, events); break;
     default: fail('bad_trick');
@@ -326,6 +343,46 @@ export function threatAt(f, col) {
   return f.enemies.reduce((sum, e) => sum + threat(e, col, f), 0);
 }
 
+/** Rufen: Ein neuer Gegner erscheint in der ersten freien Spalte, die zufällig gewählt wird. */
+function summon(c, s, e, events) {
+  const f = s.fight;
+  const free = [];
+  for (let col = 0; col < c.story.columns; col++) if (!enemyAt(f, col)) free.push(col);
+  if (!free.length) {
+    events.push({ e: 'summonFail', uid: e.uid, id: e.id });
+    return;
+  }
+  const col = free[pick(stream(s.master, 'summon', s.fightNo, f.turn, e.uid), free.length)];
+  const n = newEnemy(c, s, e.intent.id, col, f.secScale, f.nextUid++);
+  f.enemies.push(n);
+  events.push({ e: 'summon', uid: n.uid, id: n.id, col, by: e.id });
+}
+
+/** Wechseln: Der Gegner rückt 1 Spalte auf die Figur zu und tauscht mit einem schmalen Nachbarn. */
+function swap(f, e, events) {
+  if (e.w !== 1) return;
+  const dir = e.col < f.col ? 1 : e.col > f.col ? -1 : e.col > 0 ? -1 : 1;
+  const to = e.col + dir;
+  if (to < 0 || to > 2) return;
+  const other = enemyAt(f, to);
+  if (other && other.w !== 1) return;
+  if (other) other.col = e.col;
+  const from = e.col;
+  e.col = to;
+  events.push({ e: 'swap', uid: e.uid, id: e.id, from, to, with: other?.id ?? null });
+}
+
+/** Kleben: Eine zufällige Seite, die noch zählt, wird für diesen Kampf Leer. */
+function stick(s, e, events) {
+  const f = s.fight;
+  const open = [];
+  s.set.forEach((die, i) => die.forEach((fc, j) => { if (fc.k !== 'empty' && !f.stuck.includes(`${i}:${j}`)) open.push([i, j]); }));
+  if (!open.length) return;
+  const [i, j] = open[pick(stream(s.master, 'stick', s.fightNo, f.turn, e.uid), open.length)];
+  f.stuck.push(`${i}:${j}`);
+  events.push({ e: 'stick', uid: e.uid, id: e.id, die: i, face: j });
+}
+
 /** Gegnerzug, Gift, neue Runde. Liefert true, wenn die Figur noch steht. */
 export function endTurn(c, s, events) {
   const f = s.fight;
@@ -345,6 +402,25 @@ export function endTurn(c, s, events) {
     } else if (k === 'armor') e.block = n;
     else if (k === 'lurk') e.lurk = true;
     else if (k === 'web' && !relic(c, s, 'noWeb')) f.web = true;
+    else if (k === 'summon') summon(c, s, e, events);
+    else if (k === 'swap') swap(f, e, events);
+    else if (k === 'stick') stick(s, e, events);
+    else if (k === 'steal') {
+      const lost = Math.min(f.pouch, n);
+      f.pouch -= lost;
+      events.push({ e: 'steal', uid: e.uid, id: e.id, n: lost, pouch: f.pouch });
+    } else if (k === 'venom') {
+      f.venom += n;
+      events.push({ e: 'venom', uid: e.uid, id: e.id, n, venom: f.venom });
+    }
+    if (s.hp === 0) return false;
+  }
+  // Gift auf der Figur: Schaden durch die Deckung, sinkt dann um 1.
+  if (f.venom > 0) {
+    const n = f.venom;
+    f.venom -= 1;
+    s.hp = Math.max(0, s.hp - n);
+    events.push({ e: 'hurt', uid: null, n, blocked: 0, hp: s.hp, via: 'venom' });
     if (s.hp === 0) return false;
   }
   // Kräuterkundler: Gift sinkt nur in jedem zweiten Zug.

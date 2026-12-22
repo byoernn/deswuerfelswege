@@ -1,6 +1,6 @@
 # Des Würfels Wege: Kleiner Wurf – Spielbeschreibung
 
-Stand: 22.12.2026 · Status: abgenommen (M0) am 22.12.2026; M1, M2 und M3 gebaut; Markenrecherche offen · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: abgenommen (M0) am 22.12.2026; M1 bis M4 gebaut; Markenrecherche offen · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 „Des Würfels Wege“ ist eine App für rundenbasierte Würfel-Abenteuer. Die erste Geschichte heißt „Kleiner Wurf“. Sie ist ein Würfel-Abenteuer für eine Hand im Hochformat. Du spielst ein kleines Tier, das im Lager einer Schenke wohnt und auf Streifzüge durch eine mittelalterliche Stadt geht. In jedem Zug würfelst du fünf Würfel und ziehst jeden mit dem Daumen auf ein Aktionsfeld. Gegner zeigen vorher, was sie vorhaben. Ein Streifzug dauert 10 bis 15 Minuten.
 
@@ -182,10 +182,11 @@ Jeder Gegner zeigt über sich ein Symbol mit Zahl und einen Pfeil auf die Zielsp
 | Seitenhieb N | Doppelpfeil | N Schaden in den Nachbarspalten, nicht in der eigenen. |
 | Panzern N | Schild | Der Gegner bekommt N Deckung bis zu seinem nächsten Zug. |
 | Lauern | Sanduhr | Nichts. Der nächste Angriff macht doppelten Schaden. |
-| Rufen | Glocke | Ein neuer Gegner erscheint in einer freien Spalte. |
-| Wechseln | Pfeile | Der Gegner tauscht die Spalte mit einem Nachbarn. |
-| Kleben | Tropfen | Eine zufällige Würfelseite wird für diesen Kampf zu „Leer“. |
+| Rufen | Glocke | Ein neuer Gegner erscheint in einer zufälligen freien Spalte. Ohne freie Spalte passiert nichts. |
+| Wechseln | Pfeile | Der Gegner rückt 1 Spalte auf die Figur zu und tauscht mit einem schmalen Nachbarn. Breite Gegner wechseln nie. |
+| Kleben | Tropfen | Eine zufällige Würfelseite zählt bis zum Kampfende als „Leer“. Der Würfelsatz selbst bleibt gleich. |
 | Stibitzen N | Hand | Der Beutel verliert N. |
+| Gift N | Tropfen mit Blase | Die Figur bekommt N Gift. Gift macht am Ende des Gegnerzugs Schaden durch die Deckung und sinkt dann um 1. N wächst nicht mit dem Abschnitt. Kamille heilt es. |
 | Netz | Netz | Im nächsten Zug ist 1 Würfel gefangen und lässt sich nur auf Bewegung legen. |
 
 Jeder Gegner hat ein **Muster**: eine feste Folge von Absichten oder eine gewichtete Auswahl. Der Zufall dafür kommt aus dem Startwert (Kapitel 9). Langes Drücken auf einen Gegner zeigt sein Muster als kurzen Text.
@@ -296,8 +297,8 @@ Jeder Gegner ist ein Datensatz: Leben, Muster, Eigenschaften, Spaltenbreite. Jed
 | Kapitel | Gegner | Wächter | Besonderheit |
 | --- | --- | --- | --- |
 | 1 Die Schenke | Kakerlake, Kellerspinne, Weinfliegen-Schwarm, Mausefalle, Holzwurm | Die Fassspinne (Lager), Die Gans (Küche), Mauz, die Schankkatze (3 Spalten) | Lernt Schlag, Zielen, Panzern, Netz. Die Mausefalle bewegt sich nie und „lauert“. |
-| 2 Der Krämerladen | Motte, Silberfischchen, Aufziehsoldat, Wollknäuel, Schlagfalle | Der Hofhahn, Das Wiegegewicht (2 Spalten), Der Wachhund (3 Spalten) | Rufen, Stibitzen, Wechseln |
-| 3 Die Kanalisation | Egel, Flusskrebs, Schlammaal, Wasserratte, Schnecke | Der Krebs (2 Spalten), Der Aal-Knoten, Die alte Kröte (3 Spalten) | Gift, Kleben, Fegen |
+| 2 Der Krämerladen | Motte, Silberfischchen, Aufziehsoldat, Wollknäuel, Schlagfalle; Elite: Zinnritter | Der Hofhahn (2 Spalten), Das Wiegegewicht (2 Spalten), Bello, der Wachhund (3 Spalten) | Rufen, Stibitzen, Wechseln |
+| 3 Die Kanalisation | Egel, Flusskrebs, Schlammaal, Wasserratte, Schnecke; Elite: Panzerschnecke | Der Krebs (2 Spalten), Der Aal-Knoten (2 Spalten), Die alte Kröte (3 Spalten) | Gift auf die Figur, Kleben, Fegen |
 
 Version 1 hat 15 Gegner, 3 Elite-Varianten und 9 Wächter. Das Logbuch zeigt jeden Gegner, sobald er einmal begegnet ist. Das ist eine Sammlung, keine Freischaltung.
 
@@ -309,7 +310,7 @@ Eine Rolle ist die Ausrüstung, mit der die Figur losgeht. Sie bestimmt Leben, S
 | --- | --- | --- | --- | --- |
 | Nadelfechter | 32 | 5 Würfel mit Zahlseiten 1–6 | Keine. Gut zum Lernen. | Nadelstich (7): 8 Schaden in einer wählbaren Spalte · Brotkrume (10): 8 Leben · Ausfall (14): nächster Angriff ×3 |
 | Knopfträger | 34 | 5 Würfel; auf 2 davon sind die Seiten 1 und 2 Anker mit 3 Augen | 25 % der Deckung bleiben am Zugende | Rempeln (8): Schaden in Höhe der Deckung · Topfdeckel (12): 10 Deckung für 2 Züge · Köder (6): Zielen-Absichten treffen die Mitte |
-| Huscher | 25 | 5 Würfel; auf 2 davon ist die Seite 1 ein Sprung | Jede Bewegung gibt 2 Deckung | Pfefferkorn (6): alle Absichten −2 in diesem Zug · Wirbel (9): 5 Schaden in jeder Spalte, die du in diesem Zug besucht hast · Schattensprung (12): der nächste Angriff auf die Figur geht daneben |
+| Huscher | 26 | 5 Würfel; auf 2 davon ist die Seite 1 ein Sprung | Jede Bewegung gibt 2 Deckung | Pfefferkorn (6): alle Absichten −2 in diesem Zug · Wirbel (9): 5 Schaden in jeder Spalte, die du in diesem Zug besucht hast · Schattensprung (12): der nächste Angriff auf die Figur geht daneben |
 | Kräuterkundler | 30 | 5 Würfel; auf 2 davon sind die Seiten 2 und 3 Gift mit 2 und 3 Augen | Gift sinkt nur jeden zweiten Zug | Brennnessel (8): 3 Gift auf alle · Kamille (6): 6 Leben, Kleben entfernen · Bittertee (13): Gift auf allen Gegnern verdoppeln |
 
 ### Schwierigkeit
@@ -575,7 +576,7 @@ test/         Regeln, Inhalte, Plugin, Simulation, E2E
    - Fragen für den Test: Ist Ziehen oder Tippen angenehmer? Liest man die Absichten und die Gefahr auf einen Blick? Ist der Beutel zu langsam?
 3. **M2** Kapitel 1 komplett: Lager als Startbildschirm, Weg, 3 Abschnitte, Belohnungen, Aufkleben, Werkbank, Wächter, Speichern und Fortsetzen. Bot und Simulation. Gebaut am 22.12.2026, Stand siehe unten.
 4. **M3** Inhalte: 4 Rollen, 12 Seitenarten, etwa 30 Fundstücke, Ereignisse, Schwierigkeit 0 bis 10, Logbuch, Andenken. Balancing in den Zielspannen. Gebaut am 22.12.2026, Stand siehe unten.
-5. **M4** Kapitel 2 und 3: Krämerladen und Kanalisation mit Gegnern und Wächtern. Stadtkarte.
+5. **M4** Kapitel 2 und 3: Krämerladen und Kanalisation mit Gegnern und Wächtern. Stadtkarte. Gebaut am 22.12.2026, Stand siehe unten.
 6. **M5** Täglicher Streifzug, Aussehen, Ton, Anleitung, Barrierefreiheit, Texte auf Deutsch und Englisch.
 7. **M6** Katalogreif (Version 1): PWA offline, Datenschutzhinweis, `truegames.progress`, Screenshots, Kuratierungs-Checkliste.
 
@@ -622,7 +623,7 @@ Wahlquote der Seitenarten beim Planer: Fegen 72 %, Doppelt 65 %, Anker 47 %, Gif
 | Andenken | Spinnfaden (Fassspinne), Gänsefeder (Gans), Katzenhaar (Mauz) im Regal des Lagers |
 | Geschichte | Geschichtskarten mit Bild und Text: Beginn des Kapitels, jeder Abschnitt, jeder Wächter. Szenenbilder für Lager, Küche, Schankraum und die 5 Ereignisse; Pip mit dem Zubehör jeder Rolle. Im Kampf liegt die Szene des Abschnitts blass hinter der Arena. Das Ende zeigt Pip im Nest. Die Texte stehen in `src/i18n` unter `story.*`. |
 | Gegner | Leben und Schaden pro Abschnitt: Lager ×1,1, Küche ×1,5, Schankraum ×2,0 |
-| Fehlt noch | Stadtkarte, Kapitel 2 und 3, Absichten Rufen, Wechseln, Kleben, Stibitzen (M4); täglicher Streifzug, Info, Ton (M5) |
+| Fehlt noch | Täglicher Streifzug, Info, Ton (M5) |
 
 Simulation mit 2.000 Streifzügen je Rolle, Kapitel 1 (`node tools/sim.mjs 2000 planer schenke alle 0`):
 
@@ -650,5 +651,43 @@ Simulation mit 2.000 Streifzügen je Rolle, Kapitel 1 (`node tools/sim.mjs 2000 
 6. Knopfträger hat 34 statt 36 Leben, Huscher 25 statt 26.
 7. Jede Stufe der Schwierigkeit gibt am Ende 200 Punkte mehr.
 8. Namen und Wirkungen der 30 Fundstücke und der 5 Ereignisse.
+
+### Stand M4 (22.12.2026)
+
+| Teil | Stand M4 |
+| --- | --- |
+| Kapitel | Die Schenke, Der Krämerladen, Die Kanalisation, je 3 Abschnitte mit Wächtern |
+| Stadtkarte | Bildschirm `#/karte` mit Karte der Stadt, 3 Orten, Stand, Schwierigkeit und besten Punkten. Lager → Stadtkarte → Aufbruch |
+| Gegner | 18 neue: je 5 Gegner, 1 Elite, 3 Wächter pro Kapitel (Kapitel 5) |
+| Absichten | Neu: Rufen, Wechseln, Kleben, Stibitzen, Gift auf die Figur (Kapitel 3) |
+| Ereignisse | Je 4 neue in Kapitel 2 und 3, insgesamt 13 |
+| Texte | Geschichtskarten, Wächter-Auftritte und Ende je Kapitel |
+| Grafik | Neuer Cartoon-Stil für alle Kapitel: Tinte, Fell, Glanzaugen, Texturen, Bones |
+| Abschnitts-Skalen | Schenke 1,1 / 1,5 / 2,0 · Krämerladen 1,5 / 2,05 / 2,65 · Kanalisation 1,45 / 1,95 / 2,35 |
+
+Simulation mit 600 Streifzügen je Rolle und Kapitel, Planer, Schwierigkeit 0:
+
+| Rolle | Schenke | Krämerladen | Kanalisation |
+| --- | --- | --- | --- |
+| Nadelfechter | 78,7 % | 70,0 % | 65,5 % |
+| Knopfträger | 85,0 % | 70,0 % | 55,7 % |
+| Huscher | 74,5 % | 45,2 % | 36,8 % |
+| Kräuterkundler | 79,8 % | 78,0 % | 67,0 % |
+| **Ziel** | 70–85 % | zwischen 1 und 3 | 45–65 % |
+
+- Planer, Schenke, Stufe 10: 8,3 bis 10,5 % (Ziel 5–20 %). Kanalisation, Stufe 10: 1 bis 5 %.
+- Einsteiger, Schenke: Nadelfechter 18,5 %, Knopfträger 19,3 %, Kräuterkundler 31,3 %, Huscher 49,5 % (Ziel 20–40 %).
+- Median Züge pro Streifzug: Schenke 48–53, Krämerladen 63–73, Kanalisation 53–59. Im Krämerladen liegen 3 Rollen knapp über 70.
+- **Abweichung:** Der Huscher fällt in Kapitel 2 und 3 um 25 bis 33 Prozentpunkte ab (Ziel höchstens 15). Gift auf die Figur, Wechseln und Wächter mit 3 Spalten treffen ihn, obwohl er ausweicht.
+
+**Vorschläge zur Entscheidung (M4).** Diese Punkte habe ich selbst festgelegt:
+
+1. Gift auf die Figur ist eine neue Absicht. Sie wächst nicht mit dem Abschnitt. Kamille heilt sie.
+2. Wechseln rückt auf die Figur zu. Breite Gegner wechseln nie.
+3. Der Wachhund heißt „Bello“.
+4. Elite-Gegner: Zinnritter (Kapitel 2) und Panzerschnecke (Kapitel 3).
+5. Huscher hat 26 statt 25 Leben.
+6. Namen und Wirkungen der 8 neuen Ereignisse und 6 Andenken.
+7. Für den Huscher in Kapitel 2 und 3 gibt es 2 Möglichkeiten: ein eigener Kniff gegen Gift oder mehr Leben. Ich schlage vor, das erst nach dem Test mit Personen zu entscheiden.
 
 Danach als Updates: Jahrmarkt, Uhrturm, Schloss, Schatzkammer, weitere Rollen und Seitenarten. Danach weitere Geschichten in anderen Welten in derselben App.

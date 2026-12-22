@@ -98,6 +98,11 @@ body.in-fight { overflow: hidden; overscroll-behavior: none; }
 .intent.k-armor { background: #b9c4cc; }
 .intent.k-lurk { background: #d9b38c; }
 .intent.k-web { background: #e9dcc4; }
+.intent.k-summon { background: #f2c45a; }
+.intent.k-swap { background: #c8b4e0; }
+.intent.k-stick { background: #a8d4e0; }
+.intent.k-steal { background: #e0a878; }
+.intent.k-venom { background: #9ad04a; color: #14200a; }
 .intent.lurking { box-shadow: 0 0 0 2px var(--ink); }
 .intent small { font-weight: 700; }
 .enemy { border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
@@ -394,6 +399,58 @@ a.btn.primary { color: #2a1a08; }
 @keyframes g-tumble { 0%, 100% { transform: translate(0, 0) rotate(0); } 40% { transform: translate(34px, 0) rotate(90deg); } 55% { transform: translate(38px, 0) rotate(90deg); } 85% { transform: translate(0, 0) rotate(0); } }
 .a-wax { animation: g-wax 4s ease-in infinite; }
 @keyframes g-wax { 0% { transform: scale(.3); } 60% { transform: translate(0, 8px) scale(1, 1.4); } 100% { transform: translate(0, 10px) scale(1, 1.5); } }
+/* Kapitel 2 und 3 (M4) */
+.a-mflap { animation: g-mflap .5s ease-in-out infinite; } .a-mflap.m2 { animation-delay: .06s; }
+@keyframes g-mflap { 50% { transform: scale(.55, .95); } }
+.a-hover { animation: g-hover 2.4s ease-in-out infinite; }
+@keyframes g-hover { 50% { transform: translate(0, -5px); } }
+.a-scurry { animation: g-scurry 2.2s ease-in-out infinite; }
+@keyframes g-scurry { 0%, 40%, 100% { transform: translate(0, 0); } 48% { transform: translate(-5px, 1px) rotate(-4deg); } 58% { transform: translate(4px, -1px) rotate(3deg); } 66% { transform: translate(0, 0); } }
+.a-key { animation: g-key 1.6s linear infinite; }
+@keyframes g-key { 0%, 100% { transform: scale(1, 1); } 25% { transform: scale(1, .2); } 50% { transform: scale(1, -1); } 75% { transform: scale(1, -.2); } }
+.a-march { animation: g-march 1.3s ease-in-out infinite; }
+@keyframes g-march { 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+.a-roll { animation: g-roll 4s linear infinite; }
+@keyframes g-roll { to { transform: rotate(-360deg); } }
+.a-hop { animation: g-hop 1.8s ease-in-out infinite; }
+@keyframes g-hop { 0%, 100% { transform: scale(1.06, .94); } 15% { transform: scale(1); } 40% { transform: translate(0, -12px) scale(.96, 1.05); } 62% { transform: scale(1); } 70% { transform: scale(1.1, .88); } }
+.a-tilt { animation: g-tilt 1.8s ease-in-out infinite; }
+@keyframes g-tilt { 0%, 100% { transform: rotate(0); } 70% { transform: rotate(-5deg); } 80% { transform: rotate(3deg); } }
+.a-crow { animation: g-crow 4.4s ease-in-out infinite; }
+@keyframes g-crow { 0%, 55%, 100% { transform: rotate(0); } 64%, 80% { transform: rotate(14deg); } 88% { transform: rotate(-2deg); } }
+.a-beak { animation: g-beak 4.4s ease-in-out infinite; }
+@keyframes g-beak { 0%, 60%, 86%, 100% { transform: rotate(0); } 66%, 80% { transform: rotate(-22deg); } }
+.a-wag { animation: g-wag .9s ease-in-out infinite; }
+@keyframes g-wag { 50% { transform: rotate(14deg); } }
+.a-wiggle { animation: g-wiggle 1.8s ease-in-out infinite; }
+.a-wiggle.w1 { animation-delay: -.2s; } .a-wiggle.w2 { animation-delay: -.4s; } .a-wiggle.w3 { animation-delay: -.6s; } .a-wiggle.w4 { animation-delay: -.8s; }
+@keyframes g-wiggle { 25% { transform: rotate(7deg); } 75% { transform: rotate(-7deg); } }
+.a-pinch { animation: g-pinch 2.1s ease-in-out infinite; } .a-pinch.p2 { animation-duration: 2.6s; animation-delay: .4s; }
+@keyframes g-pinch { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(18deg); } 78% { transform: rotate(0); } 86% { transform: rotate(14deg); } }
+.a-crawl { animation: g-crawl 3.6s ease-in-out infinite; }
+@keyframes g-crawl { 50% { transform: scale(1.05, .97); } }
+.a-sac { animation: g-sac 3s ease-in-out infinite; }
+@keyframes g-sac { 0%, 30%, 100% { transform: scale(1); } 55% { transform: scale(1.3, 1.45); } 70% { transform: scale(1.22, 1.35); } }
+.a-bite { animation: g-bite 3.2s ease-in-out infinite; } .a-bite.b2 { animation-delay: 1.2s; animation-duration: 3.7s; }
+@keyframes g-bite { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-12deg); } 86% { transform: rotate(6deg); } }
+.a-ripple { animation: g-ripple 3s ease-out infinite; } .a-ripple.q2 { animation-delay: 1s; } .a-ripple.q3 { animation-delay: 2s; }
+@keyframes g-ripple { 0% { transform: scale(.3); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(2); opacity: 0; } }
+.a-shimmer { animation: g-shimmer 4s ease-in-out infinite; } .a-shimmer.h2 { animation-duration: 5.3s; animation-delay: -2s; }
+@keyframes g-shimmer { 50% { transform: translate(6px, 0) scale(1.1, 1); opacity: .4; } }
+.a-spin { animation: g-spin 3s linear infinite; }
+@keyframes g-spin { 0%, 100% { transform: scale(1, 1); } 25% { transform: scale(.15, 1); } 50% { transform: scale(-1, 1); } 75% { transform: scale(-.15, 1); } }
+.a-sweep { animation: g-sweep 1.6s ease-in-out infinite; }
+@keyframes g-sweep { 50% { transform: rotate(-12deg); } }
+.a-swirl { animation: g-roll 3.4s linear infinite; } .a-swirl.v2 { animation-duration: 2.2s; } .a-swirl.v3 { animation-duration: 1.5s; }
+.a-bob { animation: g-bob 2.8s ease-in-out infinite; }
+@keyframes g-bob { 25% { transform: translate(0, -2px) rotate(-4deg); } 75% { transform: translate(0, 1px) rotate(3deg); } }
+.a-beam { animation: g-pulse 5s ease-in-out infinite; } .a-beam.b2 { animation-duration: 6.4s; animation-delay: -2s; }
+.a-smoke { animation: g-smoke 5s ease-out infinite; } .a-smoke.k1 { animation-delay: 1.7s; } .a-smoke.k2 { animation-delay: 3.3s; }
+@keyframes g-smoke { 0% { transform: translate(0, 0) scale(.4); opacity: 0; } 20% { opacity: .8; } 100% { transform: translate(10px, -26px) scale(1.8); opacity: 0; } }
+.a-pennant { animation: g-pennant 1.4s ease-in-out infinite; } .a-pennant.n2 { animation-duration: 1.7s; }
+@keyframes g-pennant { 50% { transform: scale(.75, 1.1) skewY(6deg); } }
+.a-cloud { animation: g-cloud 26s linear infinite alternate; } .a-cloud.c2 { animation-duration: 34s; }
+@keyframes g-cloud { to { transform: translate(30px, 0); } }
 @media (prefers-reduced-motion: reduce) {
   .bn { animation: none !important; }
 }
@@ -401,3 +458,16 @@ a.btn.primary { color: #2a1a08; }
 .arena > .danger, .arena > .pipslot { z-index: 2; }
 .foe.w2 .enemy-art, .foe.w3 .enemy-art { max-height: 120px; width: auto; max-width: 100%; }
 @media (max-height: 700px) { .foe.w2 .enemy-art, .foe.w3 .enemy-art { max-height: 78px; } }
+
+/* Stadtkarte (M4) */
+.citymap { position: relative; margin: 0 -16px; aspect-ratio: 360 / 300; background: linear-gradient(#3a2a1a, #2a1a0e); overflow: hidden; }
+.citymap > .art svg, .citymap > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.citymap .spot { position: absolute; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--gold); background: rgba(42, 23, 11, .85); color: var(--gold); font-weight: 700; font-size: 1.1rem; z-index: 1; }
+.citymap .spot.done { background: var(--gold); color: #2a1a08; }
+.citymap .spot.sel { box-shadow: 0 0 0 4px rgba(242, 181, 68, .45); }
+.places { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; }
+.place { width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border-radius: var(--radius); border: 2px solid rgba(242, 181, 68, .35); background: #3a2416; color: inherit; }
+.place.sel { border-color: var(--gold); }
+.place .num { flex: 0 0 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #2a1a08; font-weight: 700; }
+.place small { color: var(--muted); }
+.setout .chosen { margin-bottom: 8px; }

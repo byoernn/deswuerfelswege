@@ -9,7 +9,8 @@ import {
 } from '../rules/rules.js';
 import { STORIES, DEFAULT_STORY } from '../content/index.js';
 import { pip, enemy as enemyArt, die as dieArt, icon, storeroom } from './art.js';
-import { sectionScene, eventScene, portrait, backdrop, endScene } from './scenes.js';
+import * as scenes from './scenes.js';
+const { sectionScene, eventScene, portrait, backdrop, endScene } = scenes;
 import { store } from './store.js';
 
 const app = document.getElementById('app');
@@ -26,7 +27,8 @@ let settings = store.get('settings', { vibrate: true });
 let room = null;
 // Zustand der Oberfläche, nicht des Spiels.
 const ui = { sel: null, targeting: null, msg: '', prev: null, menu: false, showSet: false, pickFace: null, benchOp: 'up', benchSel: [], joker: null, stories: [] };
-let setout = { role: STORY.roles[0].id, difficulty: 0, practice: false, ...store.get('setout', {}) };
+let setout = { role: STORY.roles[0].id, chapter: STORY.chapters[0].id, difficulty: 0, practice: false, ...store.get('setout', {}) };
+if (!STORY.chapters.some((ch) => ch.id === setout.chapter)) setout.chapter = STORY.chapters[0].id;
 
 // ---------- Hilfen ----------
 
@@ -106,9 +108,12 @@ function go(hash) {
 function render() {
   const route = location.hash || '#/';
   document.body.classList.toggle('in-fight', route === '#/zug/kampf');
+  if (route !== ui.route) window.scrollTo(0, 0);
+  ui.route = route;
   if (route === '#/anleitung') return renderRules();
   if (route === '#/aufbruch') return renderSetout();
   if (route === '#/logbuch') return renderLogbook();
+  if (route === '#/karte') return renderCity();
   if (route.startsWith('#/zug')) {
     if (!room && !restore()) return go('#/');
     return renderRun();
@@ -281,7 +286,8 @@ function logLine(e) {
   switch (e.e) {
     case 'hit': return e.blocked && e.n === e.blocked ? t('log.blocked', { name, n: e.blocked }) : t('log.hit', { name, n: e.n - e.blocked });
     case 'flee': return t('log.flee', { name });
-    case 'hurt': return e.n - e.blocked > 0 ? t('log.hurt', { n: e.n - e.blocked }) : t('log.saved', { n: e.blocked });
+    case 'hurt': if (e.via === 'venom') return t('log.venomHurt', { n: e.n });
+      return e.n - e.blocked > 0 ? t('log.hurt', { n: e.n - e.blocked }) : t('log.saved', { n: e.blocked });
     case 'miss': return t('log.miss', { name });
     case 'heal': return e.n > 0 ? t('log.heal', { n: e.n }) : null;
     case 'block': return t('log.block', { n: e.n });
@@ -297,6 +303,11 @@ function logLine(e) {
     case 'upgrade': return t('log.upgrade', { p: e.p });
     case 'convert': return t('log.convert', { name: t(`face.${e.k}`) });
     case 'maxHp': return t('log.maxHp', { n: e.maxHp });
+    case 'summon': return t('log.summon', { name: enemyName(e.by) });
+    case 'swap': return t('log.swap', { name });
+    case 'stick': return t('log.stick', { name });
+    case 'steal': return t('log.steal', { name, n: e.n });
+    case 'venom': return t('log.venom', { name, n: e.n });
     default: return null;
   }
 }
@@ -349,11 +360,11 @@ function renderStart() {
     h('p', { class: 'story' }, t('app.story')),
     h('p', { class: 'tag' }, t('app.tagline')),
     h('p', { class: 'intro' }, t('start.intro')),
-    p.runs ? h('p', { class: 'best' }, t('start.best', { n: p.best.schenke || 0 }), h('br', {}), t('start.runs', { n: p.runs, won: p.won })) : null,
+    p.runs ? h('p', { class: 'best' }, t('start.best', { n: Math.max(0, ...Object.values(p.best)) }), h('br', {}), t('start.runs', { n: p.runs, won: p.won })) : null,
     shelf(p),
     h('div', { class: 'menu' },
       saved && h('button', { class: 'btn primary', onclick: () => go('#/zug/weg') }, t('start.continue')),
-      h('a', { class: `btn${saved ? '' : ' primary'}`, href: '#/aufbruch' }, t('start.new')),
+      h('a', { class: `btn${saved ? '' : ' primary'}`, href: '#/karte' }, t('start.new')),
       h('div', { class: 'row' },
         h('a', { class: 'btn', href: '#/logbuch' }, t('start.logbook')),
         h('a', { class: 'btn', href: '#/anleitung' }, t('start.rules'))),
@@ -373,12 +384,44 @@ function traitText(role) {
   return t(`trait.${role.trait.type}`, { n: role.trait.n });
 }
 
+// ---------- Stadtkarte ----------
+
+const SPOT_FALLBACK = { schenke: { x: 80, y: 220 }, kraemerladen: { x: 190, y: 140 }, kanalisation: { x: 285, y: 70 } };
+
+function renderCity() {
+  const p = profile();
+  const spots = scenes.CITY_SPOTS || SPOT_FALLBACK;
+  const pick = (id) => { setout = { ...setout, chapter: id }; store.set('setout', setout); go('#/aufbruch'); };
+  const status = (ch) => (p.hardest[ch.id] != null ? t('map.city.done', { n: p.hardest[ch.id] }) : t('map.city.open'));
+  app.replaceChildren(h('div', { class: 'page city' },
+    h('h1', {}, t('map.city')),
+    h('div', { class: 'citymap' },
+      scenes.cityMap ? raw(scenes.cityMap()) : null,
+      STORY.chapters.map((ch, i) => {
+        const at = spots[ch.id] || { x: 60 + i * 110, y: 150 };
+        return h('button', {
+          class: `spot${p.hardest[ch.id] != null ? ' done' : ''}${setout.chapter === ch.id ? ' sel' : ''}`,
+          style: `left:${(at.x / 360) * 100}%;top:${(at.y / 300) * 100}%`,
+          'aria-label': `${t(`chapter.${ch.id}`)}. ${status(ch)}`,
+          onclick: () => pick(ch.id),
+        }, String(i + 1));
+      })),
+    h('p', { class: 'tag' }, t('map.city.recommended')),
+    h('ul', { class: 'places' }, STORY.chapters.map((ch, i) => h('li', {}, h('button', { class: `place${setout.chapter === ch.id ? ' sel' : ''}`, onclick: () => pick(ch.id) },
+      h('span', { class: 'num' }, String(i + 1)),
+      h('span', {}, h('b', {}, t(`chapter.${ch.id}`)), h('br', {}),
+        h('small', {}, ch.sections.map((sec) => t(`section.${sec.id}`)).join(' · ')), h('br', {}),
+        h('small', {}, `${t('map.city.level', { n: t(`map.city.level.${ch.level}`) })} · ${status(ch)}${p.best[ch.id] ? ` · ${t('map.city.best', { n: p.best[ch.id] })}` : ''}`)))))),
+    h('a', { class: 'btn', href: '#/' }, t('setout.back'))));
+}
+
 function renderSetout() {
   const role = STORY.roles.find((r) => r.id === setout.role) || STORY.roles[0];
   const level = setout.difficulty;
   const update = (patch) => { setout = { ...setout, ...patch }; store.set('setout', setout); renderSetout(); };
   app.replaceChildren(h('div', { class: 'page setout' },
     h('h1', {}, t('setout.title')),
+    h('a', { class: 'btn small chosen', href: '#/karte' }, `${t('setout.chapter')}: ${t(`chapter.${setout.chapter}`)}`),
     h('div', { class: 'scene-wrap' }, raw(portrait(role.id))),
     h('h2', {}, t('setout.role')),
     h('div', { class: 'roles', role: 'radiogroup', 'aria-label': t('setout.role') }, STORY.roles.map((r) => h('button', {
@@ -422,8 +465,8 @@ function renderLogbook() {
     h('ul', { class: 'numbers' },
       h('li', {}, t('logbook.runs', { n: p.runs })),
       h('li', {}, t('logbook.won', { n: p.won })),
-      h('li', {}, t('logbook.best', { n: p.best.schenke || 0 })),
-      p.hardest.schenke != null ? h('li', {}, t('logbook.hardest', { n: p.hardest.schenke })) : null),
+      STORY.chapters.map((ch) => h('li', {}, h('b', {}, t(`chapter.${ch.id}`)), ': ', t('logbook.best', { n: p.best[ch.id] || 0 }),
+        p.hardest[ch.id] != null ? ` · ${t('logbook.hardest', { n: p.hardest[ch.id] })}` : ''))),
     shelf(p),
     section(t('logbook.enemies'), STORY.enemies, (e) => ({
       known: !!p.seen.enemies[e.id], name: t(`enemy.${e.id}`), desc: `${e.guardian ? `${t('logbook.guardian')} · ` : ''}${e.hp} · ${pattern(e)}`,
@@ -679,7 +722,7 @@ function renderEnd() {
     s.phase === 'abandoned' ? h('div', { class: 'hero small' }, raw(pip())) : h('div', { class: 'scene-wrap' }, raw(endScene(s.phase, s.role))),
     s.phase !== 'abandoned' ? h('h2', { class: 'story-title' }, t(`story.${s.phase}.title`)) : null,
     h('h1', {}, t(key)),
-    s.phase !== 'abandoned' ? h('p', { class: 'intro' }, t(`${key}.text`)) : null,
+    s.phase !== 'abandoned' ? h('p', { class: 'intro' }, t(s.phase === 'won' ? `over.won.text.${s.chapter}` : `${key}.text`)) : null,
     h('p', { class: 'score' }, t('over.score', { n: s.score })),
     h('p', { class: 'tag' }, t('over.stats', { nodes: s.nodes, guardians: s.guardians, turns: s.turns })),
     setGrid(s.set),
@@ -837,6 +880,7 @@ function renderFight() {
     f.lure !== null ? t('trick.lure') : null,
     f.pepper ? t('trick.pepper', { n: f.pepper }) : null,
     f.dodge ? t('trick.dodge') : null,
+    f.venom ? t('fight.venom', { n: f.venom }) : null,
   ].filter(Boolean).join(' · ');
   const msg = ui.targeting ? t('trick.pick', { name: t(`trick.${ui.targeting}`) }) : ui.msg || status;
   app.replaceChildren(h('div', { class: 'fight' },

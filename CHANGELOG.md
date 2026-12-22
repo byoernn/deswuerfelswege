@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.4.0 (unveröffentlicht)
+
+- M4: Kapitel 2 „Der Krämerladen“ (Hinterhof, Regale, Ladentisch) und Kapitel 3 „Die Kanalisation“ (Abfluss, Tunnel, Zisterne), je 5 Gegner, 1 Elite, 3 Wächter, 4 Ereignisse, Andenken und Geschichtstexte.
+- Neue Absichten: Rufen, Wechseln, Kleben, Stibitzen, Gift auf Pip. Kamille heilt das Gift.
+- Stadtkarte `#/karte` zur Wahl des Kapitels mit Stand und besten Punkten; Logbuch und Ende je Kapitel.
+- Huscher: 26 Leben.
+- Neuer Cartoon-Stil der Grafik mit Tinte, Fell, Glanzaugen und Texturen.
+
 ## 0.3.0 (unveröffentlicht)
 
 - Grafik neu: Pip, alle Gegner und alle Szenen mit mehr Detail, Licht und Schatten. Figuren mit Gelenken (Bones) und Dauerschleifen: Atmen, Blinzeln, Schwanz, Flammen, Dampf, Staub. Bei „Bewegung reduzieren“ ruhen alle Animationen.

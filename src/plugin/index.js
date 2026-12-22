@@ -12,7 +12,7 @@ const UNDOABLE = ['place', 'trick'];
 
 export default {
   id: 'deswuerfelswege',
-  version: '0.3.0',
+  version: '0.4.0',
   api: 1,
   mode: 'turn',
   players: { min: 1, max: 1 },

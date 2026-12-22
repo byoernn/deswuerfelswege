@@ -24,6 +24,9 @@ try {
 
   await page.goto(base);
   await page.click('a:has-text("Streifzug")');
+  await page.waitForSelector('.city');
+  assert.equal(await page.locator('.place').count(), 3);
+  await page.click('.place:has-text("Die Schenke")');
   await page.waitForSelector('.setout');
   await page.click('.rolecard:has-text("Knopfträger")');
   await page.click('button:has-text("Schwerer")');

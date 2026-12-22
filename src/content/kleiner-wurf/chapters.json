@@ -1,6 +1,7 @@
 [
   {
     "id": "schenke",
+    "level": 1,
     "events": ["kruemelspur", "weinfass", "knechtwuerfel", "kerzenwachs", "mauseloch"],
     "sections": [
       {
@@ -43,6 +44,102 @@
           [{ "id": "weinfliegen", "col": 0 }, { "id": "alte-kellerspinne", "col": 1 }, { "id": "weinfliegen", "col": 2 }]
         ],
         "guardian": [{ "id": "mauz", "col": 0 }]
+      }
+    ]
+  },
+  {
+    "id": "kraemerladen",
+    "level": 2,
+    "events": ["knopfdose", "honigtopf", "spieluhr", "lehrling"],
+    "sections": [
+      {
+        "id": "hinterhof",
+        "scale": 1.5,
+        "fights": [
+          [{ "id": "motte", "col": 1 }],
+          [{ "id": "silberfischchen", "col": 1 }],
+          [{ "id": "motte", "col": 0 }, { "id": "wollknaeuel", "col": 2 }],
+          [{ "id": "schlagfalle", "col": 1 }]
+        ],
+        "elites": [
+          [{ "id": "zinnritter", "col": 1 }]
+        ],
+        "guardian": [{ "id": "hofhahn", "col": 0 }]
+      },
+      {
+        "id": "regale",
+        "scale": 2.05,
+        "fights": [
+          [{ "id": "aufziehsoldat", "col": 0 }, { "id": "motte", "col": 2 }],
+          [{ "id": "silberfischchen", "col": 0 }, { "id": "wollknaeuel", "col": 2 }],
+          [{ "id": "schlagfalle", "col": 0 }, { "id": "silberfischchen", "col": 2 }],
+          [{ "id": "aufziehsoldat", "col": 1 }]
+        ],
+        "elites": [
+          [{ "id": "motte", "col": 0 }, { "id": "zinnritter", "col": 1 }]
+        ],
+        "guardian": [{ "id": "wiegegewicht", "col": 1 }]
+      },
+      {
+        "id": "ladentisch",
+        "scale": 2.65,
+        "fights": [
+          [{ "id": "motte", "col": 0 }, { "id": "aufziehsoldat", "col": 1 }, { "id": "silberfischchen", "col": 2 }],
+          [{ "id": "wollknaeuel", "col": 0 }, { "id": "schlagfalle", "col": 1 }, { "id": "motte", "col": 2 }],
+          [{ "id": "aufziehsoldat", "col": 0 }, { "id": "wollknaeuel", "col": 2 }]
+        ],
+        "elites": [
+          [{ "id": "zinnritter", "col": 0 }, { "id": "silberfischchen", "col": 2 }]
+        ],
+        "guardian": [{ "id": "wachhund", "col": 0 }]
+      }
+    ]
+  },
+  {
+    "id": "kanalisation",
+    "level": 3,
+    "events": ["flaschenpost", "leuchtpilze", "ring", "strudel"],
+    "sections": [
+      {
+        "id": "abfluss",
+        "scale": 1.45,
+        "fights": [
+          [{ "id": "egel", "col": 1 }],
+          [{ "id": "wasserratte", "col": 1 }],
+          [{ "id": "egel", "col": 0 }, { "id": "schlammaal", "col": 2 }],
+          [{ "id": "schnecke", "col": 1 }]
+        ],
+        "elites": [
+          [{ "id": "panzerschnecke", "col": 1 }]
+        ],
+        "guardian": [{ "id": "krebs", "col": 0 }]
+      },
+      {
+        "id": "tunnel",
+        "scale": 1.95,
+        "fights": [
+          [{ "id": "flusskrebs", "col": 0 }, { "id": "egel", "col": 2 }],
+          [{ "id": "wasserratte", "col": 0 }, { "id": "schlammaal", "col": 2 }],
+          [{ "id": "schnecke", "col": 0 }, { "id": "wasserratte", "col": 2 }],
+          [{ "id": "flusskrebs", "col": 1 }]
+        ],
+        "elites": [
+          [{ "id": "egel", "col": 0 }, { "id": "panzerschnecke", "col": 1 }]
+        ],
+        "guardian": [{ "id": "aalknoten", "col": 1 }]
+      },
+      {
+        "id": "zisterne",
+        "scale": 2.35,
+        "fights": [
+          [{ "id": "egel", "col": 0 }, { "id": "flusskrebs", "col": 1 }, { "id": "wasserratte", "col": 2 }],
+          [{ "id": "schlammaal", "col": 0 }, { "id": "schnecke", "col": 1 }, { "id": "egel", "col": 2 }],
+          [{ "id": "flusskrebs", "col": 0 }, { "id": "wasserratte", "col": 2 }]
+        ],
+        "elites": [
+          [{ "id": "panzerschnecke", "col": 0 }, { "id": "egel", "col": 2 }]
+        ],
+        "guardian": [{ "id": "kroete", "col": 0 }]
       }
     ]
   }

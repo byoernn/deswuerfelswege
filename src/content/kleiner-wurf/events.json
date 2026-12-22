@@ -1,23 +1,56 @@
 [
   { "id": "kruemelspur", "options": [
-    { "id": "folgen", "effects": [{ "type": "hp", "n": -5 }, { "type": "relic", "n": 1 }] },
-    { "id": "essen", "effects": [{ "type": "hp", "n": 8 }] }
+    {"id": "folgen", "effects": [{"type": "hp", "n": -5}, {"type": "relic", "n": 1}]},
+    {"id": "essen", "effects": [{"type": "hp", "n": 8}]}
   ] },
   { "id": "weinfass", "options": [
-    { "id": "trinken", "effects": [{ "type": "maxHp", "n": 4 }, { "type": "hp", "n": -4 }] },
-    { "id": "verscheuchen", "effects": [{ "type": "fight" }] },
-    { "id": "weiter", "effects": [] }
+    {"id": "trinken", "effects": [{"type": "maxHp", "n": 4}, {"type": "hp", "n": -4}]},
+    {"id": "verscheuchen", "effects": [{"type": "fight"}]},
+    {"id": "weiter", "effects": []}
   ] },
   { "id": "knechtwuerfel", "options": [
-    { "id": "stibitzen", "effects": [{ "type": "hp", "n": -6 }, { "type": "face", "n": 3 }] },
-    { "id": "zuschauen", "effects": [{ "type": "upgrade", "n": 2 }] }
+    {"id": "stibitzen", "effects": [{"type": "hp", "n": -6}, {"type": "face", "n": 3}]},
+    {"id": "zuschauen", "effects": [{"type": "upgrade", "n": 2}]}
   ] },
   { "id": "kerzenwachs", "options": [
-    { "id": "wachs", "effects": [{ "type": "convert", "k": "anchor", "n": 2 }] },
-    { "id": "docht", "effects": [{ "type": "convert", "k": "spark", "n": 2 }] }
+    {"id": "wachs", "effects": [{"type": "convert", "k": "anchor", "n": 2}]},
+    {"id": "docht", "effects": [{"type": "convert", "k": "spark", "n": 2}]}
   ] },
   { "id": "mauseloch", "options": [
-    { "id": "tauschen", "req": { "relics": 1 }, "effects": [{ "type": "loseRelic", "n": 1 }, { "type": "relic", "n": 2 }] },
-    { "id": "plaudern", "effects": [{ "type": "healPct", "n": 0.25 }] }
+    {"id": "tauschen", "req": {"relics": 1}, "effects": [{"type": "loseRelic", "n": 1}, {"type": "relic", "n": 2}]},
+    {"id": "plaudern", "effects": [{"type": "healPct", "n": 0.25}]}
+  ] },
+  { "id": "knopfdose", "options": [
+    {"id": "wuehlen", "effects": [{"type": "face", "n": 3}]},
+    {"id": "polieren", "effects": [{"type": "convert", "k": "anchor", "n": 2}]}
+  ] },
+  { "id": "honigtopf", "options": [
+    {"id": "naschen", "effects": [{"type": "healPct", "n": 0.3}]},
+    {"id": "wecken", "effects": [{"type": "fight"}]},
+    {"id": "weiter", "effects": []}
+  ] },
+  { "id": "spieluhr", "options": [
+    {"id": "aufziehen", "effects": [{"type": "hp", "n": -6}, {"type": "relic", "n": 1}]},
+    {"id": "lauschen", "effects": [{"type": "maxHp", "n": 3}]}
+  ] },
+  { "id": "lehrling", "options": [
+    {"id": "verstecken", "effects": [{"type": "upgrade", "n": 2}]},
+    {"id": "flitzen", "effects": [{"type": "hp", "n": -4}, {"type": "convert", "k": "jump", "n": 2}]}
+  ] },
+  { "id": "flaschenpost", "options": [
+    {"id": "oeffnen", "effects": [{"type": "relic", "n": 1}, {"type": "hp", "n": -7}]},
+    {"id": "treiben", "effects": [{"type": "healPct", "n": 0.2}]}
+  ] },
+  { "id": "leuchtpilze", "options": [
+    {"id": "kosten", "effects": [{"type": "maxHp", "n": 5}, {"type": "hp", "n": -5}]},
+    {"id": "pfluecken", "effects": [{"type": "convert", "k": "poison", "n": 2}]}
+  ] },
+  { "id": "ring", "options": [
+    {"id": "tauchen", "req": {"relics": 1}, "effects": [{"type": "loseRelic", "n": 1}, {"type": "relic", "n": 2}]},
+    {"id": "spiegeln", "effects": [{"type": "upgrade", "n": 2}]}
+  ] },
+  { "id": "strudel", "options": [
+    {"id": "springen", "effects": [{"type": "hp", "n": -6}, {"type": "face", "n": 3}]},
+    {"id": "umgehen", "effects": [{"type": "fight"}]}
   ] }
 ]

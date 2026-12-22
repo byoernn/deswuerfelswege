@@ -20,13 +20,15 @@ Stand: 22.12.2026
 - Weitere Vorschläge angenommen: Schreibweise „Des Würfels Wege“ (Logo „DesWürfelsWege“), „Kniff“ statt „Zauber“, täglicher Streifzug ohne Rangliste, Rückgängig im normalen Streifzug, erzeugte Klänge ohne Musik.
 - M0 ist damit abgenommen.
 - Repo `byoernn/deswuerfelswege` privat angelegt (22.12.2026). Der Inhaber schaltet es öffentlich.
-- M1 Kampf-Prototyp, M2 Kapitel 1 und M3 Inhalte gebaut (22.12.2026).
+- M1 Kampf-Prototyp, M2 Kapitel 1, M3 Inhalte und M4 Kapitel 2 und 3 gebaut (22.12.2026).
 
 ## Offene Punkte
 
 - [ ] Testen: 3 bis 5 Personen spielen Kapitel 1 auf dem Handy. Fragen in spiel.md, Kapitel 15 (M1).
-- [ ] Einsteiger mit Huscher gewinnt 48 % (Ziel 20 bis 40 %), mit Nadelfechter 19 %. Nach dem Test mit Personen neu bewerten (spiel.md, Stand M3).
+- [ ] Einsteiger mit Huscher gewinnt 50 % (Ziel 20 bis 40 %), mit Nadelfechter 19 %. Nach dem Test mit Personen neu bewerten (spiel.md, Stand M4).
 - [ ] Werte in M3, die der Inhaber prüfen kann: Liste in spiel.md, Stand M3, „Vorschläge zur Entscheidung“.
+- [ ] Unterschied zwischen den Rollen in Kapitel 2 und 3 über 15 Prozentpunkte: Der Huscher leidet unter Gift, Wechseln und breiten Wächtern (spiel.md, Stand M4).
+- [ ] Werte in M4, die der Inhaber prüfen kann: Liste in spiel.md, Stand M4, „Vorschläge zur Entscheidung“.
 - [ ] Hosting für den Test: Deploy auf Cloudflare nur auf Anweisung des Inhabers. Bis dahin lokal mit `npm start`.
 
 - [ ] Markenrecherche für „Des Würfels Wege“ und „Kleiner Wurf“ bei DPMA und EUIPO (Klassen 9 und 41) durch den Inhaber.
