@@ -3,7 +3,7 @@
 // Nur Formen, kein Text. Bildformat 360 × 200. Animationen: public/styles.css, Block „Animationen der Grafik“.
 import {
   storeroom, pipRig, mauzRig, fly, uid, bone, lin, rad, rnd, shadow, twinkle, candle, barrel, sack, motes,
-  vignette, lightPool, plankWall, floorBoards, cornerWeb, jar, foreground,
+  vignette, lightPool, plankWall, floorBoards, cornerWeb, jar, foreground, mausefalle,
 } from './art.js';
 
 const svg = (body, cls = 'scene') => `<svg class="${cls}" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -22,6 +22,7 @@ function bricks(k, x0, y0, x1, y1, { seed = 4, h = 12, w = 26, tones = ['#5a3e2c
   const r = rnd(seed);
   let out = '';
   for (let y = y0, row = 0; y < y1; y += h, row++) {
+    if (y1 - y < 3) break;
     for (let x = x0 - (row % 2 ? w / 2 : 0); x < x1; x += w) {
       const xa = Math.max(x, x0), xb = Math.min(x + w, x1);
       if (xb - xa < 3) continue;
@@ -101,6 +102,13 @@ function kitchen(gear, calm = false) {
   return svg(`<rect width="360" height="200" fill="#1e120a"/>
     <defs>${lin(`${k}w`, 0, 0, 0, 1, [[0, '#1e130b'], [0.6, '#4e3220'], [1, '#5e3e26']])}${rad(`${k}c`, 0.4, 0.3, 0.8, [[0, '#5a5654'], [0.6, '#2e2a28'], [1, '#141210']])}${lin(`${k}t`, 0, 0, 0, 1, [[0, '#a8743f'], [1, '#6e4624']])}</defs>
     <rect width="360" height="170" fill="url(#${k}w)"/>
+    <g fill="#f0d0a0" opacity=".05"><ellipse cx="220" cy="60" rx="60" ry="30"/><ellipse cx="320" cy="110" rx="40" ry="24"/><ellipse cx="190" cy="118" rx="30" ry="14"/></g>
+    <g fill="#000" opacity=".1"><ellipse cx="270" cy="34" rx="40" ry="12"/><ellipse cx="340" cy="140" rx="30" ry="10"/></g>
+    ${bricks(k, 296, 90, 334, 117, { seed: 31, h: 9, w: 16, tones: ['#6e4a34', '#5a3a28', '#7a523a'] })}
+    <path d="M296 90 Q300 86 312 89 Q326 85 334 91 L336 100 Q333 110 335 117 Q322 121 308 118 Q298 121 294 115 Q297 104 294 96Z" fill="none" stroke="#5e3e26" stroke-width="3"/>
+    <path d="M238 100 l6 8 l-2 6 l7 9 M244 108 l6 -2 M200 30 l-4 10 l3 6" stroke="#1e130b" stroke-width=".8" fill="none" opacity=".6"/>
+    <path d="M164 16 h8 v154 h-8Z M350 16 h10 v154 h-10Z" fill="#3a2414"/><path d="M165 16 v154 M351 16 v154" stroke="#8a5a2e" stroke-width="1" opacity=".5"/>
+    <path d="M172 112 L198 132 L192 132 L172 117Z" fill="#3a2414"/>
 
     <path d="M0 0 H360 V16 H0Z" fill="#2e1a0e"/><path d="M0 16 H360" stroke="#7a5228" stroke-width="1"/><path d="M0 18 H360" stroke="#000" stroke-width="4" opacity=".3"/>
     ${bricks(k, 8, 52, 158, 170, { seed: 9 })}
@@ -118,6 +126,8 @@ function kitchen(gear, calm = false) {
     ${steam(83, 98, 4, '#efe6d6', 0.3, 8)}
     ${hanging(186, 16, 'herbs', 'a-sway s5')}${hanging(206, 16, 'garlic', 'a-sway s3')}${hanging(236, 16, 'onions', 'a-sway s1')}${hanging(268, 16, 'herbs', 'a-sway s2')}
     ${hanging(310, 40, 'pan', 'a-sway s5')}${hanging(338, 40, 'ladle', 'a-sway s4')}
+    <path d="M176 98 h30 v6 h-30Z" fill="#6e4a2e"/><path d="M176 98 h30" stroke="#c49a5a" stroke-width=".8" opacity=".7"/>
+    ${[[181, 'spoon'], [191, 'knife'], [201, 'spoon']].map(([x, t]) => t === 'spoon' ? `<path d="M${x} 104 V114" stroke="#a87a4a" stroke-width="1.6"/><ellipse cx="${x}" cy="117" rx="2.4" ry="3.4" fill="#a87a4a"/>` : `<path d="M${x} 104 V109" stroke="#3a2212" stroke-width="2.4"/><path d="M${x - 1.4} 109 H${x + 1.6} L${x + 1} 122 L${x - 1.4} 119Z" fill="#b9c4cc"/><path d="M${x - 0.6} 110 V119" stroke="#fff" stroke-width=".5" opacity=".7"/>`).join('')}
     <path d="M176 86 H288 V91 H176Z" fill="#6e4a2e"/><path d="M176 86 H288" stroke="#c49a5a" stroke-width="1" opacity=".7"/><path d="M176 91 H288" stroke="#000" stroke-width="4" opacity=".3"/>
     ${[194, 214, 234].map((x) => `<ellipse cx="${x}" cy="74" rx="9" ry="12" fill="#d8cdb8"/><ellipse cx="${x}" cy="74" rx="6" ry="8.4" fill="none" stroke="#5d7fa0" stroke-width="1.4"/><path d="M${x - 6} 68 Q${x - 7} 74 ${x - 5} 80" stroke="#fff" stroke-width="1.2" fill="none" opacity=".6"/>`).join('')}
     <path d="M256 86 C252 76 254 66 262 64 V60 H272 V64 C280 66 282 76 278 86Z" fill="#a8603a"/><path d="M278 70 q8 2 4 12" stroke="#a8603a" stroke-width="2.4" fill="none"/><path d="M259 80 C258 72 260 68 264 66" stroke="#f0b886" stroke-width="1.4" fill="none" opacity=".6"/>
@@ -146,10 +156,21 @@ function taproom(gear, calm = false) {
     ${fire(k, 280, 158, 0.8)}
     ${floorBoards(k, 160, { near: '#5a3820', far: '#2a180c', vx: 200 })}
     ${calm ? '' : `<g transform="translate(270 174) scale(.5)">${mauzRig({ oneEye: true })}</g>`}
-    <path d="M0 0 H360 V26 H0Z" fill="#2a180c"/>
-    <path d="M0 26 H360 V34 H0Z" fill="#4a2e18"/><path d="M0 34 H360" stroke="#000" stroke-width="6" opacity=".35"/>
-    <g stroke="#140a04" stroke-width="1" opacity=".6"><path d="M0 8 H360 M0 17 H360"/></g>
-    <path d="M14 34 h18 v166 h-18Z M172 34 h16 v166 h-16Z" fill="#3a2212"/><path d="M16 34 v166 M174 34 v166" stroke="#8a5a2e" stroke-width="1.4" opacity=".5"/>
+    <defs>${lin(`${k}tb`, 0, 0, 0, 1, [[0, '#7a5030'], [0.35, '#5e3c22'], [1, '#2e1a0c']])}</defs>
+    <path d="M0 0 H360 V22 H0Z" fill="#22130a"/>
+    <g stroke="#3a2212" stroke-width="1" opacity=".8"><path d="M0 7 H360 M0 14.6 H360"/></g>
+    <path d="M36 0 H50 L58 22 H42Z M146 0 H158 L162 22 H148Z M262 0 H276 L272 22 H258Z" fill="#160b05"/><path d="M50 0 L58 22 M158 0 L162 22 M276 0 L272 22" stroke="#5a3a1c" stroke-width=".8" opacity=".6"/>
+    <path d="M0 20 H360 V36 H0Z" fill="url(#${k}tb)"/>
+    <path d="M0 21.4 H360" stroke="#d8a468" stroke-width="1.2" opacity=".55"/>
+    <path d="M0 26 Q40 24 80 27 T170 26 T260 27 T360 25 M0 31 Q60 29 120 32 T240 30 T360 32" stroke="#2a170b" stroke-width=".7" fill="none" opacity=".6"/>
+    <g fill="#2a170b" opacity=".7"><ellipse cx="118" cy="28" rx="5" ry="2.4"/><ellipse cx="300" cy="29" rx="4" ry="2"/></g><ellipse cx="118" cy="28" rx="2.4" ry="1.1" fill="#6e4a2e"/>
+    ${[24, 96, 182, 250, 330].map((x) => `<circle cx="${x}" cy="28" r="1.5" fill="#1a1210"/><circle cx="${x - 0.5}" cy="27.5" r=".5" fill="#c9b8a0"/>`).join('')}
+    <path d="M206 36 l6 -4 l8 4" stroke="#000" stroke-width="1" fill="none" opacity=".4"/>
+    <path d="M0 36 H360" stroke="#000" stroke-width="6" opacity=".35"/>
+    ${calm ? '' : `${bone('a-drip', 228, 38, '<path d="M228 35 C231 40 231 43 228 43 C225 43 225 40 228 35Z" fill="#d9a03a"/><circle cx="227.2" cy="40.4" r=".7" fill="#fff3c0"/>')}<path d="M222 36 q6 3 12 0" stroke="#d9a03a" stroke-width="2" fill="none" opacity=".8"/>`}
+    <path d="M14 36 h18 v164 h-18Z M172 36 h16 v164 h-16Z" fill="#3a2212"/><path d="M16 36 v164 M174 36 v164" stroke="#8a5a2e" stroke-width="1.4" opacity=".5"/>
+    <path d="M14 70 h18 M14 74 h18 M172 70 h16 M172 74 h16" stroke="#1a0e06" stroke-width="1.4" opacity=".7"/>
+    ${cornerWeb(188, 36, 0.6, 'l')}
     ${calm ? '' : `${boot(66, 190, 0.95, 'a-stomp', '#4a2e1c', '#5a4a6a')}${boot(150, 184, 0.85, 'a-stomp s2', '#3e2a1c', '#4e5236')}`}
     ${[[60, 34, 0], [110, 36, 1], [148, 34, 2], [232, 36, 3]].map(([x, y, i]) => bone(`a-crumb c${i}`, x, y, `<path d="M${x} ${y} l3 -1 l1 2.4 l-3 1.2Z" fill="#e8c98a"/>`)).join('')}
     <g fill="#e8c98a"><circle cx="70" cy="192" r="2"/><circle cx="200" cy="190" r="1.6"/><path d="M150 194 l4 -1 l1 3 l-4 1Z"/></g>
@@ -201,6 +222,14 @@ function nestFront(k, cx, cy, w) {
     <path d="M${cx - w * 0.42} ${cy + 14} Q${cx} ${cy + 4} ${cx + w * 0.42} ${cy + 14}" stroke="#f0d49a" stroke-width="1.6" fill="none" opacity=".6"/>`;
 }
 
+// Zubehör, das beim Schlafen neben Pip im Nest liegt. Ursprung = Auflagepunkt.
+const SLEEP_GEAR = {
+  nadelfechter: '<path d="M-30 4 L14 -2" stroke="#59626a" stroke-width="2.2" stroke-linecap="round"/><path d="M-30 3.2 L14 -2.8" stroke="#eef3f6" stroke-width=".8"/><ellipse cx="12" cy="-2" rx="2.2" ry="1" fill="#2a2420"/><path d="M6 -1 l-1 2 M3 -.6 l-1 2" stroke="#c0392b" stroke-width="1.6"/><path d="M14 -2 q6 4 4 10" stroke="#c0392b" stroke-width=".9" fill="none"/>',
+  knopftraeger: '<ellipse cx="0" cy="0" rx="15" ry="7" fill="#7a3f1d"/><ellipse cx="0" cy="-1.4" rx="15" ry="7" fill="#b0623a"/><ellipse cx="0" cy="-1.4" rx="10" ry="4.4" fill="none" stroke="#6e3418" stroke-width="1.2"/><g fill="#3a1808"><circle cx="-3" cy="-3" r="1.2"/><circle cx="3" cy="-3" r="1.2"/><circle cx="-3" cy=".4" r="1.2"/><circle cx="3" cy=".4" r="1.2"/></g><path d="M-12 -4 Q-6 -8 2 -8" stroke="#f0b886" stroke-width="1" fill="none" opacity=".7"/>',
+  huscher: '<path d="M-20 2 C-12 -6 0 2 10 -4 C16 -6 20 -2 18 2 C10 8 -6 6 -20 2Z" fill="#3f7a8c"/><path d="M-14 1 C-6 -3 4 2 12 -2" stroke="#9fd2e0" stroke-width=".8" fill="none" opacity=".7"/>',
+  kraeuterkundler: '<path d="M-8 2 C-10 -8 -6 -12 0 -12 C6 -12 10 -8 8 2Z" fill="#8a6a3e"/><path d="M-8 -6 C-4 -3 4 -3 8 -6 L7 -2 C3 0 -3 0 -7 -2Z" fill="#6e5030"/><path d="M-2 -12 Q-4 -18 -8 -20 M2 -12 Q4 -17 8 -18" stroke="#4a7a3a" stroke-width=".9" fill="none"/><path d="M-8 -20 C-12 -22 -12 -17 -8 -17Z M8 -18 C12 -20 12 -15 8 -15Z" fill="#7fb069"/>',
+};
+
 const pea = (x, y, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#7fb04a"/><circle cx="${f1(x - r * 0.35)}" cy="${f1(y - r * 0.35)}" r="${f1(r * 0.35)}" fill="#d8f0a0" opacity=".7"/>`;
 
 /** Bild am Ende: Pip im Nest mit Beute (`won`), verbunden bei Mondlicht (`lost`) oder heimgekehrt (`abandoned`). */
@@ -239,7 +268,7 @@ export function endScene(kind, gear = 'nadelfechter') {
     ${motes(10, 200, 100, 110, 90, 8, '#dce8ff')}
     ${nest(k, 170, 152, 190)}
     ${candle(70, 152, 0.9, { stub: true, halo: 36 })}
-    ${pipAt(172, 170, 1.6, gear, lost ? { sleep: true, bandage: true } : {})}${nestFront(k, 170, 152, 190)}
+    ${lost ? pipAt(170, 160, 1.7, gear, { curl: true, bandage: true }) : pipAt(172, 170, 1.6, gear)}${nestFront(k, 170, 152, 190)}${lost && SLEEP_GEAR[gear] ? `<g transform="translate(238 170)">${SLEEP_GEAR[gear]}</g>` : ''}
     ${lost ? `<path d="M214 168 q6 -3 12 0" stroke="#f3efe6" stroke-width="3" fill="none" stroke-linecap="round"/>${pea(120, 176, 4)}` : `${pea(120, 176, 4)}${pea(128, 180, 4)}`}
     <rect width="360" height="200" fill="#1a2a50" opacity=".18"/>
     ${vignette(k, 0.85)}`);
@@ -247,19 +276,16 @@ export function endScene(kind, gear = 'nadelfechter') {
 
 // ---------- Ereignisse ----------
 
-function mousetrapPeek(x, y) {
-  return `<g transform="translate(${x} ${y})"><path d="M0 0 H40 V8 H0Z" fill="#a87440"/><path d="M0 0 H40" stroke="#e0b47a" stroke-width="1"/><path d="M6 0 C6 -16 30 -16 30 -2" stroke="#9aa1a7" stroke-width="2.6" fill="none"/><path d="M8 -6 Q12 -13 20 -13" stroke="#fff" stroke-width=".8" fill="none" opacity=".8"/></g>`;
-}
-
 const EVENTS = {
   kruemelspur: (k) => `<rect width="360" height="200" fill="#1e120a"/>
     ${plankWall(k, 0, 160, { top: '#1e120a', bottom: '#4a2c18', seed: 17, step: 32 })}
     ${floorBoards(k, 158, { near: '#5e3c22', far: '#2e1a0c' })}
     ${lightPool(k, 300, 150, 120, '#ffd27a', 0.35)}
     ${barrel(236, 176, 100, 128)}
-    ${mousetrapPeek(276, 172)}
-    <g transform="translate(296 164)"><circle r="3.6" fill="#ffd27a"/><circle cx="-1" cy="-1" r="1.2" fill="#fff"/></g>${twinkle(296, 164, 7)}
-    ${sack(340, 178, 48, 44, { tone: 1 })}
+    ${sack(342, 176, 46, 42, { tone: 1 })}
+    ${lightPool(k + 't', 298, 156, 50, '#ffe08a', 0.35)}
+    <g transform="translate(296 ${f1(174 - 27 * 0.74)}) scale(.74)">${mausefalle()}</g>
+    <g transform="translate(252 170)"><ellipse cx="0" cy="1.6" rx="5" ry="1.6" fill="#000" opacity=".4"/><circle r="4" fill="#f2c94a"/><circle r="2.8" fill="none" stroke="#b8902a" stroke-width=".8"/><circle cx="-1.2" cy="-1.2" r="1.2" fill="#fff8d8"/></g>${twinkle(252, 168, 7)}
     <g fill="#e8c98a">${[[72, 170, 2.6], [96, 166, 2], [120, 171, 2.4], [142, 165, 1.8], [162, 169, 2.2], [182, 164, 1.6], [198, 168, 2]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/><circle cx="${f1(x - r * 0.3)}" cy="${f1(y - r * 0.3)}" r="${f1(r * 0.35)}" fill="#fff4d8"/>`).join('')}</g>
     ${cornerWeb(360, 0, 1.2, 'r')}
     ${motes(8, 220, 60, 130, 90, 13)}

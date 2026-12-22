@@ -4,6 +4,7 @@
 
 - Grafik neu: Pip, alle Gegner und alle Szenen mit mehr Detail, Licht und Schatten. Figuren mit Gelenken (Bones) und Dauerschleifen: Atmen, Blinzeln, Schwanz, Flammen, Dampf, Staub. Bei „Bewegung reduzieren“ ruhen alle Animationen.
 - Pip trägt im Kampf das Zubehör der Rolle; große Wächter verdecken Pip nicht mehr.
+- Zweiter Grafik-Durchgang: Pips Arm mit Ellbogen und Pfote, Haarsträhnen, Pip eingerollt im Bild „verloren“, mehr Detail in Küche, Schankraum und Krümelspur.
 
 - M3 Inhalte: Rollen Knopfträger, Huscher und Kräuterkundler mit Eigenschaft und je 3 Kniffen.
 - 12 Seitenarten: neu Spiegel, Kette, Echo, Joker (mit Wahl der Augen).

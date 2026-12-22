@@ -120,9 +120,9 @@ const GEAR_FRONT = {
     <path d="M-24 -4 A9 9 0 0 1 -19 -8.5" stroke="#fff1d8" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".8"/>`,
   huscher: () => '',
   kraeuterkundler: () => `
-    ${bone('a-sway s3', -13, 0, `<path d="M-13 0 Q-17 -6 -16 -13" stroke="#5d8f4a" stroke-width="1" fill="none"/>
-    <path d="M-16 -13 C-21 -14 -22 -9 -17 -8Z M-16 -9 C-11 -11 -11 -6 -15 -5Z M-16.5 -5.5 C-21 -6 -20 -2 -16 -2.5Z" fill="#7fb069"/>
-    <path d="M-16 -13 L-18 -10 M-15.5 -9 L-13.5 -7.5" stroke="#4a7a3a" stroke-width=".5"/>`)}`,
+    ${bone('a-sway s3', -13, 1, `<path d="M-13 1 Q-18 0 -24 -3" stroke="#4a7a3a" stroke-width=".9" fill="none" stroke-linecap="round"/>
+    <path d="M-17 0.4 C-18 -4 -14 -5 -15.6 -0.6Z M-21 -1.4 C-21.4 -5.6 -17.4 -5.6 -19.4 -1.2Z M-19 -0.6 C-20 3 -16 3.4 -17 -0.2Z M-24 -3 C-26.4 -6 -22.6 -7 -22.6 -3.4Z" fill="#7fb069"/>
+    <path d="M-15.6 -0.6 l.6 -2.8 M-19.4 -1.2 l.4 -2.8" stroke="#4a7a3a" stroke-width=".4"/>`)}`,
 };
 
 const GEAR_BODY = {
@@ -140,14 +140,18 @@ const GEAR_BODY = {
   // Kräuterbeutel aus Leder am Riemen.
   kraeuterkundler: (k) => `
     <defs>${rad(`${k}p`, 0.35, 0.3, 0.8, [[0, '#c49a5e'], [0.6, '#8a6a3e'], [1, '#4e3a1e']])}</defs>
-    <path d="M-7 -12 L13 6" stroke="#5a3e22" stroke-width="2" stroke-linecap="round"/><path d="M-7 -12.6 L13 5.4" stroke="#a07a4a" stroke-width=".6"/>
-    ${bone('a-sway s1', 12, 6, `
-      <path d="M12 4 Q10 -4 7 -6 M14 4 Q15 -3 19 -5" stroke="#4a7a3a" stroke-width=".9" fill="none"/>
-      <path d="M7 -6 C3 -8 3 -3 7 -3Z M19 -5 C23 -7 23 -2 19 -2Z M9 -3 C6 -6 9 -8 10 -4Z" fill="#7fb069"/><circle cx="16" cy="-2" r="1.4" fill="#c9a0dc"/>
-      <path d="M6 4 C4 13 7 18 13 18 C19 18 22 13 20 4Z" fill="url(#${k}p)"/>
-      <path d="M5.5 3.5 C9 7 17 7 20.5 3.5 L19 8 C16 10 10 10 7 8Z" fill="#6e5030"/>
-      <path d="M8 12 Q13 15 18 12" stroke="#e8d4a8" stroke-width=".6" fill="none" stroke-dasharray="1 1"/><circle cx="13" cy="8.6" r="1.2" fill="#d9a441"/>`)}`,
+    <path d="M1 -13.4 Q10 -6 17 5" stroke="#5a3e22" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M1.4 -14 Q10.4 -6.6 17.6 4.4" stroke="#a07a4a" stroke-width=".5" fill="none"/>
+    ${bone('a-sway s1', 17, 5, `
+      <path d="M20 5 Q21 -1 24 -4 M22 5 Q24 0 27 -1" stroke="#4a7a3a" stroke-width=".8" fill="none"/>
+      <path d="M24 -4 C22 -8 26.4 -8.6 25.6 -4.4Z M27 -1 C27 -5 30.6 -4 28.6 -0.6Z" fill="#7fb069"/>
+      <path d="M12 5 C10.6 12 13 17 18.4 17 C23.6 17 26 12 24.4 5Z" fill="url(#${k}p)"/>
+      <path d="M11.6 4.6 C14.6 7.6 21.6 7.6 24.8 4.6 L23.6 8.6 C21 10.2 15.6 10.2 13 8.6Z" fill="#6e5030"/>
+      <path d="M13.6 12.6 Q18.4 15.4 23 12.6" stroke="#e8d4a8" stroke-width=".55" fill="none" stroke-dasharray="1 1"/><circle cx="18.2" cy="8.4" r="1.1" fill="#d9a441"/>
+      <path d="M13 6.4 C12.6 9 12.8 12 14 14" stroke="#e0b880" stroke-width=".6" fill="none" opacity=".6"/>`)}`,
 };
+
+/** Haarsträhnen: [x, y, Winkel, Länge]. Die Strähne zeigt bei Winkel 0 nach unten. */
+const strands = (pts, color, w = 1, o = 0.85) => `<g opacity="${o}">${pts.map(([x, y, a, l]) => `<path transform="translate(${x} ${y}) rotate(${a})" d="M${-w} 0 Q${f1(-w * 0.5)} ${f1(l * 0.6)} 0 ${l} Q${f1(w * 0.4)} ${f1(l * 0.5)} ${w} 0Z" fill="${color}"/>`).join('')}</g>`;
 
 /**
  * Pip als Skelett in eigenen Koordinaten: schaut nach links, Boden bei y = 18.
@@ -155,6 +159,7 @@ const GEAR_BODY = {
  * o.sleep: Augen zu. o.bandage: Verband. o.happy: fröhliche Augen.
  */
 export function pipRig(gear = 'nadelfechter', o = {}) {
+  if (o.curl) return pipCurl(o);
   const k = uid('pp');
   const fur = o.fur || ['#d6cabb', '#988d82', '#4c433c'];
   const skin = '#dc9a8b', skinD = '#a8665a';
@@ -176,6 +181,7 @@ export function pipRig(gear = 'nadelfechter', o = {}) {
     <path d="M4 -21 C4 -30 -6 -33 -12 -29 C-16 -26 -20 -23 -25 -19.5 C-27.4 -17.6 -26.6 -14.2 -23 -13 C-18 -11 -10 -10 -4 -11 C2 -12 4 -16 4 -21Z" fill="url(#${k}h)"/>
     <path d="M3.6 -17 C4.4 -24 1 -31 -6 -31.4" stroke="${fur[1]}" stroke-width="1.8" fill="none" stroke-dasharray=".5 1.3" stroke-linecap="round" opacity=".8"/>
     <ellipse cx="-15" cy="-15.4" rx="2.6" ry="1.5" fill="#f08a8a" opacity=".3"/>
+    ${strands([[-13, -11.8, -35, 2.2], [-9.6, -11.4, -45, 2.4], [-6.2, -11.6, -55, 2.2], [-16, -12.6, -30, 1.8]], '#bdb1a3', 0.6, 0.75)}
     <path d="M-4 -12 C-10 -11 -17 -12 -21 -14 C-17 -12.8 -14 -12.4 -10 -12.6Z" fill="#d6cabb" opacity=".8"/>
     <path d="M-2 -30 C-8 -31 -14 -28 -19 -23.5" stroke="#ffe2b0" stroke-width="1" fill="none" opacity=".55" stroke-linecap="round"/>
     <path d="M2 -24 l2 -1 M1 -19 l2.4 .2 M3 -27 l1.6 -1.4" stroke="#544a43" stroke-width=".6" opacity=".7"/>
@@ -186,11 +192,19 @@ export function pipRig(gear = 'nadelfechter', o = {}) {
     ${bone('a-whisk', -22, -15, '<path d="M-22 -15.4 L-34 -19 M-22 -14.8 L-34.6 -14.6 M-21.6 -14.2 L-32 -10" stroke="#f4ece0" stroke-width=".5" opacity=".85" stroke-linecap="round"/>')}
     ${bandage}${o.glasses ? '<circle cx="-13" cy="-22" r="4" fill="#cfe6f0" opacity=".25" stroke="#c9a040" stroke-width=".9"/><path d="M-9.2 -23 Q-6 -25 -3 -23.6" stroke="#c9a040" stroke-width=".7" fill="none"/><path d="M-15 -24.6 l2 -.6" stroke="#fff" stroke-width=".8" opacity=".9"/>' : ''}
     ${bone('a-ear e1', 0, -27, `<circle cx="2.2" cy="-33" r="7.6" fill="url(#${k}h)"/><circle cx="2.6" cy="-32.6" r="5.2" fill="url(#${k}e)"/><path d="M-1 -36 Q2 -38.4 6 -36.4" stroke="#7a4a40" stroke-width=".6" fill="none" opacity=".7"/><path d="M-4.6 -34 A7.6 7.6 0 0 1 2 -40.6" stroke="#ffe2b0" stroke-width=".9" fill="none" opacity=".6"/>`)}`);
-  const arm = bone(gear === 'nadelfechter' ? 'a-guard' : 'a-sway s4', -5, -6, `
-    <path d="M-2 -9 C-8 -9 -13 -4 -14 -0.5 C-14.4 2 -11.4 3 -10.4 1 C-8.6 -2 -5 -3 -1 -3.4Z" fill="#7e7369"/>
-    <path d="M-3 -8.4 C-8 -8 -11 -5 -12.6 -2" stroke="#b7ab9d" stroke-width=".6" fill="none" opacity=".7"/>
-    <ellipse cx="-13" cy="1" rx="2.4" ry="2" fill="${skin}"/><path d="M-14.6 1.6 l-.6 .8 M-13.2 2.4 l-.3 .9 M-11.8 2.4 l0 .9" stroke="${skinD}" stroke-width=".5"/>
-    ${(GEAR_FRONT[gear] || GEAR_FRONT.nadelfechter)(k)}`);
+  const front = (GEAR_FRONT[gear] || GEAR_FRONT.nadelfechter)(k);
+  const shield = gear === 'knopftraeger';
+  const paw = `<path d="M-14.4 -0.6 C-15.6 0 -15.6 2 -14.2 2.6 C-12.8 3.2 -11 2.6 -10.8 1.2 C-10.6 -0.2 -12.6 -1.2 -14.4 -0.6Z" fill="${skin}"/>
+    <g fill="${skin}"><ellipse cx="-15.4" cy="0.2" rx=".9" ry=".7"/><ellipse cx="-15.6" cy="1.6" rx=".9" ry=".7"/><ellipse cx="-14.8" cy="2.8" rx=".8" ry=".6"/></g>
+    <path d="M-14.6 0.8 l-.8 .1 M-14.6 2 l-.8 .2" stroke="${skinD}" stroke-width=".35"/>`;
+  const arm = bone(gear === 'nadelfechter' ? 'a-guard' : 'a-sway s4', -3, -8, `
+    <path d="M0 -10.6 C-4.6 -11 -8.6 -8 -10.4 -3.4 C-11 -1.6 -8.6 -0.2 -7.4 -1.6 C-6 -3.8 -3.4 -5 0.4 -5Z" fill="url(#${k}f)"/>
+    <path d="M-1 -10.2 C-5 -10.2 -8.4 -7.6 -9.8 -3.8" stroke="#ece2d4" stroke-width=".7" fill="none" opacity=".55" stroke-linecap="round"/>
+    <path d="M-2 -5.4 C-4.6 -5 -6.4 -3.4 -7.4 -1.8" stroke="#4c433c" stroke-width=".6" fill="none" opacity=".5"/>
+    ${bone('a-sway s2', -9, -2.6, `
+      <path d="M-10.6 -3.8 C-12.8 -3 -14.4 -1.6 -14.6 -0.2 L-11.2 1.6 C-10.6 0.2 -9 -0.6 -7.4 -1Z" fill="#8a7f75"/>
+      <path d="M-11 -3.2 C-12.6 -2.4 -13.8 -1.4 -14.2 -0.4" stroke="#ece2d4" stroke-width=".5" fill="none" opacity=".5"/>
+      ${shield ? `${paw}${front}` : `${front}${paw}`}`)}`);
   return `<g>
     <defs>${rad(`${k}f`, 0.3, 0.22, 0.9, [[0, fur[0]], [0.45, fur[1]], [1, fur[2]]])}${rad(`${k}h`, 0.42, 0.28, 0.8, [[0, fur[0]], [0.55, fur[1]], [1, fur[2]]])}${rad(`${k}e`, 0.5, 0.55, 0.6, [[0, '#f8c0b0'], [1, '#c27668']])}</defs>
     ${shadow(6, 18.5, 30, 4.4)}
@@ -200,6 +214,8 @@ export function pipRig(gear = 'nadelfechter', o = {}) {
       <path d="M-9 6 C-11 -4 -7 -13 1 -14 C11 -15 19 -6 21 4 C23 13 18 18 9 18 L-3 18 C-9 18 -9 12 -9 6Z" fill="url(#${k}f)"/>
       <path d="M-8 -2 C-7 -10 -3 -13 1 -14 C11 -15 19 -6 21 4 C22.4 10 20.6 15 16 17" stroke="${fur[1]}" stroke-width="2" fill="none" stroke-dasharray=".5 1.4" stroke-linecap="round" opacity=".8"/>
       <path d="M-7.6 5 C-8.4 -3 -5 -9 -1 -9.4 C0 -2 0 10 -3 17 C-7 16 -7.6 11 -7.6 5Z" fill="#d8ccbd" opacity=".75"/>
+      ${strands([[-8.2, -3, 25, 2.2], [-8.8, 1, 22, 2.4], [-9, 5, 18, 2.2], [-7.2, -7, 30, 2]], '#d8ccbd', 0.65, 0.8)}
+      ${strands([[16.4, 15.6, -60, 2.4], [18.6, 13.4, -70, 2.6], [20.4, 10.6, -80, 2.4], [21.4, 7.4, -95, 2]], fur[1], 0.75, 0.8)}
       <path d="M7 16 C6 10 10 6 15 5.4" stroke="#4c433c" stroke-width="1" fill="none" opacity=".45" stroke-linecap="round"/>
       <path d="M8 16.4 C8 12 10.4 9 13.4 8" stroke="#d8ccbd" stroke-width=".7" fill="none" opacity=".35" stroke-linecap="round"/>
       <path d="M2 -14 C11 -15 18 -8 20.4 1" stroke="#ffe2b0" stroke-width="1.3" fill="none" opacity=".55" stroke-linecap="round"/>
@@ -208,6 +224,48 @@ export function pipRig(gear = 'nadelfechter', o = {}) {
       ${(GEAR_BODY[gear] || GEAR_BODY.nadelfechter)(k)}
       ${head}
       ${arm}`)}
+  </g>`;
+}
+
+/**
+ * Pip eingerollt und schlafend, Boden bei y = 18, Kopf links auf den Pfoten.
+ * Bones: Körper (atmet langsam) > Kopf > Ohr; Schwanz in 2 Segmenten um den Körper.
+ * o.bandage: Verband um den Kopf und ein Pflaster am Schwanz.
+ */
+function pipCurl(o = {}) {
+  const k = uid('pc');
+  const fur = o.fur || ['#d6cabb', '#988d82', '#4c433c'];
+  const skin = '#dc9a8b', skinD = '#a8665a';
+  const back = 'M-12 16 C-18 4 -8 -9 7 -9 C21 -9 30 1 28 11 C27 17 20 18 8 18 L-6 18 C-10 18 -12 17.4 -12 16Z';
+  return `<g>
+    <defs>${rad(`${k}f`, 0.4, 0.15, 0.9, [[0, fur[0]], [0.5, fur[1]], [1, fur[2]]])}${rad(`${k}h`, 0.5, 0.25, 0.8, [[0, fur[0]], [0.55, fur[1]], [1, fur[2]]])}${rad(`${k}e`, 0.5, 0.55, 0.6, [[0, '#f8c0b0'], [1, '#c27668']])}</defs>
+    ${shadow(4, 18.6, 34, 4.4)}
+    ${bone('a-breathe slow', 6, 18, `
+      <path d="${back}" fill="url(#${k}f)"/>
+      <path d="M-10 6 C-8 -4 -2 -9 7 -9 C21 -9 30 1 28 11" stroke="${fur[1]}" stroke-width="2" fill="none" stroke-dasharray=".5 1.4" stroke-linecap="round" opacity=".8"/>
+      ${strands([[2, -8.4, 115, 2.2], [8, -8.8, 125, 2.4], [14, -8, 135, 2.4], [20, -5.6, 150, 2.2], [24.6, -1.6, 165, 2]], fur[1], 0.7, 0.75)}
+      <path d="M2 -8.6 C12 -10 22 -5 26.6 3" stroke="#ffe2b0" stroke-width="1.3" fill="none" opacity=".5" stroke-linecap="round"/>
+      <path d="M10 16 C8 8 13 2 20 2.6" stroke="${fur[2]}" stroke-width="1" fill="none" opacity=".45" stroke-linecap="round"/>
+      ${o.bandage ? '<path d="M15 -6 l6 4 M15 -2 l6 -4" stroke="#f3efe6" stroke-width="2.6" stroke-linecap="round"/><path d="M15 -6 l6 4 M15 -2 l6 -4" stroke="#cfc6b6" stroke-width="2.6" stroke-dasharray=".5 1.5"/>' : ''}
+      ${bone('a-head slow', -6, 8, `
+        <ellipse cx="-2" cy="0" rx="4.4" ry="5.6" transform="rotate(-40 -2 0)" fill="#6e645c"/>
+        <path d="M-2 6 C-2 -2 -10 -4 -16 0 C-20 3 -25 7 -28 11.4 C-28 14.6 -23 16 -18 16 C-10 17 -2 14 -2 6Z" fill="url(#${k}h)"/>
+        <path d="M-3.4 2 C-5 -2 -10 -3.4 -14.6 -1" stroke="${fur[1]}" stroke-width="1.6" fill="none" stroke-dasharray=".5 1.3" stroke-linecap="round" opacity=".8"/>
+        <path d="M-18 13 C-12 15 -6 14 -3 11" stroke="#d8ccbd" stroke-width="2" fill="none" opacity=".6" stroke-linecap="round"/>
+        <path d="M-17.4 6.6 Q-14.6 8.6 -11.8 6.8" stroke="#1a0f08" stroke-width="1" fill="none" stroke-linecap="round"/>
+        <path d="M-17 4.4 Q-14.4 3.4 -12 4.6" stroke="#4f4640" stroke-width=".7" fill="none" opacity=".7"/>
+        <ellipse cx="-17" cy="10" rx="2.4" ry="1.4" fill="#f08a8a" opacity=".3"/>
+        <circle cx="-28" cy="11.6" r="1.9" fill="url(#${k}e)"/><circle cx="-28.6" cy="11" r=".6" fill="#fff" opacity=".8"/>
+        <path d="M-26 12.4 L-36 9.6 M-26 13 L-36.4 13.4 M-25.6 13.6 L-34 17" stroke="#f4ece0" stroke-width=".5" opacity=".8" stroke-linecap="round"/>
+        ${o.bandage ? '<path d="M-9 -3 C-6 4 -6 10 -9 16" stroke="#f3efe6" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M-9 -3 C-6 4 -6 10 -9 16" stroke="#cfc6b6" stroke-width="3.4" fill="none" stroke-dasharray=".6 2.2"/><path d="M-7.6 2 l1.6 1.4 M-7.2 6 l1.8 .6" stroke="#c0392b" stroke-width=".7" opacity=".6"/>' : ''}
+        ${bone('a-ear e2', 0, -1, `<ellipse cx="4" cy="-1" rx="7" ry="5.6" transform="rotate(-20 4 -1)" fill="url(#${k}h)"/><ellipse cx="4.4" cy="-0.8" rx="4.6" ry="3.4" transform="rotate(-20 4.4 -0.8)" fill="url(#${k}e)"/>`)}`)}
+      <g fill="${skin}"><ellipse cx="-20" cy="16.8" rx="3" ry="1.6"/><ellipse cx="-13" cy="17.2" rx="2.8" ry="1.5"/></g>
+      <path d="M-22 17 l-.4 1 M-20 17.4 l-.2 1 M-14.6 17.6 l-.3 .9" stroke="${skinD}" stroke-width=".4"/>`)}
+    ${bone('a-tail s1', 26, 13, `
+      <path d="M26 13 C24 20 10 21.4 -2 20.4" stroke="${skin}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <path d="M20 18.6 l-.4 2 M14 19.8 l-.2 2 M8 20.4 l0 1.8" stroke="${skinD}" stroke-width=".5" opacity=".7"/>
+      ${o.bandage ? '<rect x="15" y="18" width="4.4" height="4.6" rx="1" fill="#f0e2c8" transform="rotate(-8 17 20)"/>' : ''}
+      ${bone('a-tail s3', -2, 20.4, `<path d="M-2 20.4 C-12 20 -22 21 -30 18" stroke="${skin}" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-30 18 C-33 17 -34 15 -33 13" stroke="${skin}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`)}`)}
   </g>`;
 }
 
@@ -226,7 +284,7 @@ function kakerlake() {
   const legs = [[-8, -2, -22, -14, -32, -6], [-10, 7, -27, 4, -36, 18], [-9, 14, -22, 22, -30, 31]];
   const L = legs.map(([ax, ay, kx, ky, fx, fy], i) => leg2(`a-sway s${i + 1}`, ax, ay, kx, ky, fx, fy, 3, '#6a3818', '#c88a50')
     + leg2(`a-sway s${i + 3}`, -ax, ay, -kx, ky, -fx, fy, 3, '#6a3818', '#c88a50')).join('');
-  return `<defs>${lin(`${k}w`, 0, 0, 1, 1, [[0, '#c0703a'], [0.5, '#7a3a16'], [1, '#3e1a08']])}${lin(`${k}v`, 1, 0, 0, 1, [[0, '#c0703a'], [0.5, '#7a3a16'], [1, '#3e1a08']])}${rad(`${k}p`, 0.4, 0.3, 0.8, [[0, '#7a4020'], [1, '#2a1006']])}</defs>
+  return `<defs>${lin(`${k}w`, 0, 0, 1, 1, [[0, '#c0703a'], [0.5, '#7a3a16'], [1, '#3e1a08']])}${lin(`${k}v`, 1, 0, 0, 1, [[0, '#c0703a'], [0.5, '#7a3a16'], [1, '#3e1a08']])}${rad(`${k}p`, 0.5, 0.25, 0.85, [[0, '#d0884a'], [0.45, '#8a4a20'], [1, '#3a1606']])}</defs>
     ${shadow(0, 28, 32, 5)}
     ${L}
     ${bone('a-breathe', 0, 28, `
@@ -236,9 +294,12 @@ function kakerlake() {
       <path d="M-10 0 C-13 8 -12.5 16 -9.5 23" stroke="#ffe6c0" stroke-width="2.2" fill="none" opacity=".45" stroke-linecap="round"/>
       <path d="M8 2 C10 8 10 12 9 16" stroke="#ffe6c0" stroke-width="1.2" fill="none" opacity=".3" stroke-linecap="round"/>
       <path d="M-14 24 Q-7 27 -1 26 M1 26 Q7 27 14 24" stroke="#2a1006" stroke-width=".8" fill="none" opacity=".7"/>
-      <path d="M-15 -5 C-15 -16 -8 -21 0 -21 C8 -21 15 -16 15 -5 C8 -2 -8 -2 -15 -5Z" fill="#c99a5e"/>
-      <path d="M-11.4 -6.4 C-11.4 -14 -6 -18 0 -18 C6 -18 11.4 -14 11.4 -6.4 C6 -4.6 -6 -4.6 -11.4 -6.4Z" fill="url(#${k}p)"/>
-      <path d="M-7 -14 Q-3 -16.4 1 -16" stroke="#ffe6c0" stroke-width="1.4" fill="none" opacity=".55" stroke-linecap="round"/>
+      <path d="M-16.4 -1 C-17.6 -13 -9 -21 0 -21 C9 -21 17.6 -13 16.4 -1 C10 2.4 -10 2.4 -16.4 -1Z" fill="url(#${k}p)"/>
+      <path d="M-16.4 -1 C-17.6 -13 -9 -21 0 -21 C9 -21 17.6 -13 16.4 -1" stroke="#d8a466" stroke-width="1.2" fill="none" opacity=".75"/>
+      <g fill="#24100a" opacity=".85"><path d="M-2 -18 C-9 -17 -11 -9 -7 -4 C-4 -6 -2 -11 -2 -18Z"/><path d="M2 -18 C9 -17 11 -9 7 -4 C4 -6 2 -11 2 -18Z"/></g>
+      <path d="M0 -20 V0" stroke="#3a1a0a" stroke-width=".8" opacity=".7"/>
+      <path d="M-11 -12 Q-7 -17.6 -1 -18.6" stroke="#ffe6c0" stroke-width="1.5" fill="none" opacity=".55" stroke-linecap="round"/>
+      <path d="M-14 -3 Q0 0.6 14 -3" stroke="#000" stroke-width="1.2" fill="none" opacity=".35"/>
       ${bone('a-sway s2', 0, -20, `
         ${bone('a-sway s4', -3, -24, '<path d="M-3 -24 C-10 -34 -22 -42 -38 -40" stroke="#8a5530" stroke-width="1.4" fill="none" stroke-linecap="round"/>')}
         ${bone('a-sway s5', 3, -24, '<path d="M3 -24 C10 -34 22 -42 38 -40" stroke="#8a5530" stroke-width="1.4" fill="none" stroke-linecap="round"/>')}
@@ -298,7 +359,8 @@ function alteKellerspinne() {
     ${bone('a-pend slow', 0, -60, bigSpider(k, { y: 2 }))}`;
 }
 
-function mausefalle() {
+/** Mausefalle (Gegner und Requisite). Boden bei y = 27. */
+export function mausefalle() {
   const k = uid('mf');
   return `<defs>${lin(`${k}t`, 0, 0, 0, 1, [[0, '#d9a868'], [1, '#a87440']])}${lin(`${k}f`, 0, 0, 0, 1, [[0, '#8a5a2e'], [1, '#4e3018']])}${lin(`${k}m`, 0, 0, 1, 1, [[0, '#f4f7f9'], [0.4, '#a9b1b8'], [1, '#4e565d']])}${rad(`${k}c`, 0.4, 0.3, 0.8, [[0, '#ffe58a'], [1, '#d9a032']])}</defs>
     ${shadow(0, 27, 42, 5)}
@@ -399,12 +461,12 @@ function gans() {
     <path d="M-16 34 L-8 31 L-2 34Z M4 34 L12 31 L19 34Z" fill="#e8822a"/>
     ${bone('a-sway s3', 44, -10, `<path d="M42 -8 L58 -26 L55 -16 L62 -20 L56 -8 L60 -6 L48 0Z" fill="url(#${k}w)"/><path d="M46 -8 L56 -20 M49 -5 L59 -11" stroke="#a8a092" stroke-width=".7"/>`)}
     ${bone('a-neck', -22, 0, `
-      <path d="M-33 8 C-38 -6 -36 -18 -33.4 -26 L-22 -26 C-22 -16 -18 -6 -10 4Z" fill="${neckC}"/>
-      <circle cx="-27.8" cy="-25" r="5.6" fill="${neckC}"/>
+      <path d="M-30.4 11 C-37.4 -3 -36 -14 -33.6 -21 L-22.4 -21 C-22 -12 -18 -4 -10 4Z" fill="${neckC}"/>
+      <circle cx="-28" cy="-21" r="5.6" fill="${neckC}"/>
       <path d="M-34 -12 Q-34 -2 -30 6" stroke="#c8c0b2" stroke-width="2.4" fill="none" opacity=".5" stroke-linecap="round"/>
       <path d="M-24 -24 Q-22 -10 -15 -1" stroke="#fff" stroke-width="1.4" fill="none" opacity=".9"/>
-      ${bone('a-neck n2', -28, -24, `
-        <path d="M-33 -20 C-37 -30 -41 -38 -41 -43 L-30 -47 C-29 -40 -27 -30 -23 -20Z" fill="${neckC}"/>
+      ${bone('a-neck n2', -28, -21, `
+        <path d="M-33.6 -19 C-36 -30 -41 -38 -41 -43 L-30 -47 C-28 -38 -24 -28 -22.4 -19Z" fill="${neckC}"/>
         <path d="M-37 -30 Q-39.4 -36 -40 -41" stroke="#c8c0b2" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>
         ${bone('a-hiss', -35, -44, `
           <ellipse cx="-38" cy="-47" rx="9.4" ry="7.4" fill="#fbf8f2"/>
