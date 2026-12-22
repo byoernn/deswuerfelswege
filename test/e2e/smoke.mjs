@@ -38,6 +38,10 @@ try {
   // Zwei Geschichtskarten: Kapitelbeginn und Lager.
   for (let i = 0; i < 2; i++) await page.click('.story button:has-text("Weiter")');
   assert.equal(await page.$('.story'), null);
+  // Neue Spieler sehen Hinweise; „Verstanden“ zeigt den nächsten erst an passender Stelle.
+  assert.match(await page.textContent('.tip'), /leuchtenden Knoten/);
+  await page.click('.tip button:has-text("Keine Hinweise mehr")');
+  assert.equal(await page.$('.tip'), null);
   assert.equal(await page.locator('.node.can').count(), 3, 'erste Reihe: 3 wählbare Kämpfe');
   const mapSize = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
   assert.deepEqual(mapSize, [360, 640], `Weg: Seitengröße ${mapSize}`);
@@ -99,6 +103,24 @@ try {
   // Logbuch: Die Kakerlake oder ein anderer Gegner ist jetzt eingetragen.
   await page.goto(`${base}#/logbuch`);
   await page.waitForSelector('.logbook li');
+
+  // Täglicher Streifzug: Plan mit 5 Zeilen, Start legt einen Streifzug ohne Rückgängig an.
+  await page.goto(`${base}#/tag`);
+  await page.waitForSelector('.daily');
+  assert.equal(await page.locator('.plan li').count(), 5);
+  await page.click('button:has-text("Los geht")');
+  await page.waitForSelector('.map-screen');
+  assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem('dww.v1.run')).options.daily.seed >= 0));
+
+  // Info: Schalter für Ton und Linkshänder wirken sofort.
+  await page.goto(`${base}#/info`);
+  await page.waitForSelector('.info');
+  await page.click('button:has-text("Ton: an")');
+  await page.waitForSelector('button:has-text("Ton: aus")');
+  await page.click('button:has-text("Linkshänder: aus")');
+  assert.ok(await page.evaluate(() => document.body.classList.contains('lefty')));
+  const infoSize = await page.evaluate(() => document.documentElement.scrollWidth);
+  assert.equal(infoSize, 360);
 
   assert.deepEqual(errors, []);
   assert.deepEqual(foreign, []);

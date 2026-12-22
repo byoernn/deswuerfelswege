@@ -1,6 +1,7 @@
 // Plugin für den TrueGames-Kern (API 1, Zugmodus, 1 Sitz).
 // Verpackt das Regelmodul. Ein Streifzug ist eine lokale Partie über LocalRoom.
 import { newRun, applyMove, RuleError } from '../rules/rules.js';
+import { dailyPlan, DATE_RE } from '../rules/daily.js';
 import { STORIES, DEFAULT_STORY } from '../content/index.js';
 import { chooseEinsteiger } from '../bot/einsteiger.js';
 import { choosePlaner } from '../bot/planer.js';
@@ -12,7 +13,7 @@ const UNDOABLE = ['place', 'trick'];
 
 export default {
   id: 'deswuerfelswege',
-  version: '0.4.0',
+  version: '0.5.0',
   api: 1,
   mode: 'turn',
   players: { min: 1, max: 1 },
@@ -22,18 +23,27 @@ export default {
     const roles = STORIES[story].roles.map((r) => r.id);
     const chapters = STORIES[story].chapters.map((ch) => ch.id);
     const difficulty = Number.isInteger(raw.difficulty) ? Math.min(10, Math.max(0, raw.difficulty)) : 0;
+    // Täglicher Streifzug: Datum und Startwert vom Gerät, alles andere folgt aus dem Startwert.
+    const d = raw.daily;
+    if (d && typeof d.date === 'string' && DATE_RE.test(d.date) && Number.isInteger(d.seed) && d.seed >= 0 && d.seed < 2 ** 32) {
+      const plan = dailyPlan(STORIES[story], d.seed);
+      return {
+        story, chapter: plan.chapter, role: plan.role, difficulty: plan.difficulty, practice: false,
+        daily: { date: d.date, seed: d.seed, rule: plan.rule, relic: plan.relic },
+      };
+    }
     return {
       story,
       chapter: chapters.includes(raw.chapter) ? raw.chapter : chapters[0],
       role: roles.includes(raw.role) ? raw.role : roles[0],
       difficulty,
       practice: raw.practice === true,
-      daily: null, // ab M5
+      daily: null,
     };
   },
 
   setup({ options, rng }) {
-    return newRun(options, Math.floor(rng() * 2 ** 32));
+    return newRun(options, options.daily ? options.daily.seed : Math.floor(rng() * 2 ** 32));
   },
 
   activeSeats(state) {

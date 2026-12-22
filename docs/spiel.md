@@ -510,7 +510,7 @@ Streifzüge im Modus Übung zählen für keinen Erfolg und keine Zahl. Neue Kapi
 - **Farben pro Kapitel:** Schenke in Holzbraun und Kerzengelb, Krämerladen in Leinen und Kräutergrün, Kanalisation in Schiefergrau und Moos. Alle Paare aus Text und Hintergrund haben mindestens Kontrast 4,5:1.
 - **Würfel:** Holzwürfel mit eingebrannten Augen. Seitenarten sind Plättchen mit Symbol. Ein Wurf dauert 300 ms.
 - **Animation:** CSS-Transformationen und Web Animations API, kein Spiel-Framework.
-- **Schrift:** Eine freie Schrift unter OFL mit leichtem Buchcharakter und guter Lesbarkeit, lokal als WOFF2. Auswahl in M5.
+- **Schrift:** Fließtext in Atkinson Hyperlegible (400, 700, kursiv), Überschriften und Hauptknöpfe in Fredoka 600. Beide unter OFL, lokal als WOFF2, zusammen etwa 100 KB. Fredoka passt zum Cartoon-Stil; Atkinson ist gut lesbar.
 - **Ton:** Kurze Klänge, im Browser mit der Web Audio API erzeugt: Holz klackert, Pfoten tappen. Keine Audiodateien, keine Musik in Version 1. Abschaltbar.
 - **Darstellung:** DOM und SVG statt Canvas. Es gibt höchstens 5 Würfel und 3 Gegner.
 
@@ -577,7 +577,7 @@ test/         Regeln, Inhalte, Plugin, Simulation, E2E
 3. **M2** Kapitel 1 komplett: Lager als Startbildschirm, Weg, 3 Abschnitte, Belohnungen, Aufkleben, Werkbank, Wächter, Speichern und Fortsetzen. Bot und Simulation. Gebaut am 22.12.2026, Stand siehe unten.
 4. **M3** Inhalte: 4 Rollen, 12 Seitenarten, etwa 30 Fundstücke, Ereignisse, Schwierigkeit 0 bis 10, Logbuch, Andenken. Balancing in den Zielspannen. Gebaut am 22.12.2026, Stand siehe unten.
 5. **M4** Kapitel 2 und 3: Krämerladen und Kanalisation mit Gegnern und Wächtern. Stadtkarte. Gebaut am 22.12.2026, Stand siehe unten.
-6. **M5** Täglicher Streifzug, Aussehen, Ton, Anleitung, Barrierefreiheit, Texte auf Deutsch und Englisch.
+6. **M5** Täglicher Streifzug, Aussehen, Ton, Anleitung, Barrierefreiheit, Texte auf Deutsch und Englisch. Gebaut am 22.12.2026, Stand siehe unten.
 7. **M6** Katalogreif (Version 1): PWA offline, Datenschutzhinweis, `truegames.progress`, Screenshots, Kuratierungs-Checkliste.
 
 ### Stand M2 (22.12.2026)
@@ -623,7 +623,7 @@ Wahlquote der Seitenarten beim Planer: Fegen 72 %, Doppelt 65 %, Anker 47 %, Gif
 | Andenken | Spinnfaden (Fassspinne), Gänsefeder (Gans), Katzenhaar (Mauz) im Regal des Lagers |
 | Geschichte | Geschichtskarten mit Bild und Text: Beginn des Kapitels, jeder Abschnitt, jeder Wächter. Szenenbilder für Lager, Küche, Schankraum und die 5 Ereignisse; Pip mit dem Zubehör jeder Rolle. Im Kampf liegt die Szene des Abschnitts blass hinter der Arena. Das Ende zeigt Pip im Nest. Die Texte stehen in `src/i18n` unter `story.*`. |
 | Gegner | Leben und Schaden pro Abschnitt: Lager ×1,1, Küche ×1,5, Schankraum ×2,0 |
-| Fehlt noch | Täglicher Streifzug, Info, Ton (M5) |
+| Fehlt noch | PWA offline, `truegames.progress`, Screenshots, Kuratierung (M6) |
 
 Simulation mit 2.000 Streifzügen je Rolle, Kapitel 1 (`node tools/sim.mjs 2000 planer schenke alle 0`):
 
@@ -689,5 +689,28 @@ Simulation mit 600 Streifzügen je Rolle und Kapitel, Planer, Schwierigkeit 0:
 5. Huscher hat 26 statt 25 Leben.
 6. Namen und Wirkungen der 8 neuen Ereignisse und 6 Andenken.
 7. Für den Huscher in Kapitel 2 und 3 gibt es 2 Möglichkeiten: ein eigener Kniff gegen Gift oder mehr Leben. Ich schlage vor, das erst nach dem Test mit Personen zu entscheiden.
+
+### Stand M5 (22.12.2026)
+
+| Teil | Stand M5 |
+| --- | --- |
+| Täglicher Streifzug | Bildschirm `#/tag`. Startwert aus SHA-256 über `daily:` und Datum (UTC). Kapitel, Rolle, Regel des Tages und Start-Fundstück folgen aus dem Startwert, Schwierigkeit 2, kein Rückgängig. Nur der erste Versuch zählt, weitere sind Übung. |
+| Regeln des Tages | 10 Regeln in `dailies.json`: Rückenwind, Vorratskammer, Dickes Fell, Schnäppchen, Kräuterduft, Glückspilz, Zahltag, Giftküche, Große Auswahl, Schildwall. Jede wirkt wie ein Fundstück. |
+| Tagesbericht | Text mit Datum, Kapitel, Knoten (erreicht/alle), Punkten und einer Symbolzeile je Knoten. Teilen über die Teilen-Funktion des Geräts oder die Zwischenablage. |
+| Info | Bildschirm `#/info`: Sprache, Ton, Vibration, Linkshänder, schnelle Kämpfe, Hinweise, Spielstand als Datei sichern und laden, Datenschutz, Lizenzen, Version, alle Daten löschen |
+| Ton | 17 Klänge, im Browser erzeugt (Web Audio API): Würfeln, Ablegen, Angriff, Treffer, Deckung, Pip getroffen, Heilen, Krümel, Pfoten, Knopf, Beute, Sieg, Niederlage, Wächter, Gift, Neu würfeln. Abschaltbar. |
+| Anleitung | Geführter Übungs-Streifzug mit 11 Hinweisen (Weg, Absichten, Ablegen, Deckung, Zug beenden, Bewegen, Kniffe, Neu würfeln, Beute, Werkbank, Ereignis). Neue Spieler sehen die Hinweise auch im ersten normalen Streifzug. Die Regelseite zeigt alle 12 Absichten. |
+| Barrierefreiheit | Langes Drücken auf einen Würfel und Taste I zeigen seine 6 Seiten. Linkshänder spiegelt Felder, Kniffe und Würfelschale. Kontrast aller Texte mindestens 4,5:1. |
+| Schrift | Atkinson Hyperlegible und Fredoka, lokal |
+| Simulation täglich | 120 Tage ab 1.1.2027: Planer gewinnt 68,3 % (Schenke 83 %, Krämerladen 64 %, Kanalisation 54 %), Einsteiger 19,2 % (im Krämerladen 0 von 33) |
+
+**Vorschläge zur Entscheidung (M5).** Diese Punkte habe ich selbst festgelegt:
+
+1. Der tägliche Streifzug wählt das Kapitel zufällig aus allen 3, auch die Kanalisation.
+2. Die Regel des Tages ist immer ein Vorteil. Regeln mit Nachteil brauchen neue Arten im Code.
+3. Ein abgebrochener erster Versuch zählt als aufgegeben.
+4. Symbole im Tagesbericht: ⚔️ Kampf, 💀 starker Gegner, 🔨 Werkbank, 🧀 Vorratsstelle, ❔ Ereignis, 👑 Wächter, 🏆 geschafft, 🩹 verloren, 🏳️ aufgegeben.
+5. Hinweise sind für neue Spieler an und lassen sich mit „Keine Hinweise mehr“ abschalten.
+6. Die Altersangabe auf der Info-Seite folgt mit dem Katalog-Eintrag (Vorschlag USK 6).
 
 Danach als Updates: Jahrmarkt, Uhrturm, Schloss, Schatzkammer, weitere Rollen und Seitenarten. Danach weitere Geschichten in anderen Welten in derselben App.

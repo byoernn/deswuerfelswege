@@ -21,4 +21,20 @@ export const store = {
   remove(key) {
     try { ls()?.removeItem(PREFIX + key); } catch { /* gesperrt */ }
   },
+  /** Alle Werte des Spiels als Objekt (für „Spielstand sichern“). */
+  dump() {
+    const out = {};
+    try {
+      const l = ls();
+      for (let i = 0; l && i < l.length; i++) {
+        const k = l.key(i);
+        if (k?.startsWith(PREFIX)) out[k.slice(PREFIX.length)] = JSON.parse(l.getItem(k));
+      }
+    } catch { /* gesperrt */ }
+    return out;
+  },
+  /** Alle Werte des Spiels löschen. */
+  clear() {
+    for (const k of Object.keys(this.dump())) this.remove(k);
+  },
 };

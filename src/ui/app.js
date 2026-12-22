@@ -1,4 +1,4 @@
-// Einstieg der Web-App (Prototyp M3): Lager, Aufbruch, Logbuch, Anleitung, Streifzug durch Kapitel 1.
+// Einstieg der Web-App (M5): Lager, Stadtkarte, Aufbruch, täglicher Streifzug, Logbuch, Anleitung, Info, Streifzug.
 // Ein Streifzug ist eine lokale Partie über den TrueGames-Kern (LocalRoom, 1 Sitz „Hier“).
 // Der Bildschirm im Streifzug folgt der Phase des Stands: Weg, Kampf, Beute, Werkbank, Ereignis, Ende.
 import { t, setCatalog, pickLang, currentLang } from '../i18n/i18n.js';
@@ -12,6 +12,8 @@ import { pip, enemy as enemyArt, die as dieArt, icon, storeroom } from './art.js
 import * as scenes from './scenes.js';
 const { sectionScene, eventScene, portrait, backdrop, endScene } = scenes;
 import { store } from './store.js';
+import { play, unlock, setSoundEnabled } from './sound.js';
+import { dailySeed, dailyPlan, todayUTC } from '../rules/daily.js';
 
 const app = document.getElementById('app');
 const live = document.getElementById('live');
@@ -23,7 +25,8 @@ const ROUTE = { map: '#/zug/weg', fight: '#/zug/kampf', reward: '#/zug/knoten', 
 const STORY = STORIES[DEFAULT_STORY];
 const EMPTY_PROFILE = { best: {}, hardest: {}, runs: 0, won: 0, keepsakes: {}, seen: { enemies: {}, faces: {}, relics: {} } };
 
-let settings = store.get('settings', { vibrate: true });
+let settings = { vibrate: true, sound: true, lefty: false, fast: false, ...store.get('settings', {}) };
+setSoundEnabled(settings.sound);
 let room = null;
 // Zustand der Oberfläche, nicht des Spiels.
 const ui = { sel: null, targeting: null, msg: '', prev: null, menu: false, showSet: false, pickFace: null, benchOp: 'up', benchSel: [], joker: null, stories: [] };
@@ -61,6 +64,43 @@ function bar(value, max, cls) {
 function announce(text) {
   live.textContent = '';
   setTimeout(() => { live.textContent = text; }, 20);
+}
+
+/** Faktor für Wartezeiten: „schnell“ halbiert sie. */
+const pace = () => (settings.fast ? 0.5 : 1);
+
+function saveSettings(patch) {
+  settings = { ...settings, ...patch };
+  store.set('settings', settings);
+  setSoundEnabled(settings.sound);
+  applySettings();
+}
+
+function applySettings() {
+  document.body.classList.toggle('lefty', !!settings.lefty);
+  document.body.classList.toggle('fast', !!settings.fast);
+}
+
+/** Klänge zu einem Zug: höchstens 2, der zweite leicht versetzt. */
+function sounds(move, events, before, after) {
+  const out = [];
+  const has = (name) => events.some((e) => e.e === name);
+  if (has('won')) out.push('victory');
+  else if (has('lost')) out.push('defeat');
+  else if (after.phase === 'fight' && before?.phase !== 'fight') out.push(after.node?.type === 'guardian' ? 'guardian' : 'roll');
+  else if (move.k === 'reroll') out.push('reroll');
+  else if (move.k === 'path') out.push('step');
+  else {
+    if (move.k === 'place') out.push(move.f === 'atk' ? 'attack' : move.f === 'def' ? 'block' : move.f === 'trick' ? 'coin' : 'step');
+    if (has('hurt')) out.push(events.some((e) => e.e === 'hurt' && e.via === 'venom') ? 'poison' : 'hurt');
+    else if (has('hit')) out.push('hit');
+    else if (has('poison')) out.push('poison');
+    else if (has('heal') && events.some((e) => e.e === 'heal' && e.n > 0)) out.push('heal');
+    if (has('turn')) out.push('roll');
+    if (after.phase === 'reward' && before?.phase !== 'reward') out.push('reward');
+    if (move.k === 'pick' || move.k === 'bench' || move.k === 'event') out.push('click');
+  }
+  out.slice(0, 2).forEach((name, i) => (i ? setTimeout(() => play(name), 140 * pace()) : play(name)));
 }
 
 function vibrate() {
@@ -114,6 +154,8 @@ function render() {
   if (route === '#/aufbruch') return renderSetout();
   if (route === '#/logbuch') return renderLogbook();
   if (route === '#/karte') return renderCity();
+  if (route === '#/tag') return renderDaily();
+  if (route === '#/info') return renderInfo();
   if (route.startsWith('#/zug')) {
     if (!room && !restore()) return go('#/');
     return renderRun();
@@ -132,7 +174,60 @@ function renderRun() {
   if (ui.stories.length) {
     app.firstElementChild.append(storyOverlay());
     app.querySelector('.story [autofocus]')?.focus();
+  } else {
+    const tip = tipBox(s);
+    if (tip) app.firstElementChild.append(tip);
   }
+}
+
+// ---------- Hinweise (Anleitung) ----------
+
+const TIPS_DEFAULT = { on: true, seen: [] };
+
+function tips() {
+  return { ...TIPS_DEFAULT, ...store.get('tips', {}) };
+}
+
+/** Nächster Hinweis zum Stand, oder null. Jeder Hinweis erscheint einmal. */
+function tipFor(s) {
+  const tp = tips();
+  if (!tp.on || ui.menu || ui.showSet || ui.joker) return null;
+  const want = (id) => (tp.seen.includes(id) ? null : id);
+  const f = s.fight;
+  if (s.phase === 'map') return want('map');
+  if (s.phase === 'reward') return want('reward');
+  if (s.phase === 'bench') return want('bench');
+  if (s.phase === 'event') return want('event');
+  if (s.phase !== 'fight' || !f) return null;
+  const used = f.dice.filter((d) => d.at !== null).length;
+  if (f.turn === 1 && used === 0) return want('intent') || want('place');
+  if (f.turn === 1 && used > 0 && used < f.dice.length) return want('def');
+  if (used === f.dice.length) return want('end');
+  if (f.turn >= 2) return want('move') || want('trick') || want('reroll');
+  return null;
+}
+
+function tipBox(s) {
+  const id = tipFor(s);
+  if (!id) return null;
+  const done = () => {
+    const tp = tips();
+    store.set('tips', { ...tp, seen: [...tp.seen, id] });
+    renderRun();
+  };
+  const off = () => { store.set('tips', { ...tips(), on: false }); renderRun(); };
+  return h('div', { class: 'tip', role: 'note', 'aria-label': t('tip.title') },
+    h('p', {}, h('b', {}, t(`tip.${id}.title`)), ' ', t(`tip.${id}`)),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn small primary', onclick: done }, t('tip.ok')),
+      h('button', { class: 'btn small', onclick: off }, t('tip.off'))));
+}
+
+/** Geführter Übungs-Streifzug aus der Anleitung: Schenke, Nadelfechter, alle Hinweise neu. */
+function startGuided() {
+  store.set('tips', { on: true, seen: [] });
+  setout = { ...setout, chapter: STORY.chapters[0].id, role: STORY.roles[0].id, difficulty: 0, practice: true };
+  startRun();
 }
 
 // ---------- Geschichte ----------
@@ -167,6 +262,7 @@ function save() {
 function recordResult() {
   const s = room.state;
   if (s.practice) return;
+  if (s.daily) recordDaily(s);
   const p = profile();
   p.runs += 1;
   if (s.phase === 'won') {
@@ -201,7 +297,7 @@ function track(s, events) {
 function attach(r) {
   room?.close();
   room = r;
-  Object.assign(ui, { sel: null, targeting: null, msg: '', menu: false, showSet: false, pickFace: null, benchSel: [], joker: null });
+  Object.assign(ui, { sel: null, targeting: null, msg: '', menu: false, showSet: false, pickFace: null, benchSel: [], joker: null, dieInfo: null });
   room.on('moved', onMoved);
   room.on('undone', () => {
     ui.sel = null;
@@ -215,10 +311,11 @@ function attach(r) {
   });
 }
 
-async function startRun() {
+async function startRun(daily = null) {
   store.remove('run');
-  store.set('setout', setout);
-  attach(await core.createRoom({ options: { chapter: STORY.chapters[0].id, ...setout }, seats: [{ kind: 'here', name: 'Pip' }] }));
+  if (!daily) store.set('setout', setout);
+  const options = daily ? { daily } : { chapter: STORY.chapters[0].id, ...setout };
+  attach(await core.createRoom({ options, seats: [{ kind: 'here', name: 'Pip' }] }));
   track(room.state, []);
   save();
   const s = room.state;
@@ -267,12 +364,13 @@ function onMoved({ move, events }) {
   }
   save();
   if (move.k === 'place') vibrate();
+  sounds(move, events, ui.prev, st);
   const lines = events.map(logLine).filter(Boolean);
   ui.msg = lines.slice(-4).join(' · ');
   renderRun();
   if (room.state.phase === 'fight' && ui.prev?.phase === 'fight') showFloats(events, move.k === 'end');
   if (lines.length) announce(lines.join('. '));
-  if (events.some((e) => e.e === 'turn') || (room.state.phase === 'fight' && ui.prev?.phase !== 'fight')) setTimeout(announceTurn, 600);
+  if (events.some((e) => e.e === 'turn') || (room.state.phase === 'fight' && ui.prev?.phase !== 'fight')) setTimeout(announceTurn, 600 * pace());
 }
 
 function announceTurn() {
@@ -328,14 +426,14 @@ function showFloats(events, staggered) {
     else if (e.e === 'block') { col = pipCol; text = `+${e.n}`; cls = 'guard'; }
     else if (e.e === 'poison') { col = e.col; text = `+${e.n}`; cls = 'poison'; }
     if (col == null) continue;
-    const delay = staggered ? i++ * 280 : 0;
+    const delay = staggered ? i++ * 280 * pace() : 0;
     setTimeout(() => {
       const host = document.querySelector(`.col[data-col="${col}"]`);
       if (!host) return;
       const fl = h('div', { class: `float ${cls}` }, text);
       host.append(fl);
       if (cls === 'hurt') document.querySelector(`.pipslot[data-col="${col}"]`)?.classList.add('shake');
-      setTimeout(() => fl.remove(), 1300);
+      setTimeout(() => fl.remove(), 1300 * pace());
     }, delay);
   }
 }
@@ -365,12 +463,11 @@ function renderStart() {
     h('div', { class: 'menu' },
       saved && h('button', { class: 'btn primary', onclick: () => go('#/zug/weg') }, t('start.continue')),
       h('a', { class: `btn${saved ? '' : ' primary'}`, href: '#/karte' }, t('start.new')),
+      h('a', { class: 'btn', href: '#/tag' }, t('start.daily')),
       h('div', { class: 'row' },
         h('a', { class: 'btn', href: '#/logbuch' }, t('start.logbook')),
         h('a', { class: 'btn', href: '#/anleitung' }, t('start.rules'))),
-      h('div', { class: 'row' },
-        h('button', { class: 'btn small', onclick: toggleLang }, t('start.lang')),
-        h('button', { class: 'btn small', onclick: toggleVibrate }, t(settings.vibrate ? 'start.vibrate.on' : 'start.vibrate.off')))),
+      h('a', { class: 'btn small', href: '#/info' }, t('start.info'))),
     h('p', { class: 'proto' }, t('app.proto'))));
 }
 
@@ -480,31 +577,184 @@ function renderLogbook() {
     h('a', { class: 'btn primary', href: '#/' }, t('rules.back'))));
 }
 
-async function toggleLang() {
-  const next = currentLang() === 'de' ? 'en' : 'de';
-  store.set('lang', next);
-  await loadLang(next);
-  render();
-}
 
-function toggleVibrate() {
-  settings = { ...settings, vibrate: !settings.vibrate };
-  store.set('settings', settings);
-  render();
-}
 
 function renderRules() {
   app.replaceChildren(h('div', { class: 'page' },
     h('h1', {}, t('rules.title')),
+    h('p', {}, t('rules.guided.text')),
+    h('button', { class: 'btn primary', onclick: startGuided }, t('rules.guided')),
     h('ol', {}, [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => h('li', {}, t(`rules.${n}`)))),
     h('p', { class: 'keys' }, t('rules.keys')),
     h('h2', {}, t('map.title')),
     h('ul', { class: 'intents' }, NODE_LIST.map((k) => h('li', {}, raw(icon(NODE_ICON[k])), h('b', {}, t(`node.${k}`)), ' ', t(`node.desc.${k}`)))),
     h('h2', {}, t('intent.strike'), ' · ', t('intent.aim'), ' · …'),
-    h('ul', { class: 'intents' }, ['strike', 'aim', 'sweep', 'side', 'armor', 'lurk', 'web'].map((k) => h('li', {}, raw(icon(k)), h('b', {}, t(`intent.${k}`)), ' ', t(`intent.desc.${k}`)))),
+    h('ul', { class: 'intents' }, ['strike', 'aim', 'sweep', 'side', 'armor', 'lurk', 'web', 'summon', 'swap', 'stick', 'steal', 'venom'].map((k) => h('li', {}, raw(icon(k)), h('b', {}, t(`intent.${k}`)), ' ', t(`intent.desc.${k}`)))),
     h('h2', {}, t('set.title')),
     h('ul', { class: 'faces-legend' }, STORY.faces.kinds.filter((k) => k !== 'num').map((k) => h('li', {}, faceTile({ k, p: 3 }), h('span', {}, h('b', {}, t(`face.${k}`)), ' ', t(`face.${k}.desc`))))),
     h('a', { class: 'btn primary', href: '#/' }, t('rules.back'))));
+}
+
+// ---------- Täglicher Streifzug ----------
+
+const BACKUP_KIND = 'deswuerfelswege-backup';
+
+function dailyRecord(date) {
+  const rec = store.get('daily', null);
+  return rec && rec.date === date ? rec : { date, tries: 0, result: null };
+}
+
+function savedDaily() {
+  const snap = store.get('run', null);
+  return snap?.options?.daily?.date || null;
+}
+
+/** Nur der erste Versuch des Tages zählt. Ein abgebrochener erster Versuch zählt als aufgegeben. */
+async function startDaily() {
+  const date = todayUTC();
+  const rec = dailyRecord(date);
+  if (rec.tries > 0 && !rec.result) rec.result = { phase: 'abandoned', score: 0, nodes: 0, total: 0, route: [] };
+  rec.tries += 1;
+  store.set('daily', rec);
+  await startRun({ date, seed: dailySeed(date) });
+}
+
+function recordDaily(s) {
+  const rec = dailyRecord(s.daily.date);
+  if (rec.result || rec.tries !== 1) return;
+  const total = s.map.rows.length * chapterOf(s).sections.length;
+  rec.result = { phase: s.phase, score: s.score, nodes: s.nodes, total, route: s.route || [] };
+  store.set('daily', rec);
+}
+
+function dateText(date) {
+  return new Intl.DateTimeFormat(currentLang(), { timeZone: 'UTC', day: 'numeric', month: 'numeric', year: 'numeric' }).format(new Date(`${date}T00:00:00Z`));
+}
+
+function shareText(date, r) {
+  const plan = dailyPlan(STORY, dailySeed(date));
+  const line = r.route.map((k) => t(`daily.sym.${k}`)).join('') + t(`daily.sym.${r.phase}`);
+  return `${t('daily.share', { date: dateText(date), chapter: t(`chapter.${plan.chapter}`), nodes: r.nodes, total: r.total, score: r.score.toLocaleString(currentLang()) })}\n${line}`;
+}
+
+async function share(text) {
+  try {
+    if (navigator.share) { await navigator.share({ text }); return; }
+    await navigator.clipboard.writeText(text);
+    const el = document.getElementById('sharemsg');
+    if (el) el.textContent = t('daily.copied');
+  } catch { /* abgebrochen oder nicht erlaubt */ }
+}
+
+/** Tagesbericht mit Teilen-Knopf; im Übungsversuch ein Hinweis. */
+function dailyReport(date) {
+  const rec = dailyRecord(date);
+  if (!rec.result) return null;
+  const text = shareText(date, rec.result);
+  return h('div', { class: 'report' },
+    rec.tries > 1 ? h('p', { class: 'tag' }, t('daily.practiceNote')) : null,
+    h('h2', {}, t('daily.report')),
+    h('pre', { class: 'sharetext' }, text),
+    h('button', { class: 'btn', onclick: () => share(text) }, t('daily.shareBtn')),
+    h('p', { class: 'tag', id: 'sharemsg', 'aria-live': 'polite' }));
+}
+
+function renderDaily() {
+  const date = todayUTC();
+  const plan = dailyPlan(STORY, dailySeed(date));
+  const rec = dailyRecord(date);
+  const rule = STORY.dailies.rules.find((r) => r.id === plan.rule);
+  const running = savedDaily() === date;
+  const now = new Date();
+  const left = Math.ceil((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1) - now) / 3600000);
+  const row = (label, value, desc) => h('li', {}, h('b', {}, label), ' ', value, desc ? h('span', { class: 'tag' }, ` · ${desc}`) : null);
+  app.replaceChildren(h('div', { class: 'page daily' },
+    h('h1', {}, t('daily.title')),
+    h('p', { class: 'tag' }, t('daily.date', { date: dateText(date), hours: left })),
+    h('div', { class: 'hero small' }, raw(portrait(plan.role))),
+    h('ul', { class: 'plan' },
+      row(t('daily.chapter'), t(`chapter.${plan.chapter}`)),
+      row(t('daily.role'), t(`role.${plan.role}`)),
+      row(t('daily.difficulty'), String(plan.difficulty)),
+      row(t('daily.rule'), t(`daily.rule.${rule.id}`), t(`daily.rule.${rule.id}.desc`, { n: rule.n })),
+      row(t('daily.relic'), t(`relic.${plan.relic}`), t(`relic.${plan.relic}.desc`))),
+    h('p', { class: 'intro' }, t('daily.intro')),
+    dailyReport(date),
+    h('div', { class: 'menu' },
+      running ? h('button', { class: 'btn primary', onclick: () => go('#/zug/weg') }, t('start.continue')) : null,
+      h('button', { class: `btn${running ? '' : ' primary'}`, onclick: startDaily }, t(rec.tries ? 'daily.practice' : 'daily.start')),
+      h('a', { class: 'btn', href: '#/' }, t('setout.back')))));
+}
+
+// ---------- Info ----------
+
+function toggle(key, label) {
+  const on = !!settings[key];
+  return h('button', { class: `btn small toggle${on ? ' on' : ''}`, 'aria-pressed': String(on), onclick: () => { saveSettings({ [key]: !on }); render(); } },
+    t(label), ': ', t(on ? 'info.on' : 'info.off'));
+}
+
+function exportSave() {
+  const data = { kind: BACKUP_KIND, v: 1, data: store.dump() };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  const a = h('a', { href: url, download: `deswuerfelswege-${todayUTC()}.json` });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function importSave(file) {
+  const msg = document.getElementById('infomsg');
+  try {
+    const obj = JSON.parse(await file.text());
+    if (obj?.kind !== BACKUP_KIND || obj.v !== 1 || typeof obj.data !== 'object') throw new Error('kind');
+    store.clear();
+    for (const [k, v] of Object.entries(obj.data)) if (/^[a-z]+$/i.test(k)) store.set(k, v);
+    location.hash = '#/';
+    location.reload();
+  } catch {
+    if (msg) msg.textContent = t('info.importBad');
+  }
+}
+
+function renderInfo() {
+  const sel = (code, label) => h('button', { class: `btn small${currentLang() === code ? ' on' : ''}`, 'aria-pressed': String(currentLang() === code), onclick: () => setLang(code) }, label);
+  const file = h('input', { type: 'file', accept: 'application/json,.json', class: 'sr-only', id: 'importfile', onchange: (ev) => ev.target.files[0] && importSave(ev.target.files[0]) });
+  app.replaceChildren(h('div', { class: 'page info' },
+    h('h1', {}, t('info.title')),
+    h('h2', {}, t('info.lang')),
+    h('div', { class: 'row' }, sel('de', 'Deutsch'), sel('en', 'English')),
+    h('h2', {}, t('info.play')),
+    h('div', { class: 'toggles' }, toggle('sound', 'info.sound'), toggle('vibrate', 'info.vibrate'), toggle('lefty', 'info.lefty'), toggle('fast', 'info.fast'),
+      h('button', { class: `btn small toggle${tips().on ? ' on' : ''}`, 'aria-pressed': String(tips().on), onclick: () => { store.set('tips', tips().on ? { ...tips(), on: false } : { on: true, seen: [] }); render(); } },
+        t('info.tips'), ': ', t(tips().on ? 'info.on' : 'info.off'))),
+    h('h2', {}, t('info.save')),
+    h('p', {}, t('info.save.text')),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn small', onclick: exportSave }, t('info.export')),
+      h('label', { class: 'btn small', for: 'importfile' }, t('info.import')), file),
+    h('p', { class: 'tag', id: 'infomsg', 'aria-live': 'polite' }),
+    h('h2', {}, t('info.privacy')),
+    h('p', {}, t('info.privacy.text')),
+    h('h2', {}, t('info.age')),
+    h('p', {}, t('info.age.text')),
+    h('h2', {}, t('info.licenses')),
+    h('p', {}, t('info.licenses.text')),
+    h('p', { class: 'tag' }, t('info.version', { v: plugin.version })),
+    h('h2', {}, t('info.delete')),
+    ui.confirmDelete
+      ? h('div', { class: 'row' },
+        h('button', { class: 'btn small danger', onclick: () => { store.clear(); ui.confirmDelete = false; location.hash = '#/'; location.reload(); } }, t('info.delete.yes')),
+        h('button', { class: 'btn small', onclick: () => { ui.confirmDelete = false; render(); } }, t('info.delete.no')))
+      : h('button', { class: 'btn small danger', onclick: () => { ui.confirmDelete = true; render(); } }, t('info.delete.btn')),
+    h('a', { class: 'btn primary', href: '#/' }, t('rules.back'))));
+}
+
+async function setLang(code) {
+  store.set('lang', code);
+  await loadLang(code);
+  render();
 }
 
 // ---------- Kopfzeile, Menü, Würfelsatz ----------
@@ -725,10 +975,13 @@ function renderEnd() {
     s.phase !== 'abandoned' ? h('p', { class: 'intro' }, t(s.phase === 'won' ? `over.won.text.${s.chapter}` : `${key}.text`)) : null,
     h('p', { class: 'score' }, t('over.score', { n: s.score })),
     h('p', { class: 'tag' }, t('over.stats', { nodes: s.nodes, guardians: s.guardians, turns: s.turns })),
+    s.daily ? dailyReport(s.daily.date) : null,
     setGrid(s.set),
     s.relics.length ? relicList(s.relics) : null,
     h('div', { class: 'menu' },
-      h('button', { class: 'btn primary', autofocus: true, onclick: startRun }, t('over.again')),
+      s.daily
+        ? h('button', { class: 'btn primary', autofocus: true, onclick: () => { room.close(); room = null; go('#/tag'); } }, t('daily.back'))
+        : h('button', { class: 'btn primary', autofocus: true, onclick: () => startRun() }, t('over.again')),
       h('button', { class: 'btn', onclick: () => { room.close(); room = null; go('#/'); } }, t('over.home')))));
   app.querySelector('[autofocus]')?.focus();
 }
@@ -892,6 +1145,7 @@ function renderFight() {
     renderTricks(s, f),
     renderEndButton(),
     jokerOverlay(),
+    dieInfoOverlay(),
     menuOverlay()));
   ui.msg = '';
   if (ui.sel !== null) markFields(ui.sel);
@@ -920,6 +1174,19 @@ function placeMove(m) {
     return;
   }
   act(m);
+}
+
+/** Langes Drücken auf einen Würfel: seine 6 Seiten. */
+function dieInfoOverlay() {
+  if (ui.dieInfo == null) return null;
+  const i = ui.dieInfo;
+  const close = () => { ui.dieInfo = null; renderFight(); };
+  return h('div', { class: 'overlay', onclick: (ev) => { if (ev.target === ev.currentTarget) close(); } },
+    h('div', { class: 'card', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('set.die', { n: i + 1 }) },
+      h('h2', {}, t('set.die', { n: i + 1 })),
+      h('div', { class: 'setgrid' }, h('div', { class: 'setrow' }, h('span', { class: 'setlabel' }, String(i + 1)), room.state.set[i].map((f) => faceTile(f)))),
+      h('ul', { class: 'facelist' }, [...new Set(room.state.set[i].map((f) => f.k))].map((k) => h('li', {}, h('b', {}, t(`face.${k}`)), ' ', t(`face.${k}.desc`)))),
+      h('button', { class: 'btn primary', autofocus: true, onclick: close }, t('map.close'))));
 }
 
 function jokerOverlay() {
@@ -996,8 +1263,17 @@ function onDiePointer(ev, i) {
   const start = { x: ev.clientX, y: ev.clientY };
   let ghost = null;
   let over = null;
+  let long = false;
+  const timer = setTimeout(() => {
+    if (ghost) return;
+    long = true;
+    ui.dieInfo = i;
+    vibrate();
+    renderFight();
+  }, 500);
   const onMove = (e) => {
     if (!ghost && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) {
+      clearTimeout(timer);
       select(i);
       const d = room.state.fight.dice[i];
       ghost = h('div', { class: 'ghost' }, raw(dieArt(d.p, { trapped: d.trapped, kind: d.k })));
@@ -1018,6 +1294,8 @@ function onDiePointer(ev, i) {
     dieEl.removeEventListener('pointermove', onMove);
     dieEl.removeEventListener('pointerup', onUp);
     dieEl.removeEventListener('pointercancel', onUp);
+    clearTimeout(timer);
+    if (long) return;
     if (!ghost) {
       select(ui.sel === i ? null : i);
       return;
@@ -1057,6 +1335,7 @@ document.addEventListener('keydown', (ev) => {
   if (!(location.hash || '').startsWith('#/zug/kampf') || !room || room.result || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const f = room.state.fight;
   if (!f || room.state.phase !== 'fight' || ui.menu || ui.joker || ui.stories.length) return;
+  if (ui.dieInfo != null) { if (ev.key === 'Escape') { ui.dieInfo = null; renderFight(); } return; }
   const key = ev.key.toLowerCase();
   if (/^[1-5]$/.test(key)) {
     const i = Number(key) - 1;
@@ -1069,6 +1348,7 @@ document.addEventListener('keydown', (ev) => {
     ev.preventDefault();
     return placeMove({ k: 'place', d: ui.sel, f: 'mov', to: f.col + (key === 'arrowleft' ? -1 : 1) });
   }
+  if (key === 'i' && ui.sel !== null) { ui.dieInfo = ui.sel; return renderFight(); }
   if (key === 'r') return act({ k: 'reroll' });
   if (key === 'z') return room.undo();
   if (key === 'e') return act({ k: 'end' });
@@ -1078,5 +1358,8 @@ document.addEventListener('keydown', (ev) => {
 // ---------- Start ----------
 
 window.addEventListener('hashchange', render);
+for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, unlock, { once: true, capture: true });
+document.addEventListener('click', (ev) => { if (ev.target.closest?.('a.btn, .page button.btn')) play('click'); });
+applySettings();
 await loadLang(pickLang(store.get('lang', null), navigator.languages || []));
 render();

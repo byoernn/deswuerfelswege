@@ -63,11 +63,18 @@ export function newRun(options, master) {
     guardians: 0,
     score: 0,
     turns: 0,
+    route: [],
   };
   chapterOf(s);
   // Schwierigkeit: weniger Leben, leere Seiten zum Start.
   s.maxHp = Math.max(1, s.maxHp + hard(c, s, 'maxHp'));
   s.hp = s.maxHp;
+  // Täglicher Streifzug: Start-Fundstück und Regel „mehr Leben“ wirken sofort.
+  if (s.daily) {
+    s.relics.push(s.daily.relic);
+    s.maxHp += relic(c, s, 'maxHp');
+    s.hp = s.maxHp;
+  }
   const r = stream(s.master, 'start');
   for (let i = 0; i < hard(c, s, 'emptyFace'); i++) s.set[pick(r, s.set.length)][pick(r, c.story.faces)] = { k: 'empty', p: 0 };
   s.map = makeMap(c, s.master, 0);
@@ -103,6 +110,7 @@ function enterNode(c, s, n, events) {
   const node = row[n];
   s.pos = { row: rowNo, i: n };
   s.trail.push(n);
+  (s.route ||= []).push(node.type);
   s.node = { type: node.type, row: rowNo, i: n };
   s.nodes += 1;
   s.score += c.story.score.node;

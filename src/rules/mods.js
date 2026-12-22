@@ -11,9 +11,15 @@ export const HARD_TYPES = ['enemyHp', 'supplyHeal', 'guardianHp', 'enemyDmg', 'm
 /** Summe aller Fundstücke der Art `type` (und der Seitenart `kind`). */
 export function relic(c, s, type, kind) {
   let sum = 0;
+  const hit = (r) => r && r.type === type && (kind === undefined || r.kind === kind);
   for (const id of s.relics || []) {
     const r = c.relics.find((x) => x.id === id);
-    if (r && r.type === type && (kind === undefined || r.kind === kind)) sum += r.n;
+    if (hit(r)) sum += r.n;
+  }
+  // Regel des Tages im täglichen Streifzug: wirkt wie ein Fundstück.
+  if (s.daily?.rule) {
+    const r = c.dailies?.rules.find((x) => x.id === s.daily.rule);
+    if (hit(r)) sum += r.n;
   }
   return sum;
 }

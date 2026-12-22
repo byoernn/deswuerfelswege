@@ -1,6 +1,6 @@
 # Des Würfels Wege – Architektur
 
-Stand: 22.12.2026 · Status: M4 Kapitel 2 und 3 gebaut am 22.12.2026 · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: M5 täglicher Streifzug, Ton, Anleitung und Einstellungen gebaut am 22.12.2026 · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 „Des Würfels Wege“ ist eine Einzelspieler-App ohne Server für Würfel-Abenteuer in mehreren Geschichten. Die erste Geschichte heißt „Kleiner Wurf“. Es nutzt aus dem TrueGames CoreService nur die Client-Bibliothek mit `LocalRoom`, um einen Streifzug zu speichern und fortzusetzen. Regeln, Bildschirme und Inhalte stehen in [spiel.md](spiel.md). Die [Architektur von truegames-core](https://github.com/byoernn/truegames-core/blob/main/docs/architektur.md) beschreibt den Kern.
 
@@ -106,19 +106,20 @@ beute k  = stream(master, "loot", k)
 
 `stream` ist ein Hash aus den Teilen, der einen `mulberry32`-Generator startet, wie `stepRng` im Kern. Der Kern übergibt weiterhin seinen Generator. Das Plugin nutzt ihn nur in `setup` für den Haupt-Startwert eines normalen Streifzugs (Entscheidung D3).
 
-### Stand M4 im Code
+### Stand M5 im Code
 
 | Datei | Inhalt |
 | --- | --- |
 | `src/rules/random.js` | `mulberry32`, benannte Zufallsströme `stream(master, ...teile)` |
 | `src/rules/fight.js` | Kampf: Gegner aufstellen, Würfe, 12 Seitenarten, Kniffe aller Rollen, Eigenschaften, Absichten, Gefahr, Gegnerzug, Gift, breite Gegner |
 | `src/rules/map.js` | Weg eines Abschnitts: Reihen, Knotentypen nach Gewicht, Verbindungen |
+| `src/rules/daily.js` | Täglicher Streifzug: SHA-256 ohne Web Crypto, `dailySeed(datum)`, `todayUTC()`, `dailyPlan(inhalte, startwert)` |
 | `src/rules/mods.js` | Summen der Fundstücke und Erschwernisse, Eigenschaft der Rolle |
 | `src/rules/rules.js` | Stand des Streifzugs, Phasen, alle Züge, Belohnung, Fundstücke, Ereignisse, Werkbank, Schwierigkeit, Abschnittswechsel, Punkte, `legalMoves` |
-| `src/content/index.js` | Verzeichnis der Geschichten; `kleiner-wurf/*.json` mit `story`, `chapters`, `enemies`, `faces`, `roles`, `relics`, `events`, `difficulty` |
+| `src/content/index.js` | Verzeichnis der Geschichten; `kleiner-wurf/*.json` mit `story`, `chapters`, `enemies`, `faces`, `roles`, `relics`, `events`, `difficulty`, `dailies` |
 | `src/plugin/index.js` | Plugin `deswuerfelswege` (API 1), 2 KI-Stufen, Rückgängig nur für `place` und `trick` im laufenden Zug |
 | `src/bot/` | `common.js` (Weg, Belohnung, Werkbank), `einsteiger.js` (Stufe 1), `planer.js` (Stufe 2) |
-| `src/ui/` | `app.js` (Lager, Aufbruch, Logbuch, Anleitung, Weg, Kampf, Belohnung, Werkbank, Ereignis, Ende, Ziehen, Joker-Wahl, Tastatur), `art.js` (SVG-Figuren mit Gelenken: `bone()` setzt den Drehpunkt, CSS in `styles.css` dreht; nur `transform` und `opacity`), `scenes.js` (Szenenbilder 360 × 200: Abschnitte, Ereignisse, Pip in jeder Rolle), `store.js` |
+| `src/ui/` | `app.js` (Lager, Aufbruch, Logbuch, Anleitung, Weg, Kampf, Belohnung, Werkbank, Ereignis, Ende, Ziehen, Joker-Wahl, Tastatur), `art.js` (SVG-Figuren mit Gelenken: `bone()` setzt den Drehpunkt, CSS in `styles.css` dreht; nur `transform` und `opacity`), `scenes.js` (Szenenbilder 360 × 200: Abschnitte, Ereignisse, Pip in jeder Rolle), `store.js` (mit `dump` und `clear` für Sichern und Löschen), `sound.js` (Klänge mit der Web Audio API, ohne Audiodateien) |
 | `tools/serve.mjs`, `tools/sim.mjs` | Entwicklungs-Server, Simulation mit Bericht |
 
 Der Stand hat eine **Phase**: `map` (Weg), `fight` (Kampf), `reward` (Belohnung), `bench` (Werkbank), `event` (Ereignis), `won`, `lost` oder `abandoned`. Jede Phase erlaubt nur ihre Züge, sonst kommt der Fehlercode `bad_phase`. Die Oberfläche zeigt den Bildschirm zur Phase. Die Route folgt mit `history.replaceState`: `#/zug/weg`, `#/zug/kampf`, `#/zug/knoten`, `#/zug/ende`.
@@ -128,6 +129,10 @@ Der **Planer** prüft für jede Zielspalte jede Verteilung der übrigen Würfel 
 Fundstücke und Erschwernisse sind Daten mit einer Art (`type`) und einem Wert (`n`). Der Code kennt nur die Arten (`RELIC_TYPES`, `HARD_TYPES` in `mods.js`). Neue Fundstücke einer bekannten Art brauchen keinen Code. Dasselbe gilt für Kniffe (`EFFECTS`), Eigenschaften (`TRAITS`) und Wirkungen in Ereignissen (`EVENT_EFFECTS`).
 
 Neue Absichten in M4: `summon` (Rufen, Feld `id` im Muster), `swap`, `stick` (Liste `fight.stuck` mit `Würfel:Seite`), `steal`, `venom` (Gift auf der Figur in `fight.venom`). Neue Zufallsströme in M4: `summon` und `stick`. Kapitel haben ein Feld `level` (1 bis 3) für die Stadtkarte.
+
+Täglicher Streifzug (M5): Das Gerät rechnet Datum (UTC) und Startwert und übergibt `{ daily: { date, seed } }`. `options` leitet daraus Kapitel, Rolle, Regel des Tages und Start-Fundstück ab (Strom `daily`), Schwierigkeit 2. `setup` nutzt den Startwert statt des Generators des Kerns. Die Regel des Tages ist ein Datensatz in `dailies.json` mit einer Art aus `RELIC_TYPES`; `relic()` zählt sie wie ein Fundstück. Der Stand führt `route`, die Knotentypen in der Reihenfolge des Streifzugs, für die Symbolzeile im Tagesbericht. Den ersten Versuch hält `dww.v1.daily` fest.
+
+Einstellungen (M5) liegen in `dww.v1.settings`: `sound`, `vibrate`, `lefty`, `fast`. Hinweise der Anleitung liegen in `dww.v1.tips` (`on`, `seen`). „Spielstand sichern“ schreibt alle Schlüssel `dww.v1.*` in eine JSON-Datei mit `kind: "deswuerfelswege-backup"`, `v: 1`. Schriften liegen lokal unter `public/fonts/` (WOFF2, OFL).
 
 Neue Zufallsströme in M3: `start` (leere Seiten der Schwierigkeit), `relic` (Fundstück nach Kampf `k`), `event` (Ereignis an einem Knoten), `eventfx` (Zufall in der Wirkung einer Wahl), `echo` (Neuwurf eines Echo-Würfels).
 
@@ -249,6 +254,10 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`.
 | Schwierigkeit | Stufe 0 bis 10, vor jedem Streifzug frei wählbar |
 | Täglicher Streifzug | Streifzug mit Startwert aus dem Datum, auf allen Geräten gleich |
 | Übung | Streifzug mit Rückgängig, zählt für nichts |
+| Regel des Tages | Vorteil im täglichen Streifzug, für alle gleich; wirkt wie ein Fundstück |
+| Tagesbericht | Text zum Teilen am Ende des ersten täglichen Versuchs: Datum, Kapitel, Knoten, Punkte, Symbolzeile |
+| Hinweis | Kurzer Text der Anleitung, der einmal an passender Stelle im Streifzug erscheint |
+| Geführter Übungs-Streifzug | Übung in der Schenke mit Nadelfechter, alle Hinweise neu; Start aus der Anleitung |
 | Aufbruch | Bildschirm vor dem Streifzug: Rolle, Schwierigkeit, Übung |
 | Eigenschaft | Dauerhafte Regel einer Rolle, zum Beispiel „Jede Bewegung gibt 2 Deckung“ |
 | Erschwernis | Regel einer Stufe der Schwierigkeit, zum Beispiel „Gegner haben 10 % mehr Leben“ |

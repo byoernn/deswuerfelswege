@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.5.0 (unveröffentlicht)
+
+- M5: Täglicher Streifzug `#/tag` mit Startwert aus dem Datum, Regel des Tages, Start-Fundstück, Schwierigkeit 2 und Tagesbericht zum Teilen.
+- Info und Einstellungen `#/info`: Sprache, Ton, Vibration, Linkshänder, schnelle Kämpfe, Hinweise, Spielstand sichern und laden, Datenschutz, Lizenzen, Daten löschen.
+- Ton: 17 Klänge, im Browser erzeugt.
+- Anleitung: geführter Übungs-Streifzug mit Hinweisen; Regelseite mit allen 12 Absichten.
+- Langes Drücken auf einen Würfel (oder Taste I) zeigt seine 6 Seiten.
+- Schriften Atkinson Hyperlegible und Fredoka lokal.
+
 ## 0.4.0 (unveröffentlicht)
 
 - M4: Kapitel 2 „Der Krämerladen“ (Hinterhof, Regale, Ladentisch) und Kapitel 3 „Die Kanalisation“ (Abfluss, Tunnel, Zisterne), je 5 Gegner, 1 Elite, 3 Wächter, 4 Ereignisse, Andenken und Geschichtstexte.

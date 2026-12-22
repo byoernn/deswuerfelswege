@@ -1,0 +1,16 @@
+{
+  "difficulty": 2,
+  "noStartRelic": ["wachstropfen", "messingschluessel"],
+  "rules": [
+    { "id": "rueckenwind", "type": "moveBlock", "n": 1 },
+    { "id": "vorratskammer", "type": "startPouch", "n": 4 },
+    { "id": "dickesfell", "type": "maxHp", "n": 5 },
+    { "id": "schnaeppchen", "type": "trickDiscount", "n": 1 },
+    { "id": "kraeuterduft", "type": "healAfterFight", "n": 2 },
+    { "id": "glueckspilz", "type": "rerolls", "n": 1 },
+    { "id": "zahltag", "type": "killPouch", "n": 2 },
+    { "id": "giftkueche", "type": "poisonBonus", "n": 1 },
+    { "id": "grosseauswahl", "type": "offers", "n": 1 },
+    { "id": "schildwall", "type": "startBlock", "n": 3 }
+  ]
+}
