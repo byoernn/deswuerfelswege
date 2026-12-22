@@ -1,6 +1,6 @@
 # Des Würfels Wege – Architektur
 
-Stand: 22.12.2026 · Status: M1 Kampf-Prototyp gebaut am 22.12.2026 · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: M2 Kapitel 1 gebaut am 22.12.2026 · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 „Des Würfels Wege“ ist eine Einzelspieler-App ohne Server für Würfel-Abenteuer in mehreren Geschichten. Die erste Geschichte heißt „Kleiner Wurf“. Es nutzt aus dem TrueGames CoreService nur die Client-Bibliothek mit `LocalRoom`, um einen Streifzug zu speichern und fortzusetzen. Regeln, Bildschirme und Inhalte stehen in [spiel.md](spiel.md). Die [Architektur von truegames-core](https://github.com/byoernn/truegames-core/blob/main/docs/architektur.md) beschreibt den Kern.
 
@@ -86,11 +86,11 @@ export default {
 | `reroll` | – | Würfel in der Schale neu würfeln |
 | `trick` | `t`, `col?` | Kniff auslösen |
 | `end` | – | Zug beenden, Gegner handeln |
-| `pick` | `i` oder `skip` | Belohnung wählen |
+| `pick` | `i` | Belohnung wählen; vor dem Aufkleben wechselbar |
+| `skip` | – | Belohnung liegen lassen, 3 Leben heilen |
 | `stick` | `die`, `face` | Gewählte Seite aufkleben |
-| `bench` | `op`, `args` | Werkbank-Aktion |
+| `bench` | `op` (`up`, `sand`, `swap`, `leave`), `die`, `face` oder `a`, `b` (je `[Würfel, Seite]`) | Werkbank-Aktion |
 | `event` | `i` | Wahl im Ereignis |
-| `next` | – | Nach einem gewonnenen Kampf den nächsten beginnen (M1: Übungs-Streifzug) |
 
 Ein Streifzug hat etwa 300 bis 500 Züge. Der Schnappschuss bleibt damit unter 30 KB.
 
@@ -106,17 +106,25 @@ beute k  = stream(master, "loot", k)
 
 `stream` ist ein Hash aus den Teilen, der einen `mulberry32`-Generator startet, wie `stepRng` im Kern. Der Kern übergibt weiterhin seinen Generator. Das Plugin nutzt ihn nur in `setup` für den Haupt-Startwert eines normalen Streifzugs (Entscheidung D3).
 
-### Stand M1 im Code
+### Stand M2 im Code
 
 | Datei | Inhalt |
 | --- | --- |
 | `src/rules/random.js` | `mulberry32`, benannte Zufallsströme `stream(master, ...teile)` |
-| `src/rules/rules.js` | Stand, Züge, Kampf, Absichten, Gefahr, `legalMoves` |
-| `src/content/index.js` | Verzeichnis der Geschichten; `kleiner-wurf/*.json` mit `story`, `enemies`, `fights`, `roles` |
-| `src/plugin/index.js` | Plugin `deswuerfelswege` (API 1), Rückgängig nur für `place` und `trick` im laufenden Zug |
-| `src/bot/einsteiger.js` | Bot „Einsteiger“, zugleich `ai.choose` für das Testkit |
-| `src/ui/` | `app.js` (Lager, Anleitung, Kampf, Ziehen, Tastatur), `art.js` (SVG), `store.js` |
-| `tools/serve.mjs`, `tools/sim.mjs` | Entwicklungs-Server, Simulation |
+| `src/rules/fight.js` | Kampf: Gegner aufstellen, Würfe, Seitenarten, Kniffe, Absichten, Gefahr, Gegnerzug, Gift, breite Gegner |
+| `src/rules/map.js` | Weg eines Abschnitts: Reihen, Knotentypen nach Gewicht, Verbindungen |
+| `src/rules/rules.js` | Stand des Streifzugs, Phasen, alle Züge, Belohnung, Werkbank, Abschnittswechsel, Punkte, `legalMoves` |
+| `src/content/index.js` | Verzeichnis der Geschichten; `kleiner-wurf/*.json` mit `story`, `chapters`, `enemies`, `faces`, `roles` |
+| `src/plugin/index.js` | Plugin `deswuerfelswege` (API 1), 2 KI-Stufen, Rückgängig nur für `place` und `trick` im laufenden Zug |
+| `src/bot/` | `common.js` (Weg, Belohnung, Werkbank), `einsteiger.js` (Stufe 1), `planer.js` (Stufe 2) |
+| `src/ui/` | `app.js` (Lager, Anleitung, Weg, Kampf, Belohnung, Werkbank, Ende, Ziehen, Tastatur), `art.js` (SVG), `store.js` |
+| `tools/serve.mjs`, `tools/sim.mjs` | Entwicklungs-Server, Simulation mit Bericht |
+
+Der Stand hat eine **Phase**: `map` (Weg), `fight` (Kampf), `reward` (Belohnung), `bench` (Werkbank), `won`, `lost` oder `abandoned`. Jede Phase erlaubt nur ihre Züge, sonst kommt der Fehlercode `bad_phase`. Die Oberfläche zeigt den Bildschirm zur Phase. Die Route folgt mit `history.replaceState`: `#/zug/weg`, `#/zug/kampf`, `#/zug/knoten`, `#/zug/ende`.
+
+Der **Planer** prüft für jede Zielspalte jede Verteilung der übrigen Würfel auf Angriff, Deckung und Kniff (höchstens 3⁴ Fälle). Er bewertet den Stand nach dem Gegnerzug: Schaden an Gegnern, besiegte Gegner, verlorene Leben, Gift, Beutel. Seine Gewichte stehen im Code, weil sie zum Bot gehören und nicht zum Spiel.
+
+Ein breiter Gegner belegt `width` Spalten ab `col`. Die Figur trifft ihn aus jeder belegten Spalte. Seine Schläge treffen alle belegten Spalten.
 
 Die Inhalte laden als JSON-Module (`import … with { type: 'json' }`). Der Browser braucht dafür Import-Attribute.
 
@@ -232,7 +240,16 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`.
 | Schwierigkeit | Stufe 0 bis 10, vor jedem Streifzug frei wählbar |
 | Täglicher Streifzug | Streifzug mit Startwert aus dem Datum, auf allen Geräten gleich |
 | Übung | Streifzug mit Rückgängig, zählt für nichts |
-| Übungs-Streifzug | Prototyp M1: 4 feste Kämpfe im Lager der Schenke, ohne Weg und Belohnung |
+| Übungs-Streifzug | Prototyp M1: 4 feste Kämpfe im Lager der Schenke, ohne Weg und Belohnung. In M2 ersetzt. |
+| Vorratsstelle | Knoten, an dem die Figur 30 % ihrer Leben heilt |
+| Starker Gegner | Text in der Oberfläche für den Elite-Kampf |
+| Belohnung | Seiten zur Wahl nach einem Kampf; die Oberfläche nennt sie „Beute“ |
+| Aufkleben | Eine Seite des Würfelsatzes durch die gewählte Belohnung ersetzen |
+| Liegenlassen | Auf die Belohnung verzichten und 3 Leben heilen |
+| Breiter Gegner | Gegner, der 2 oder 3 Spalten belegt, zum Beispiel ein Wächter |
+| Phase | Abschnitt des Ablaufs im Stand: Weg, Kampf, Belohnung, Werkbank, Ende |
+| Einsteiger | Bot-Stufe 1: legt Würfel nach einfachen Regeln |
+| Planer | Bot-Stufe 2: prüft alle Verteilungen der Würfel und bewertet den Gegnerzug |
 | Gefahr | Schaden, den alle Absichten zusammen in einer Spalte machen. Die Arena zeigt ihn unter jeder Spalte. |
 | Tagesbericht | Kurzer Text mit Ergebnis des täglichen Streifzugs zum Teilen |
 | Andenken | Schmuck im Lager für einen besiegten Wächter, ohne Spielvorteil |

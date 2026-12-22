@@ -3,12 +3,16 @@
 import { newRun, applyMove, RuleError } from '../rules/rules.js';
 import { STORIES, DEFAULT_STORY } from '../content/index.js';
 import { chooseEinsteiger } from '../bot/einsteiger.js';
+import { choosePlaner } from '../bot/planer.js';
+
+export const BOTS = ['einsteiger', 'planer'];
+const ACTIVE = ['map', 'fight', 'reward', 'bench'];
 
 const UNDOABLE = ['place', 'trick'];
 
 export default {
   id: 'deswuerfelswege',
-  version: '0.1.0',
+  version: '0.2.0',
   api: 1,
   mode: 'turn',
   players: { min: 1, max: 1 },
@@ -16,12 +20,14 @@ export default {
   options(raw = {}) {
     const story = STORIES[raw.story] ? raw.story : DEFAULT_STORY;
     const roles = STORIES[story].roles.map((r) => r.id);
+    const chapters = STORIES[story].chapters.map((ch) => ch.id);
     const difficulty = Number.isInteger(raw.difficulty) ? Math.min(10, Math.max(0, raw.difficulty)) : 0;
     return {
       story,
+      chapter: chapters.includes(raw.chapter) ? raw.chapter : chapters[0],
       role: roles.includes(raw.role) ? raw.role : roles[0],
       difficulty,
-      practice: raw.practice !== false,
+      practice: raw.practice === true,
       daily: null, // ab M5
     };
   },
@@ -31,7 +37,7 @@ export default {
   },
 
   activeSeats(state) {
-    return state.phase === 'fight' || state.phase === 'cleared' ? [0] : [];
+    return ACTIVE.includes(state.phase) ? [0] : [];
   },
 
   move(state, seat, move) {
@@ -64,9 +70,9 @@ export default {
   },
 
   ai: {
-    levels: 1,
-    choose(state) {
-      return chooseEinsteiger(state);
+    levels: 2,
+    choose(state, seat, level) {
+      return level === 2 ? choosePlaner(state) : chooseEinsteiger(state);
     },
   },
 };

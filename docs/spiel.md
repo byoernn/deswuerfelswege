@@ -1,6 +1,6 @@
 # Des Würfels Wege: Kleiner Wurf – Spielbeschreibung
 
-Stand: 22.12.2026 · Status: abgenommen (M0) am 22.12.2026; M1 Kampf-Prototyp gebaut; Markenrecherche offen · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: abgenommen (M0) am 22.12.2026; M1 Kampf-Prototyp gebaut; M2 Kapitel 1 gebaut; Markenrecherche offen · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 „Des Würfels Wege“ ist eine App für rundenbasierte Würfel-Abenteuer. Die erste Geschichte heißt „Kleiner Wurf“. Sie ist ein Würfel-Abenteuer für eine Hand im Hochformat. Du spielst ein kleines Tier, das im Lager einer Schenke wohnt und auf Streifzüge durch eine mittelalterliche Stadt geht. In jedem Zug würfelst du fünf Würfel und ziehst jeden mit dem Daumen auf ein Aktionsfeld. Gegner zeigen vorher, was sie vorhaben. Ein Streifzug dauert 10 bis 15 Minuten.
 
@@ -447,7 +447,7 @@ Das Spiel schreibt `localStorage['truegames.progress']` im Format v1 nach den Re
 | `tage` | Tägliche Streifzüge / Daily runs |
 | `beste_punkte` | Beste Punkte / Best score |
 
-Übungs-Streifzüge zählen für keinen Erfolg und keine Zahl. Neue Kapitel bringen neue Erfolge erst mit, wenn sie im Spiel sind.
+Streifzüge im Modus Übung zählen für keinen Erfolg und keine Zahl. Neue Kapitel bringen neue Erfolge erst mit, wenn sie im Spiel sind.
 
 ## 12. Grafik und Ton
 
@@ -520,10 +520,39 @@ test/         Regeln, Inhalte, Plugin, Simulation, E2E
    - Unter jeder Spalte zeigt die Arena die **Gefahr**: den Schaden aller Absichten, wenn die Figur dort steht.
    - Bot „Einsteiger“ (2.000 Läufe): gewinnt 96 %, 4,6 Züge pro Kampf, im Schnitt 13 von 32 Leben am Ende. Werte vorläufig, Balancing in M2 und M3.
    - Fragen für den Test: Ist Ziehen oder Tippen angenehmer? Liest man die Absichten und die Gefahr auf einen Blick? Ist der Beutel zu langsam?
-3. **M2** Kapitel 1 komplett: Lager als Startbildschirm, Weg, 3 Abschnitte, Belohnungen, Aufkleben, Werkbank, Wächter, Speichern und Fortsetzen. Bot und Simulation.
+3. **M2** Kapitel 1 komplett: Lager als Startbildschirm, Weg, 3 Abschnitte, Belohnungen, Aufkleben, Werkbank, Wächter, Speichern und Fortsetzen. Bot und Simulation. Gebaut am 22.12.2026, Stand siehe unten.
 4. **M3** Inhalte: 4 Rollen, 12 Seitenarten, etwa 30 Fundstücke, Ereignisse, Schwierigkeit 0 bis 10, Logbuch, Andenken. Balancing in den Zielspannen.
 5. **M4** Kapitel 2 und 3: Krämerladen und Kanalisation mit Gegnern und Wächtern. Stadtkarte.
 6. **M5** Täglicher Streifzug, Aussehen, Ton, Anleitung, Barrierefreiheit, Texte auf Deutsch und Englisch.
 7. **M6** Katalogreif (Version 1): PWA offline, Datenschutzhinweis, `truegames.progress`, Screenshots, Kuratierungs-Checkliste.
+
+### Stand M2 (22.12.2026)
+
+Der Übungs-Streifzug aus M1 ist ersetzt. Ein Streifzug führt jetzt durch das ganze Kapitel 1 „Die Schenke“.
+
+| Teil | Stand M2 |
+| --- | --- |
+| Lager | Startbildschirm mit Bild des Lagers, „Weiter“, „Streifzug: Die Schenke“, beste Punkte und Zahl der Streifzüge |
+| Abschnitte | Lager, Küche, Schankraum. Gegner im Küche-Abschnitt haben 35 % mehr Leben und Schaden, im Schankraum 85 %. |
+| Weg | Pro Abschnitt 4 Reihen mit 2 bis 3 Knoten, dann der Wächter. Reihe 1 hat 3 Kämpfe. Reihe 2 hat keinen starken Gegner. |
+| Knoten | Kampf (50), starker Gegner (12), Werkbank (18), Vorratsstelle (20). Die Zahlen sind Gewichte für den Zufall. |
+| Vorratsstelle | Heilt 30 % der Leben. Ersetzt in M2 das Ereignis. |
+| Belohnung | Nach einem Kampf 3 Seiten zur Wahl, nach einem starken Gegner 4, nach einem Wächter 3. Liegenlassen heilt 3 Leben. Die gewählte Seite ersetzt eine beliebige Seite des Würfelsatzes. |
+| Werkbank | Eine Aktion: verbessern, abschleifen (Zahlseite mit 3 Augen) oder tauschen. Weitergehen ohne Aktion ist erlaubt. |
+| Wächter | Fassspinne (2 Spalten), Gans (2 Spalten), Mauz (3 Spalten). Nach jedem Wächter heilt Pip 30 %. |
+| Seitenarten | 7 von 12: Gift, Funke, Anker, Sprung, Flicken, Doppelt, Fegen. Spiegel, Kette, Echo und Joker folgen in M3. |
+| Fehlt noch | Fundstücke, Ereignisse, weitere Rollen, Schwierigkeit, Logbuch, Andenken, Stadtkarte (M3 bis M5) |
+| Punkte | 100 pro Knoten, 500 pro Wächter, 1.000 für das Kapitel, 10 pro übrigem Leben, 5 pro Zug unter 70 |
+
+Simulation mit 2.000 Streifzügen, Kapitel 1, Rolle Nadelfechter (`npm run sim`):
+
+| Messwert | Planer | Einsteiger | Zielspanne |
+| --- | --- | --- | --- |
+| Erfolgsquote | 83,9 % | 20,8 % | 70–85 % / 20–40 % |
+| Züge pro normalem Kampf (Median) | 3 | 6 | 3 bis 5 |
+| Züge pro Wächter (Median) | 5 | 7 | 5 bis 8 |
+| Züge pro geschafftem Streifzug (Median) | 50 | 77 | höchstens 70 |
+
+Wahlquote der Seitenarten beim Planer: Fegen 72 %, Doppelt 65 %, Anker 47 %, Gift 44 %, Zahl 21 %, Funke 8 %, Flicken 3 %, Sprung 0 %. Fegen und Doppelt sind zu stark, Sprung und Flicken zu schwach. Die Wahlquote misst zurzeit auch die Bewertung des Bots. Beides prüft M3.
 
 Danach als Updates: Jahrmarkt, Uhrturm, Schloss, Schatzkammer, weitere Rollen und Seitenarten. Danach weitere Geschichten in anderen Welten in derselben App.

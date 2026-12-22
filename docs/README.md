@@ -20,10 +20,12 @@ Stand: 22.12.2026
 - Weitere Vorschläge angenommen: Schreibweise „Des Würfels Wege“ (Logo „DesWürfelsWege“), „Kniff“ statt „Zauber“, täglicher Streifzug ohne Rangliste, Rückgängig im normalen Streifzug, erzeugte Klänge ohne Musik.
 - M0 ist damit abgenommen.
 - Repo `byoernn/deswuerfelswege` privat angelegt (22.12.2026). Der Inhaber schaltet es öffentlich.
+- M1 Kampf-Prototyp und M2 Kapitel 1 gebaut (22.12.2026).
 
 ## Offene Punkte
 
-- [ ] M1 testen: 3 bis 5 Personen spielen den Übungs-Streifzug auf dem Handy. Fragen in spiel.md, Kapitel 15. Danach entscheidet der Inhaber über M2.
+- [ ] Testen: 3 bis 5 Personen spielen Kapitel 1 auf dem Handy. Fragen in spiel.md, Kapitel 15 (M1).
+- [ ] Wahlquote der Seitenarten: Fegen und Doppelt zu stark, Sprung und Flicken zu schwach (spiel.md, Stand M2). Anpassen in M3.
 - [ ] Hosting für den Test: Deploy auf Cloudflare nur auf Anweisung des Inhabers. Bis dahin lokal mit `npm start`.
 
 - [ ] Markenrecherche für „Des Würfels Wege“ und „Kleiner Wurf“ bei DPMA und EUIPO (Klassen 9 und 41) durch den Inhaber.

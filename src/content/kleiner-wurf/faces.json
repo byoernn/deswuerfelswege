@@ -1,0 +1,19 @@
+{
+  "kinds": ["num", "poison", "spark", "anchor", "jump", "patch", "double", "sweep"],
+  "offers": [
+    { "k": "num", "p": 5, "w": 3 },
+    { "k": "num", "p": 6, "w": 2 },
+    { "k": "poison", "p": 3, "w": 3 },
+    { "k": "poison", "p": 4, "w": 2 },
+    { "k": "spark", "p": 4, "w": 3 },
+    { "k": "anchor", "p": 4, "w": 3 },
+    { "k": "anchor", "p": 5, "w": 2 },
+    { "k": "jump", "p": 3, "w": 3 },
+    { "k": "patch", "p": 3, "w": 2 },
+    { "k": "patch", "p": 4, "w": 1 },
+    { "k": "double", "p": 3, "w": 1 },
+    { "k": "double", "p": 4, "w": 1 },
+    { "k": "sweep", "p": 5, "w": 2 },
+    { "k": "sweep", "p": 6, "w": 1 }
+  ]
+}

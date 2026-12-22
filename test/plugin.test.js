@@ -6,14 +6,14 @@ import plugin from '../src/plugin/index.js';
 
 const seats = [{ kind: 'here', name: 'Pip' }];
 
-test('Konformitäts-Testkit des Kerns', () => {
-  const r = checkPlugin(plugin, { games: 20 });
+test('Konformitäts-Testkit des Kerns (beide Bots)', () => {
+  const r = checkPlugin(plugin, { games: 10 });
   assert.deepEqual(r.failures, []);
-  assert.ok(r.games >= 20);
+  assert.ok(r.games >= 10);
 });
 
 test('Optionen: unbekannte Werte fallen auf Standard zurück', () => {
-  assert.deepEqual(plugin.options({ role: 'gibtsnicht', difficulty: 99, story: 'x' }), { story: 'kleiner-wurf', role: 'nadelfechter', difficulty: 10, practice: true, daily: null });
+  assert.deepEqual(plugin.options({ role: 'gibtsnicht', difficulty: 99, story: 'x' }), { story: 'kleiner-wurf', chapter: 'schenke', role: 'nadelfechter', difficulty: 10, practice: false, daily: null });
 });
 
 test('Fortsetzen: Startwert und Zugliste ergeben denselben Stand', () => {
@@ -25,6 +25,7 @@ test('Fortsetzen: Startwert und Zugliste ergeben denselben Stand', () => {
 
 test('Rückgängig: letzter Würfel im Zug, nicht nach Zugende', () => {
   let m = createMatch(plugin, { options: {}, seats, seed: 5 });
+  m = apply(plugin, m, { type: 'move', seat: 0, move: { k: 'path', n: 0 } }).match;
   const before = m.state;
   m = apply(plugin, m, { type: 'move', seat: 0, move: { k: 'place', d: 0, f: 'trick' } }).match;
   const u = apply(plugin, m, { type: 'undo', own: [0] });
@@ -34,7 +35,9 @@ test('Rückgängig: letzter Würfel im Zug, nicht nach Zugende', () => {
 });
 
 test('Ungültiger Zug liefert einen Fehlercode', () => {
-  const m = createMatch(plugin, { options: {}, seats, seed: 5 });
+  let m = createMatch(plugin, { options: {}, seats, seed: 5 });
+  assert.equal(apply(plugin, m, { type: 'move', seat: 0, move: { k: 'place', d: 0, f: 'atk' } }).error, 'bad_phase');
+  m = apply(plugin, m, { type: 'move', seat: 0, move: { k: 'path', n: 0 } }).match;
   assert.equal(apply(plugin, m, { type: 'move', seat: 0, move: { k: 'fliegen' } }).error, 'bad_move');
 });
 

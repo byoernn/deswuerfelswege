@@ -7,7 +7,17 @@
   "pouchMax": 20,
   "moveFar": 5,
   "startColumn": 1,
-  "healAfterFight": 0.3,
-  "score": { "fight": 100, "won": 500, "life": 10 },
-  "practice": ["f1", "f2", "f3", "f4"]
+  "healAfterGuardian": 0.3,
+  "healSupply": 0.3,
+  "healSkip": 3,
+  "sandTo": 3,
+  "offers": { "fight": 3, "elite": 4, "guardian": 3 },
+  "map": {
+    "rows": 4,
+    "lanes": 3,
+    "first": "fight",
+    "weights": { "fight": 50, "elite": 12, "bench": 18, "supply": 20 },
+    "noEliteRow": 1
+  },
+  "score": { "node": 100, "guardian": 500, "chapter": 1000, "life": 10, "turnsPar": 70, "turnBonus": 5 }
 }

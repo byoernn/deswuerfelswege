@@ -2,16 +2,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { STORIES } from '../src/content/index.js';
-import { INTENTS, EFFECTS } from '../src/rules/rules.js';
+import { INTENTS, EFFECTS, NODE_TYPES } from '../src/rules/rules.js';
 
 const de = JSON.parse(readFileSync(new URL('../src/i18n/de.json', import.meta.url)));
 
 for (const [id, c] of Object.entries(STORIES)) {
   test(`${id}: Inhalte passen zusammen`, () => {
-    const { story, enemies, fights, roles } = c;
+    const { story, enemies, chapters, roles, faces } = c;
     assert.equal(story.id, id);
-    for (const k of ['dice', 'faces', 'columns', 'rerolls', 'pouchMax', 'moveFar', 'startColumn']) assert.ok(Number.isInteger(story[k]) && story[k] >= 0, k);
+    for (const k of ['dice', 'faces', 'columns', 'rerolls', 'pouchMax', 'moveFar', 'startColumn', 'healSkip', 'sandTo']) assert.ok(Number.isInteger(story[k]) && story[k] >= 0, k);
     assert.ok(story.startColumn < story.columns);
+    for (const t of Object.keys(story.map.weights)) assert.ok(NODE_TYPES.includes(t), t);
     const ids = new Set();
     for (const e of enemies) {
       assert.ok(!ids.has(e.id), `doppelt: ${e.id}`);
@@ -23,18 +24,32 @@ for (const [id, c] of Object.entries(STORIES)) {
         if (['strike', 'aim', 'sweep', 'side', 'armor'].includes(p.k)) assert.ok(p.n > 0, `${e.id}: ${p.k} ohne Zahl`);
       }
     }
-    for (const f of fights) {
+    const group = (g, where) => {
       const cols = new Set();
-      for (const e of f.enemies) {
+      assert.ok(g.length > 0, where);
+      for (const e of g) {
         const d = enemies.find((x) => x.id === e.id);
-        assert.ok(d, `${f.id}: ${e.id} fehlt`);
+        assert.ok(d, `${where}: ${e.id} fehlt`);
         for (let k = e.col; k < e.col + d.width; k++) {
-          assert.ok(k >= 0 && k < story.columns && !cols.has(k), `${f.id}: Spalte ${k}`);
+          assert.ok(k >= 0 && k < story.columns && !cols.has(k), `${where}: Spalte ${k}`);
           cols.add(k);
         }
       }
+    };
+    for (const ch of chapters) {
+      assert.equal(ch.sections.length, 3, ch.id);
+      for (const sec of ch.sections) {
+        assert.ok(sec.scale >= 1, sec.id);
+        sec.fights.forEach((g, i) => group(g, `${sec.id} Kampf ${i}`));
+        sec.elites.forEach((g, i) => group(g, `${sec.id} Elite ${i}`));
+        group(sec.guardian, `${sec.id} Wächter`);
+        assert.ok(sec.guardian.every((g) => enemies.find((x) => x.id === g.id).guardian), `${sec.id}: Wächter`);
+      }
     }
-    for (const fid of story.practice) assert.ok(fights.some((f) => f.id === fid), fid);
+    for (const o of faces.offers) {
+      assert.ok(faces.kinds.includes(o.k), o.k);
+      assert.ok(o.p >= 1 && o.p <= 6 && o.w > 0, `${o.k} ${o.p}`);
+    }
     for (const r of roles) {
       assert.equal(r.dice.length, story.dice, r.id);
       for (const d of r.dice) assert.equal(d.length, story.faces, r.id);
@@ -52,5 +67,11 @@ for (const [id, c] of Object.entries(STORIES)) {
       for (const t of r.tricks) assert.ok(`trick.${t.id}` in de && `trick.${t.id}.desc` in de, t.id);
     }
     for (const k of INTENTS) assert.ok(`intent.${k}` in de, k);
+    for (const k of c.faces.kinds) assert.ok(`face.${k}` in de && `face.${k}.desc` in de, k);
+    for (const ch of c.chapters) {
+      assert.ok(`chapter.${ch.id}` in de, ch.id);
+      for (const sec of ch.sections) assert.ok(`section.${sec.id}` in de, sec.id);
+    }
+    for (const t of NODE_TYPES) assert.ok(`node.${t}` in de, t);
   });
 }

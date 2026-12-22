@@ -1,4 +1,4 @@
-// End-to-End-Test auf 360 × 640 mit Touch-Emulation: Start, Würfel tippen und ziehen,
+// End-to-End-Test auf 360 × 640 mit Touch-Emulation: Lager, Weg, Würfel tippen und ziehen,
 // Zug beenden mit Halten, Fortsetzen nach Neuladen, keine Anfragen an fremde Hosts.
 // Startet den Entwicklungs-Server selbst. Aufruf: npm run e2e
 import { spawn } from 'node:child_process';
@@ -23,8 +23,14 @@ try {
   page.on('request', (r) => { if (!r.url().startsWith(base)) foreign.push(r.url()); });
 
   await page.goto(base);
-  await page.click('button:has-text("Übungs-Streifzug")');
+  await page.click('button:has-text("Streifzug: Die Schenke")');
+  await page.waitForSelector('.map-screen');
+  assert.equal(await page.locator('.node.can').count(), 3, 'erste Reihe: 3 wählbare Kämpfe');
+  const mapSize = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
+  assert.deepEqual(mapSize, [360, 640], `Weg: Seitengröße ${mapSize}`);
+  await page.click('.node.can[data-n="1"]');
   await page.waitForSelector('.fight');
+  assert.equal(new URL(page.url()).hash, '#/zug/kampf');
 
   // Kein waagrechtes oder senkrechtes Scrollen im Kampf.
   const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
@@ -67,6 +73,8 @@ try {
   assert.match(await page.textContent('.stat.where'), /Zug 2/);
   await page.goto(base);
   await page.click('button:has-text("Weiter")');
+  await page.waitForSelector('.fight');
+  await page.goto(`${base}#/zug/weg`);
   await page.waitForSelector('.fight');
   assert.match(await page.textContent('.stat.where'), /Zug 2/);
 

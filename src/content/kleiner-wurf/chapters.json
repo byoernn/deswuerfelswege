@@ -1,0 +1,42 @@
+[
+  {
+    "id": "schenke",
+    "sections": [
+      {
+        "id": "lager",
+        "scale": 1,
+        "fights": [
+          [{ "id": "kakerlake", "col": 1 }],
+          [{ "id": "kellerspinne", "col": 1 }],
+          [{ "id": "kakerlake", "col": 0 }, { "id": "weinfliegen", "col": 2 }],
+          [{ "id": "mausefalle", "col": 1 }]
+        ],
+        "elites": [[{ "id": "alte-kellerspinne", "col": 1 }]],
+        "guardian": [{ "id": "fassspinne", "col": 0 }]
+      },
+      {
+        "id": "kueche",
+        "scale": 1.35,
+        "fights": [
+          [{ "id": "kakerlake", "col": 0 }, { "id": "holzwurm", "col": 2 }],
+          [{ "id": "weinfliegen", "col": 0 }, { "id": "kellerspinne", "col": 2 }],
+          [{ "id": "mausefalle", "col": 0 }, { "id": "kakerlake", "col": 2 }],
+          [{ "id": "holzwurm", "col": 1 }]
+        ],
+        "elites": [[{ "id": "kakerlake", "col": 0 }, { "id": "alte-kellerspinne", "col": 1 }]],
+        "guardian": [{ "id": "gans", "col": 1 }]
+      },
+      {
+        "id": "schankraum",
+        "scale": 1.85,
+        "fights": [
+          [{ "id": "kellerspinne", "col": 0 }, { "id": "holzwurm", "col": 1 }, { "id": "kakerlake", "col": 2 }],
+          [{ "id": "weinfliegen", "col": 0 }, { "id": "mausefalle", "col": 1 }, { "id": "weinfliegen", "col": 2 }],
+          [{ "id": "holzwurm", "col": 0 }, { "id": "kellerspinne", "col": 2 }]
+        ],
+        "elites": [[{ "id": "weinfliegen", "col": 0 }, { "id": "alte-kellerspinne", "col": 1 }, { "id": "weinfliegen", "col": 2 }]],
+        "guardian": [{ "id": "mauz", "col": 0 }]
+      }
+    ]
+  }
+]

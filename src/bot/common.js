@@ -1,0 +1,81 @@
+// Gemeinsame Teile der Bots: Wert einer Seite, Weg, Belohnung, Werkbank.
+import { contentOf, nextChoices } from '../rules/rules.js';
+
+const FACTOR = { num: 1, poison: 1.8, spark: 1.3, anchor: 1.4, patch: 1.3, double: 1.9, sweep: 1.3 };
+
+/** Grobe Nützlichkeit einer Seite im Kampf. */
+export function faceValue(f) {
+  if (f.k === 'empty') return 0.5;
+  if (f.k === 'jump') return 3.5;
+  return f.p * (FACTOR[f.k] ?? 1);
+}
+
+/** Schwächste Seite des Würfelsatzes: [Würfel, Seite]. */
+export function weakestFace(set) {
+  let best = [0, 0];
+  set.forEach((d, i) => d.forEach((f, j) => {
+    if (faceValue(f) < faceValue(set[best[0]][best[1]])) best = [i, j];
+  }));
+  return best;
+}
+
+export function simplePath(state, { careful }) {
+  const choices = nextChoices(state.map, state.pos);
+  const row = state.map.rows[state.pos ? state.pos.row + 1 : 0];
+  const life = state.hp / state.maxHp;
+  if (!careful) {
+    const supply = choices.find((n) => row[n].type === 'supply');
+    return { k: 'path', n: life < 0.4 && supply !== undefined ? supply : choices[0] };
+  }
+  const score = (type) => ({
+    supply: (1 - life) * 3 - 0.3,
+    bench: 0.6,
+    fight: 0.7,
+    elite: life > 0.65 ? 1.1 : -1,
+    guardian: 0,
+  })[type];
+  let best = choices[0];
+  for (const n of choices) if (score(row[n].type) > score(row[best].type)) best = n;
+  return { k: 'path', n: best };
+}
+
+export function simpleReward(state, { careful }) {
+  const r = state.reward;
+  const [die, face] = weakestFace(state.set);
+  const low = state.hp / state.maxHp;
+  if (!careful) {
+    if (low < 0.25) return { k: 'skip' };
+    if (r.chosen === null) {
+      // Einfache Regel: die Seite mit den meisten Augen.
+      let most = 0;
+      r.offers.forEach((o, i) => { if (o.p > r.offers[most].p) most = i; });
+      return { k: 'pick', i: most };
+    }
+    return { k: 'stick', die, face };
+  }
+  const weakest = faceValue(state.set[die][face]);
+  let best = 0;
+  r.offers.forEach((o, i) => { if (faceValue(o) > faceValue(r.offers[best])) best = i; });
+  if (faceValue(r.offers[best]) - weakest < 0.5 || low < 0.3) return { k: 'skip' };
+  if (r.chosen !== best) return { k: 'pick', i: best };
+  return { k: 'stick', die, face };
+}
+
+export function simpleBench(state, { careful }) {
+  const c = contentOf(state);
+  const [die, face] = weakestFace(state.set);
+  const weak = state.set[die][face];
+  if (!careful) return weak.p < 6 ? { k: 'bench', op: 'up', die, face } : { k: 'bench', op: 'leave' };
+  const sandGain = faceValue({ k: 'num', p: c.story.sandTo }) - faceValue(weak);
+  // Beste Seite unter 6, die vom Verbessern am meisten hat.
+  let up = null;
+  let upGain = 0;
+  state.set.forEach((d, i) => d.forEach((f, j) => {
+    if (f.p >= 6 || f.k === 'jump') return;
+    const g = faceValue({ k: f.k === 'empty' ? 'num' : f.k, p: f.k === 'empty' ? 1 : f.p + 1 }) - faceValue(f);
+    if (g > upGain) { upGain = g; up = [i, j]; }
+  }));
+  if (sandGain >= upGain && sandGain > 0) return { k: 'bench', op: 'sand', die, face };
+  if (up) return { k: 'bench', op: 'up', die: up[0], face: up[1] };
+  return { k: 'bench', op: 'leave' };
+}

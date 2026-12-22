@@ -1,6 +1,7 @@
 // Bot „Einsteiger“: einfache Regeln, wie eine Person beim ersten Spiel.
 // Dient als KI für das Testkit und für die Simulation. Liefert immer einen gültigen Zug.
 import { contentOf, legalMoves, enemyAt, threatAt, reachable, roleTricks } from '../rules/rules.js';
+import { simplePath, simpleReward, simpleBench } from './common.js';
 
 function bestColumn(c, f) {
   let best = f.col;
@@ -15,7 +16,9 @@ function bestColumn(c, f) {
 export function chooseEinsteiger(state) {
   const legal = legalMoves(state);
   const has = (m) => legal.some((x) => JSON.stringify(x) === JSON.stringify(m));
-  if (state.phase === 'cleared') return { k: 'next' };
+  if (state.phase === 'map') return simplePath(state, { careful: false });
+  if (state.phase === 'reward') return simpleReward(state, { careful: false });
+  if (state.phase === 'bench') return simpleBench(state, { careful: false });
   const c = contentOf(state);
   const f = state.fight;
 
@@ -40,7 +43,7 @@ export function chooseEinsteiger(state) {
   // Gefangene Würfel und leere Seiten zuerst loswerden.
   const stuck = tray.find((d) => d.trapped || d.k === 'empty');
   if (stuck) {
-    const to = reachable(c, f.col, stuck.p)[0];
+    const to = reachable(c, f.col, stuck.p, stuck.k)[0];
     const pref = stuck.trapped ? { k: 'place', d: stuck.i, f: 'mov', to } : { k: 'place', d: stuck.i, f: 'trick' };
     if (has(pref)) return pref;
   }
@@ -55,15 +58,14 @@ export function chooseEinsteiger(state) {
   const need = threatAt(f, f.col) - f.block;
   const top = high.find((d) => !d.trapped && d.k !== 'empty');
   if (top) {
-    if (need > 0 && (state.hp <= need * 2 || !enemyAt(f, f.col))) return { k: 'place', d: top.i, f: 'def' };
-    if (enemyAt(f, f.col) && top.p >= 3) return { k: 'place', d: top.i, f: 'atk' };
     if (need > 0) return { k: 'place', d: top.i, f: 'def' };
+    if (enemyAt(f, f.col) && top.p >= 3) return { k: 'place', d: top.i, f: 'atk' };
   }
 
   // Keine Gefahr, kein Gegner in der Spalte: zu einem Gegner gehen.
   if (!enemyAt(f, f.col) && f.enemies.length > 0) {
     for (const d of low) {
-      const to = reachable(c, f.col, d.p).find((col) => enemyAt(f, col));
+      const to = reachable(c, f.col, d.p, d.k).find((col) => enemyAt(f, col));
       if (to !== undefined && has({ k: 'place', d: d.i, f: 'mov', to })) return { k: 'place', d: d.i, f: 'mov', to };
     }
   }
