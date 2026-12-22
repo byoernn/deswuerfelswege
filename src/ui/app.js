@@ -1,24 +1,32 @@
-// Einstieg der Web-App (Prototyp M2): Lager, Anleitung, Streifzug durch Kapitel 1.
+// Einstieg der Web-App (Prototyp M3): Lager, Aufbruch, Logbuch, Anleitung, Streifzug durch Kapitel 1.
 // Ein Streifzug ist eine lokale Partie über den TrueGames-Kern (LocalRoom, 1 Sitz „Hier“).
-// Der Bildschirm im Streifzug folgt der Phase des Stands: Weg, Kampf, Beute, Werkbank, Ende.
+// Der Bildschirm im Streifzug folgt der Phase des Stands: Weg, Kampf, Beute, Werkbank, Ereignis, Ende.
 import { t, setCatalog, pickLang, currentLang } from '../i18n/i18n.js';
 import { createCore } from '../../vendor/truegames-core/client/index.js';
 import plugin from '../plugin/index.js';
-import { contentOf, chapterOf, placeError, trickError, enemyAt, threatAt, roleTricks, nextChoices } from '../rules/rules.js';
+import {
+  contentOf, chapterOf, placeError, trickError, enemyAt, threatAt, roleTricks, nextChoices, pips, trickCost, eventOptionError,
+} from '../rules/rules.js';
+import { STORIES, DEFAULT_STORY } from '../content/index.js';
 import { pip, enemy as enemyArt, die as dieArt, icon, storeroom } from './art.js';
+import { sectionScene, eventScene, portrait, backdrop, endScene } from './scenes.js';
 import { store } from './store.js';
 
 const app = document.getElementById('app');
 const live = document.getElementById('live');
 const core = createCore({ plugin });
 const HOLD_MS = 400;
-const NODE_ICON = { fight: 'fight', elite: 'elite', bench: 'hammer', supply: 'bread', guardian: 'crown' };
-const ROUTE = { map: '#/zug/weg', fight: '#/zug/kampf', reward: '#/zug/knoten', bench: '#/zug/knoten', won: '#/zug/ende', lost: '#/zug/ende', abandoned: '#/zug/ende' };
+const NODE_ICON = { fight: 'fight', elite: 'elite', bench: 'hammer', supply: 'bread', event: 'event', guardian: 'crown' };
+const NODE_LIST = ['fight', 'elite', 'bench', 'supply', 'event', 'guardian'];
+const ROUTE = { map: '#/zug/weg', fight: '#/zug/kampf', reward: '#/zug/knoten', bench: '#/zug/knoten', event: '#/zug/knoten', won: '#/zug/ende', lost: '#/zug/ende', abandoned: '#/zug/ende' };
+const STORY = STORIES[DEFAULT_STORY];
+const EMPTY_PROFILE = { best: {}, hardest: {}, runs: 0, won: 0, keepsakes: {}, seen: { enemies: {}, faces: {}, relics: {} } };
 
 let settings = store.get('settings', { vibrate: true });
 let room = null;
 // Zustand der Oberfläche, nicht des Spiels.
-const ui = { sel: null, targeting: null, msg: '', prev: null, menu: false, showSet: false, pickFace: null, benchOp: 'up', benchSel: [] };
+const ui = { sel: null, targeting: null, msg: '', prev: null, menu: false, showSet: false, pickFace: null, benchOp: 'up', benchSel: [], joker: null, stories: [] };
+let setout = { role: STORY.roles[0].id, difficulty: 0, practice: false, ...store.get('setout', {}) };
 
 // ---------- Hilfen ----------
 
@@ -58,7 +66,7 @@ function vibrate() {
 }
 
 const enemyName = (id) => t(`enemy.${id}`);
-const faceName = (f) => t('face.label', { name: t(`face.${f.k}`), p: f.p });
+const faceName = (f) => (STORY.faces.fixed.includes(f.k) ? t(`face.${f.k}`) : t('face.label', { name: t(`face.${f.k}`), p: f.p }));
 const errText = (code) => {
   const key = `err.${code}`;
   const text = t(key);
@@ -74,6 +82,11 @@ function setMsg(text) {
 /** Eine Würfelseite als Knopf oder Bild. */
 function faceTile(f, attrs = {}) {
   return h(attrs.onclick ? 'button' : 'span', { class: 'face', 'aria-label': `${faceName(f)}. ${t(`face.${f.k}.desc`)}`, title: t(`face.${f.k}.desc`), ...attrs }, raw(dieArt(f.p, { kind: f.k })));
+}
+
+function profile() {
+  const p = store.get('profile', {});
+  return { ...EMPTY_PROFILE, ...p, seen: { ...EMPTY_PROFILE.seen, ...(p.seen || {}) } };
 }
 
 // ---------- Sprache und Routen ----------
@@ -94,6 +107,8 @@ function render() {
   const route = location.hash || '#/';
   document.body.classList.toggle('in-fight', route === '#/zug/kampf');
   if (route === '#/anleitung') return renderRules();
+  if (route === '#/aufbruch') return renderSetout();
+  if (route === '#/logbuch') return renderLogbook();
   if (route.startsWith('#/zug')) {
     if (!room && !restore()) return go('#/');
     return renderRun();
@@ -107,11 +122,32 @@ function renderRun() {
   const want = ROUTE[s.phase] || '#/zug/weg';
   if (location.hash !== want) history.replaceState(null, '', want);
   document.body.classList.toggle('in-fight', want === '#/zug/kampf');
-  if (s.phase === 'fight') return renderFight();
-  if (s.phase === 'map') return renderMap();
-  if (s.phase === 'reward') return renderReward();
-  if (s.phase === 'bench') return renderBench();
-  return renderEnd();
+  const screen = { map: renderMap, reward: renderReward, bench: renderBench, event: renderEvent, fight: renderFight }[s.phase] || renderEnd;
+  screen();
+  if (ui.stories.length) {
+    app.firstElementChild.append(storyOverlay());
+    app.querySelector('.story [autofocus]')?.focus();
+  }
+}
+
+// ---------- Geschichte ----------
+
+/** Szene des aktuellen Abschnitts, Pip mit dem Zubehör der Rolle. */
+function sceneOf(s) {
+  return sectionScene(chapterOf(s).sections[s.section].id, s.role);
+}
+
+function queueStory(card) {
+  ui.stories.push(card);
+}
+
+function storyOverlay() {
+  const card = ui.stories[0];
+  return h('div', { class: 'overlay story' }, h('div', { class: 'card wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': card.title },
+    h('div', { class: `story-art${card.enemy ? ' foe' : ''}` }, raw(card.art)),
+    h('h2', {}, card.title),
+    h('p', { class: 'story-text' }, card.text),
+    h('button', { class: 'btn primary', autofocus: true, onclick: () => { ui.stories.shift(); renderRun(); } }, t('story.next'))));
 }
 
 // ---------- Streifzug ----------
@@ -122,19 +158,45 @@ function save() {
   else store.set('run', room.snapshot());
 }
 
+/** Zahlen am Ende eines Streifzugs. Übungen zählen nicht. */
 function recordResult() {
   const s = room.state;
-  const p = store.get('profile', { best: {}, runs: 0, won: 0 });
+  if (s.practice) return;
+  const p = profile();
   p.runs += 1;
-  if (s.phase === 'won') p.won += 1;
+  if (s.phase === 'won') {
+    p.won += 1;
+    p.hardest[s.chapter] = Math.max(p.hardest[s.chapter] ?? -1, s.difficulty);
+  }
   p.best[s.chapter] = Math.max(p.best[s.chapter] || 0, s.score);
   store.set('profile', p);
+}
+
+/** Logbuch und Andenken: was Pip in diesem Zug begegnet ist. */
+function track(s, events) {
+  const p = profile();
+  let changed = false;
+  const mark = (group, id) => {
+    if (!p.seen[group][id]) { p.seen[group][id] = 1; changed = true; }
+  };
+  for (const e of s.fight?.enemies || []) mark('enemies', e.id);
+  for (const o of s.reward?.offers || []) mark('faces', o.k);
+  for (const d of s.set) for (const f of d) if (f.k !== 'num') mark('faces', f.k);
+  for (const id of s.relics) mark('relics', id);
+  for (const e of events) {
+    if (e.e !== 'cleared' || e.type !== 'guardian' || s.practice) continue;
+    for (const g of chapterOf(s).sections[s.section].guardian) {
+      const k = contentOf(s).enemies.find((x) => x.id === g.id).keepsake;
+      if (k) { p.keepsakes[k] = (p.keepsakes[k] || 0) + 1; changed = true; }
+    }
+  }
+  if (changed) store.set('profile', p);
 }
 
 function attach(r) {
   room?.close();
   room = r;
-  Object.assign(ui, { sel: null, targeting: null, msg: '', menu: false, showSet: false, pickFace: null, benchSel: [] });
+  Object.assign(ui, { sel: null, targeting: null, msg: '', menu: false, showSet: false, pickFace: null, benchSel: [], joker: null });
   room.on('moved', onMoved);
   room.on('undone', () => {
     ui.sel = null;
@@ -150,8 +212,16 @@ function attach(r) {
 
 async function startRun() {
   store.remove('run');
-  attach(await core.createRoom({ options: { chapter: 'schenke', role: 'nadelfechter' }, seats: [{ kind: 'here', name: 'Pip' }] }));
+  store.set('setout', setout);
+  attach(await core.createRoom({ options: { chapter: STORY.chapters[0].id, ...setout }, seats: [{ kind: 'here', name: 'Pip' }] }));
+  track(room.state, []);
   save();
+  const s = room.state;
+  const sec = chapterOf(s).sections[0].id;
+  ui.stories = [
+    { art: portrait(s.role), title: t(`story.${s.chapter}.start.title`), text: t(`story.${s.chapter}.start`) },
+    { art: sceneOf(s), title: t(`story.section.${sec}.title`), text: t(`story.section.${sec}`) },
+  ];
   go('#/zug/weg');
 }
 
@@ -179,7 +249,17 @@ function onMoved({ move, events }) {
   ui.targeting = null;
   if (move.k !== 'pick') ui.pickFace = null;
   if (move.k === 'bench') ui.benchSel = [];
+  track(room.state, events);
   if (events.some((e) => e.e === 'won' || e.e === 'lost')) recordResult();
+  const st = room.state;
+  if (events.some((e) => e.e === 'section')) {
+    const sec = chapterOf(st).sections[st.section].id;
+    queueStory({ art: sceneOf(st), title: t(`story.section.${sec}.title`), text: t(`story.section.${sec}`) });
+  }
+  if (st.phase === 'fight' && ui.prev?.phase !== 'fight' && st.node?.type === 'guardian') {
+    const g = st.fight.enemies[0];
+    queueStory({ art: enemyArt(g.id, g.w), enemy: true, title: t(`enemy.${g.id}`), text: t(`story.guardian.${g.id}`) });
+  }
   save();
   if (move.k === 'place') vibrate();
   const lines = events.map(logLine).filter(Boolean);
@@ -210,6 +290,13 @@ function logLine(e) {
     case 'act': return e.k === 'armor' ? t('log.armor', { name }) : e.k === 'lurk' ? t('log.lurk', { name }) : e.k === 'web' ? t('log.web', { name }) : null;
     case 'trick': return t(`trick.${e.t}`);
     case 'section': return t('log.section', { section: t(`section.${chapterOf(room.state).sections[e.section].id}`) });
+    case 'relic': return t('log.relic', { name: t(`relic.${e.id}`) });
+    case 'loseRelic': return t('log.loseRelic', { name: t(`relic.${e.id}`) });
+    case 'echo': return t('log.echo', { n: e.d + 1 });
+    case 'dodge': return t('log.dodge', { name });
+    case 'upgrade': return t('log.upgrade', { p: e.p });
+    case 'convert': return t('log.convert', { name: t(`face.${e.k}`) });
+    case 'maxHp': return t('log.maxHp', { n: e.maxHp });
     default: return null;
   }
 }
@@ -244,24 +331,110 @@ function showFloats(events, staggered) {
 
 // ---------- Lager (Start) und Anleitung ----------
 
+function shelf(p) {
+  const all = STORY.enemies.filter((e) => e.keepsake);
+  const got = all.filter((e) => p.keepsakes[e.keepsake]);
+  if (!got.length) return h('p', { class: 'shelf-empty' }, t('start.shelf.empty'));
+  return h('div', { class: 'shelf', role: 'list', 'aria-label': t('start.shelf') }, got.map((e) => h('div', {
+    class: 'keepsake', role: 'listitem', title: t(`keepsake.${e.keepsake}.desc`),
+  }, raw(icon(e.keepsake)), h('span', {}, t(`keepsake.${e.keepsake}`), p.keepsakes[e.keepsake] > 1 ? ` ×${p.keepsakes[e.keepsake]}` : ''))));
+}
+
 function renderStart() {
   const saved = store.get('run', null);
-  const profile = store.get('profile', null);
+  const p = profile();
   app.replaceChildren(h('div', { class: 'start' },
     h('div', { class: 'scene-wrap' }, raw(storeroom())),
     h('h1', {}, t('app.title')),
     h('p', { class: 'story' }, t('app.story')),
     h('p', { class: 'tag' }, t('app.tagline')),
     h('p', { class: 'intro' }, t('start.intro')),
-    profile?.runs ? h('p', { class: 'best' }, t('start.best', { n: profile.best.schenke || 0 }), h('br', {}), t('start.runs', { n: profile.runs, won: profile.won })) : null,
+    p.runs ? h('p', { class: 'best' }, t('start.best', { n: p.best.schenke || 0 }), h('br', {}), t('start.runs', { n: p.runs, won: p.won })) : null,
+    shelf(p),
     h('div', { class: 'menu' },
       saved && h('button', { class: 'btn primary', onclick: () => go('#/zug/weg') }, t('start.continue')),
-      h('button', { class: `btn${saved ? '' : ' primary'}`, onclick: startRun }, t('start.new')),
-      h('a', { class: 'btn', href: '#/anleitung' }, t('start.rules')),
+      h('a', { class: `btn${saved ? '' : ' primary'}`, href: '#/aufbruch' }, t('start.new')),
+      h('div', { class: 'row' },
+        h('a', { class: 'btn', href: '#/logbuch' }, t('start.logbook')),
+        h('a', { class: 'btn', href: '#/anleitung' }, t('start.rules'))),
       h('div', { class: 'row' },
         h('button', { class: 'btn small', onclick: toggleLang }, t('start.lang')),
         h('button', { class: 'btn small', onclick: toggleVibrate }, t(settings.vibrate ? 'start.vibrate.on' : 'start.vibrate.off')))),
     h('p', { class: 'proto' }, t('app.proto'))));
+}
+
+/** Text einer Erschwernis mit Zahl in Prozent oder Stück. */
+function hardText(d) {
+  const n = Math.abs(d.n) < 1 ? Math.round(Math.abs(d.n) * 100) : Math.abs(d.n);
+  return t(`hard.${d.type}`, { n });
+}
+
+function traitText(role) {
+  return t(`trait.${role.trait.type}`, { n: role.trait.n });
+}
+
+function renderSetout() {
+  const role = STORY.roles.find((r) => r.id === setout.role) || STORY.roles[0];
+  const level = setout.difficulty;
+  const update = (patch) => { setout = { ...setout, ...patch }; store.set('setout', setout); renderSetout(); };
+  app.replaceChildren(h('div', { class: 'page setout' },
+    h('h1', {}, t('setout.title')),
+    h('div', { class: 'scene-wrap' }, raw(portrait(role.id))),
+    h('h2', {}, t('setout.role')),
+    h('div', { class: 'roles', role: 'radiogroup', 'aria-label': t('setout.role') }, STORY.roles.map((r) => h('button', {
+      class: `rolecard${r.id === role.id ? ' sel' : ''}`, role: 'radio', 'aria-checked': r.id === role.id ? 'true' : 'false',
+      onclick: () => update({ role: r.id }),
+    }, h('b', {}, t(`role.${r.id}`)), h('small', {}, t('setout.hp', { n: r.hp }))))),
+    h('div', { class: 'roleinfo' },
+      h('p', {}, h('b', {}, t('setout.trait'), ': '), traitText(role)),
+      h('p', {}, h('b', {}, t('setout.tricks'), ':')),
+      h('ul', { class: 'tricklist' }, role.tricks.map((tr) => h('li', {}, h('b', {}, `${t(`trick.${tr.id}`)} (${tr.cost})`), ' ', t(`trick.${tr.id}.desc`)))),
+      h('p', {}, h('b', {}, t('setout.dice'), ':')),
+      setGrid(role.dice.map((d) => d.map((f) => (typeof f === 'number' ? { k: 'num', p: f } : f))))),
+    h('h2', {}, t('setout.difficulty', { n: level })),
+    h('div', { class: 'row2' },
+      h('button', { class: 'btn', disabled: level <= 0, onclick: () => update({ difficulty: level - 1 }) }, t('setout.less')),
+      h('button', { class: 'btn', disabled: level >= 10, onclick: () => update({ difficulty: level + 1 }) }, t('setout.more'))),
+    h('ol', { class: 'hardlist' }, level === 0 ? h('li', { class: 'none' }, t('setout.difficulty.none'))
+      : STORY.difficulty.filter((d) => d.level <= level).map((d) => h('li', { value: d.level }, hardText(d)))),
+    h('button', { class: 'btn', 'aria-pressed': setout.practice ? 'true' : 'false', onclick: () => update({ practice: !setout.practice }) },
+      t('setout.practice', { state: t(setout.practice ? 'setout.on' : 'setout.off') })),
+    h('p', { class: 'tag' }, t('setout.practice.desc')),
+    h('button', { class: 'btn primary', onclick: startRun }, t('setout.go')),
+    h('a', { class: 'btn', href: '#/' }, t('setout.back'))));
+}
+
+function renderLogbook() {
+  const p = profile();
+  const section = (title, list, row) => {
+    const known = list.filter((x) => row(x).known).length;
+    return [h('h2', {}, title, ' ', h('small', {}, t('logbook.count', { n: known, total: list.length }))),
+      h('ul', { class: 'logbook' }, list.filter((x) => row(x).known).map((x) => {
+        const r = row(x);
+        return h('li', {}, r.art || null, h('span', {}, h('b', {}, r.name), h('br', {}), r.desc));
+      })),
+      known < list.length ? h('p', { class: 'tag' }, t('logbook.missing', { n: list.length - known })) : null];
+  };
+  const pattern = (e) => e.pattern.map((x) => `${t(`intent.${x.k}`)}${x.n != null ? ` ${x.n}` : ''}`).join(' → ');
+  app.replaceChildren(h('div', { class: 'page' },
+    h('h1', {}, t('logbook.title')),
+    h('h2', {}, t('logbook.numbers')),
+    h('ul', { class: 'numbers' },
+      h('li', {}, t('logbook.runs', { n: p.runs })),
+      h('li', {}, t('logbook.won', { n: p.won })),
+      h('li', {}, t('logbook.best', { n: p.best.schenke || 0 })),
+      p.hardest.schenke != null ? h('li', {}, t('logbook.hardest', { n: p.hardest.schenke })) : null),
+    shelf(p),
+    section(t('logbook.enemies'), STORY.enemies, (e) => ({
+      known: !!p.seen.enemies[e.id], name: t(`enemy.${e.id}`), desc: `${e.guardian ? `${t('logbook.guardian')} · ` : ''}${e.hp} · ${pattern(e)}`,
+      art: p.seen.enemies[e.id] ? h('span', { class: 'lb-art' }, raw(enemyArt(e.id, e.width))) : null,
+    })),
+    section(t('logbook.faces'), STORY.faces.kinds.filter((k) => k !== 'num'), (k) => ({
+      known: !!p.seen.faces[k], name: t(`face.${k}`), desc: t(`face.${k}.desc`), art: p.seen.faces[k] ? faceTile({ k, p: 3 }) : null,
+    })),
+    section(t('logbook.relics'), STORY.relics, (r) => ({ known: !!p.seen.relics[r.id], name: t(`relic.${r.id}`), desc: t(`relic.${r.id}.desc`) })),
+    section(t('logbook.roles'), STORY.roles, (r) => ({ known: true, name: `${t(`role.${r.id}`)} · ${t('setout.hp', { n: r.hp })}`, desc: traitText(r) })),
+    h('a', { class: 'btn primary', href: '#/' }, t('rules.back'))));
 }
 
 async function toggleLang() {
@@ -280,14 +453,14 @@ function toggleVibrate() {
 function renderRules() {
   app.replaceChildren(h('div', { class: 'page' },
     h('h1', {}, t('rules.title')),
-    h('ol', {}, [1, 2, 3, 4, 5, 6, 7, 8].map((n) => h('li', {}, t(`rules.${n}`)))),
+    h('ol', {}, [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => h('li', {}, t(`rules.${n}`)))),
     h('p', { class: 'keys' }, t('rules.keys')),
     h('h2', {}, t('map.title')),
-    h('ul', { class: 'intents' }, ['fight', 'elite', 'bench', 'supply', 'guardian'].map((k) => h('li', {}, raw(icon(NODE_ICON[k])), h('b', {}, t(`node.${k}`)), ' ', t(`node.desc.${k}`)))),
+    h('ul', { class: 'intents' }, NODE_LIST.map((k) => h('li', {}, raw(icon(NODE_ICON[k])), h('b', {}, t(`node.${k}`)), ' ', t(`node.desc.${k}`)))),
     h('h2', {}, t('intent.strike'), ' · ', t('intent.aim'), ' · …'),
     h('ul', { class: 'intents' }, ['strike', 'aim', 'sweep', 'side', 'armor', 'lurk', 'web'].map((k) => h('li', {}, raw(icon(k)), h('b', {}, t(`intent.${k}`)), ' ', t(`intent.desc.${k}`)))),
     h('h2', {}, t('set.title')),
-    h('ul', { class: 'faces-legend' }, ['poison', 'spark', 'anchor', 'jump', 'patch', 'double', 'sweep'].map((k) => h('li', {}, faceTile({ k, p: 3 }), h('span', {}, h('b', {}, t(`face.${k}`)), ' ', t(`face.${k}.desc`))))),
+    h('ul', { class: 'faces-legend' }, STORY.faces.kinds.filter((k) => k !== 'num').map((k) => h('li', {}, faceTile({ k, p: 3 }), h('span', {}, h('b', {}, t(`face.${k}`)), ' ', t(`face.${k}.desc`))))),
     h('a', { class: 'btn primary', href: '#/' }, t('rules.back'))));
 }
 
@@ -326,7 +499,14 @@ function setOverlay(s) {
   return h('div', { class: 'overlay' }, h('div', { class: 'card wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('set.title') },
     h('h2', {}, t('set.title')),
     setGrid(s.set),
+    h('h2', {}, t('relic.title')),
+    relicList(s.relics),
     h('button', { class: 'btn primary', autofocus: true, onclick: () => { ui.showSet = false; renderRun(); } }, t('map.close'))));
+}
+
+function relicList(ids) {
+  if (!ids.length) return h('p', { class: 'tag' }, t('relic.none'));
+  return h('ul', { class: 'relics' }, ids.map((id) => h('li', {}, raw(icon('relic')), h('span', {}, h('b', {}, t(`relic.${id}`)), ' ', t(`relic.${id}.desc`)))));
 }
 
 // ---------- Weg ----------
@@ -368,14 +548,15 @@ function renderMap() {
       onclick: can ? () => act({ k: 'path', n: i }) : null,
     }, raw(icon(NODE_ICON[n.type]))));
   }));
-  const legend = h('ul', { class: 'legend' }, ['fight', 'elite', 'bench', 'supply', 'guardian'].map((k) => h('li', {}, h('span', { class: `dot t-${k}` }, raw(icon(NODE_ICON[k]))), t(`node.${k}`))));
+  const legend = h('ul', { class: 'legend' }, NODE_LIST.map((k) => h('li', {}, h('span', { class: `dot t-${k}` }, raw(icon(NODE_ICON[k]))), t(`node.${k}`))));
   app.replaceChildren(h('div', { class: 'run map-screen' },
     h('header', { class: 'top' }, life, where, home),
+    h('div', { class: 'banner' }, raw(sceneOf(s).replace('xMidYMid', 'xMidYMax'))),
     h('h2', { class: 'title' }, t('map.title')),
     h('div', { class: 'msg', id: 'msg', 'aria-hidden': 'true' }, ui.msg || t('map.pick')),
     h('div', { class: 'mapbox' }, raw(`<svg class="maplines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`), nodes),
     legend,
-    h('button', { class: 'btn small', onclick: () => { ui.showSet = true; renderRun(); } }, raw(icon('dice')), ' ', t('map.set')),
+    h('button', { class: 'btn small', onclick: () => { ui.showSet = true; renderRun(); } }, raw(icon('dice')), ' ', t('map.set'), s.relics.length ? ` (${s.relics.length})` : ''),
     setOverlay(s),
     menuOverlay()));
   ui.msg = '';
@@ -393,6 +574,7 @@ function renderReward() {
   if (r.chosen === null || ui.pickFace === 'offers') {
     body = [
       h('h2', { class: 'title' }, t('reward.title')),
+      r.relic ? h('div', { class: 'gained' }, raw(icon('relic')), h('span', {}, t('reward.relic'), ' ', h('b', {}, t(`relic.${r.relic}`)), h('br', {}), t(`relic.${r.relic}.desc`))) : null,
       h('p', { class: 'lead' }, t('reward.text')),
       h('div', { class: 'offers' }, r.offers.map((o, i) => h('button', { class: `offer${r.chosen === i ? ' sel' : ''}`, onclick: () => { ui.pickFace = null; act({ k: 'pick', i }); } },
         raw(dieArt(o.p, { kind: o.k })),
@@ -452,7 +634,7 @@ function renderBench() {
   app.replaceChildren(h('div', { class: 'run bench-screen' },
     h('header', { class: 'top' }, life, where, home),
     h('h2', { class: 'title' }, raw(icon('hammer')), ' ', t('bench.title')),
-    h('p', { class: 'lead' }, t('bench.text')),
+    h('p', { class: 'lead' }, s.benchLeft > 1 ? t('bench.left', { n: s.benchLeft }) : t('bench.text')),
     h('div', { class: 'tabs', role: 'tablist' }, ['up', 'sand', 'swap'].map((k) => h('button', {
       class: `tab${op === k ? ' sel' : ''}`, role: 'tab', 'aria-selected': op === k ? 'true' : 'false',
       onclick: () => { ui.benchOp = k; ui.benchSel = []; renderRun(); },
@@ -465,18 +647,43 @@ function renderBench() {
   ui.msg = '';
 }
 
+// ---------- Ereignis ----------
+
+function renderEvent() {
+  const s = room.state;
+  const c = contentOf(s);
+  const ev = c.events.find((x) => x.id === s.event.id);
+  const { life, where, home } = topbar(s);
+  app.replaceChildren(h('div', { class: 'run event-screen' },
+    h('header', { class: 'top' }, life, where, home),
+    h('div', { class: 'banner tall' }, raw(eventScene(ev.id))),
+    h('h2', { class: 'title' }, raw(icon('event')), ' ', t(`event.${ev.id}`)),
+    h('p', { class: 'lead story-text' }, t(`event.${ev.id}.text`)),
+    h('div', { class: 'offers' }, ev.options.map((o, i) => {
+      const err = eventOptionError(c, s, i);
+      return h('button', { class: 'offer choice', disabled: !!err, onclick: () => act({ k: 'event', i }) },
+        h('b', {}, t(`event.${ev.id}.${o.id}`)),
+        h('small', {}, err ? errText(err) : t(`event.${ev.id}.${o.id}.desc`)));
+    })),
+    h('p', { class: 'lead small', id: 'msg' }, ui.msg),
+    menuOverlay()));
+  ui.msg = '';
+}
+
 // ---------- Ende ----------
 
 function renderEnd() {
   const s = room.state;
   const key = { won: 'over.won', lost: 'over.lost', abandoned: 'over.abandoned' }[s.phase];
   app.replaceChildren(h('div', { class: 'start over-screen' },
-    h('div', { class: 'hero small' }, raw(pip())),
+    s.phase === 'abandoned' ? h('div', { class: 'hero small' }, raw(pip())) : h('div', { class: 'scene-wrap' }, raw(endScene(s.phase, s.role))),
+    s.phase !== 'abandoned' ? h('h2', { class: 'story-title' }, t(`story.${s.phase}.title`)) : null,
     h('h1', {}, t(key)),
     s.phase !== 'abandoned' ? h('p', { class: 'intro' }, t(`${key}.text`)) : null,
     h('p', { class: 'score' }, t('over.score', { n: s.score })),
     h('p', { class: 'tag' }, t('over.stats', { nodes: s.nodes, guardians: s.guardians, turns: s.turns })),
     setGrid(s.set),
+    s.relics.length ? relicList(s.relics) : null,
     h('div', { class: 'menu' },
       h('button', { class: 'btn primary', autofocus: true, onclick: startRun }, t('over.again')),
       h('button', { class: 'btn', onclick: () => { room.close(); room = null; go('#/'); } }, t('over.home')))));
@@ -535,7 +742,8 @@ function renderArena(s, c, f) {
         e.block > 0 ? h('span', { class: 'eblock' }, raw(icon('shield')), String(e.block)) : null,
         e.poison > 0 ? h('span', { class: 'epoison' }, '☠', String(e.poison)) : null))));
   }
-  return h('section', { class: 'arena', 'aria-label': t(`node.${s.node.type}`) }, cells);
+  const bg = h('div', { class: 'arena-bg', 'aria-hidden': 'true' }, raw(backdrop(chapterOf(s).sections[s.section].id)));
+  return h('section', { class: 'arena', 'aria-label': t(`node.${s.node.type}`) }, bg, cells);
 }
 
 function renderTray(f) {
@@ -578,20 +786,22 @@ function renderFields(s, c, f) {
   return h('section', { class: 'fields' },
     fieldButton('atk', 'needle', f.mult > 1 ? h('small', { class: 'mult' }, `×${f.mult}`) : null),
     fieldButton('def', 'shield', f.anchor > 0 ? h('small', { class: 'mult' }, `⚓ ${f.anchor}`) : null),
-    fieldButton('trick', 'pouch', h('span', { class: 'pouch' }, bar(f.pouch, c.story.pouchMax, 'pbar'), h('small', {}, t('field.pouch', { n: f.pouch, max: c.story.pouchMax })))),
+    fieldButton('trick', 'pouch', h('span', { class: 'pouch' }, bar(f.pouch, f.pouchMax, 'pbar'), h('small', {}, t('field.pouch', { n: f.pouch, max: f.pouchMax })))),
     h('div', { class: 'movrow', role: 'group', 'aria-label': t('field.mov') }, movs));
 }
 
 function renderTricks(s, f) {
   return h('section', { class: 'tricks' }, roleTricks(s).map((tr) => {
-    const err = trickError(contentOf(s), s, { t: tr.id, col: tr.effect.target === 'column' ? -1 : undefined });
-    const ok = !err || (err === 'no_target' && f.pouch >= tr.cost && f.enemies.length > 0);
+    const c = contentOf(s);
+    const cost = trickCost(c, s, tr);
+    const err = trickError(c, s, { t: tr.id, col: tr.effect.target === 'column' ? -1 : undefined });
+    const ok = !err || (err === 'no_target' && tr.effect.target === 'column' && f.pouch >= cost && f.enemies.length > 0);
     return h('button', {
       class: `trick${ok ? ' ready' : ''}${ui.targeting === tr.id ? ' active' : ''}`,
-      'aria-label': `${t(`trick.${tr.id}`)}, ${tr.cost}: ${t(`trick.${tr.id}.desc`)}`,
+      'aria-label': `${t(`trick.${tr.id}`)}, ${cost}: ${t(`trick.${tr.id}.desc`)}`,
       title: t(`trick.${tr.id}.desc`),
-      onclick: () => onTrick(tr, err),
-    }, h('b', {}, t(`trick.${tr.id}`)), h('span', { class: 'cost' }, raw(icon('pouch')), String(tr.cost)));
+      onclick: () => onTrick(tr, err, cost),
+    }, h('b', {}, t(`trick.${tr.id}`)), h('span', { class: 'cost' }, raw(icon('pouch')), String(cost)));
   }));
 }
 
@@ -622,9 +832,13 @@ function renderFight() {
   const f = s.fight;
   const guard = h('div', { class: `stat guard${f.block ? ' on' : ''}`, role: 'img', 'aria-label': t('fight.block', { n: f.block }) }, raw(icon('shield')), h('b', {}, String(f.block)));
   const { life, where, home } = topbar(s, t('fight.turn', { n: f.turn }));
-  const msg = ui.targeting
-    ? t('trick.pick', { name: t(`trick.${ui.targeting}`) })
-    : ui.msg || (f.mult > 1 ? t('trick.active', { n: f.mult }) : '');
+  const status = [
+    f.mult > 1 ? t('trick.active', { n: f.mult }) : null,
+    f.lure !== null ? t('trick.lure') : null,
+    f.pepper ? t('trick.pepper', { n: f.pepper }) : null,
+    f.dodge ? t('trick.dodge') : null,
+  ].filter(Boolean).join(' · ');
+  const msg = ui.targeting ? t('trick.pick', { name: t(`trick.${ui.targeting}`) }) : ui.msg || status;
   app.replaceChildren(h('div', { class: 'fight' },
     h('header', { class: 'top' }, life, guard, where, home),
     renderArena(s, c, f),
@@ -633,6 +847,7 @@ function renderFight() {
     renderFields(s, c, f),
     renderTricks(s, f),
     renderEndButton(),
+    jokerOverlay(),
     menuOverlay()));
   ui.msg = '';
   if (ui.sel !== null) markFields(ui.sel);
@@ -641,10 +856,38 @@ function renderFight() {
 
 // ---------- Würfel wählen, ziehen, ablegen ----------
 
-function moveFor(i, el) {
+/** Zug für Würfel `i` auf Feld `el`. Ein Joker zählt für Prüfung und Vorschau 6. */
+function moveFor(i, el, withJoker = true) {
   const m = { k: 'place', d: i, f: el.dataset.f };
   if (m.f === 'mov') m.to = Number(el.dataset.to);
+  if (withJoker && room.state.fight.dice[i]?.k === 'joker') m.joker = 6;
   return m;
+}
+
+/** Würfel ablegen; beim Joker zuerst die Augen wählen. */
+function placeMove(m) {
+  const c = contentOf(room.state);
+  const d = room.state.fight.dice[m.d];
+  if (d?.k === 'joker' && m.joker === undefined) {
+    const err = placeError(c, room.state, { ...m, joker: 6 });
+    if (err) return setMsg(errText(err));
+    ui.joker = m;
+    renderFight();
+    return;
+  }
+  act(m);
+}
+
+function jokerOverlay() {
+  if (!ui.joker) return null;
+  const m = ui.joker;
+  return h('div', { class: 'overlay' }, h('div', { class: 'card', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('joker.title') },
+    h('h2', {}, t('joker.title')),
+    h('div', { class: 'jokers' }, [1, 2, 3, 4, 5, 6].map((n) => h('button', {
+      class: 'face', 'aria-label': String(n), autofocus: n === 6,
+      onclick: () => { ui.joker = null; act({ ...m, joker: n }); },
+    }, raw(dieArt(n))))),
+    h('button', { class: 'btn', onclick: () => { ui.joker = null; renderFight(); } }, t('joker.cancel'))));
 }
 
 /** Felder einfärben: nimmt das Feld den Würfel an? Ohne neu zu zeichnen (Ziehen läuft weiter). */
@@ -675,24 +918,26 @@ function previewText(i, el) {
   const err = placeError(c, s, m);
   if (err) return errText(err);
   const d = f.dice[i];
+  const p = pips(c, s, d, m);
   const times = d.k === 'double' ? 2 : 1;
   if (m.f === 'atk') {
-    if (d.k === 'sweep') return f.enemies.map((e) => t('preview.atk', { name: enemyName(e.id), from: e.hp, to: Math.max(0, e.hp - Math.max(0, Math.ceil((d.p * f.mult) / 2) * times - e.block)) })).join(' · ');
+    const first = p * f.mult + f.firstAtk;
+    if (d.k === 'sweep') return f.enemies.map((e) => t('preview.atk', { name: enemyName(e.id), from: e.hp, to: Math.max(0, e.hp - Math.max(0, Math.ceil(first / 2) + Math.ceil(p / 2) * (times - 1) - e.block)) })).join(' · ');
     const e = enemyAt(f, f.col);
-    const dmg = Math.max(0, d.p * f.mult + d.p * (times - 1) - e.block);
+    const dmg = Math.max(0, first + p * (times - 1) - e.block);
     return t('preview.atk', { name: enemyName(e.id), from: e.hp, to: Math.max(0, e.hp - dmg) });
   }
   if (m.f === 'def') {
-    if (d.k === 'patch') return t('log.heal', { n: Math.min(d.p * times, s.maxHp - s.hp) });
-    return t('preview.def', { from: f.block, to: f.block + d.p * times });
+    if (d.k === 'patch') return t('log.heal', { n: Math.min(p * times, s.maxHp - s.hp) });
+    return t('preview.def', { from: f.block, to: f.block + p * times });
   }
   if (m.f === 'mov') return t('preview.mov', { col: t(`col.${m.to}`), n: threatAt(f, m.to) });
-  return t('preview.trick', { from: f.pouch, to: Math.min(c.story.pouchMax, f.pouch + d.p * times * (d.k === 'spark' ? 2 : 1)) });
+  return t('preview.trick', { from: f.pouch, to: Math.min(f.pouchMax, f.pouch + p * times * (d.k === 'spark' ? 2 : 1)) });
 }
 
 function onFieldTap(el) {
   if (ui.sel === null) return;
-  act(moveFor(ui.sel, el));
+  placeMove(moveFor(ui.sel, el, false));
 }
 
 function fieldAt(x, y) {
@@ -737,7 +982,7 @@ function onDiePointer(ev, i) {
     dieEl.classList.remove('lifted');
     over?.classList.remove('over');
     const tgt = e.type === 'pointerup' ? fieldAt(e.clientX, e.clientY) : null;
-    if (tgt) act(moveFor(i, tgt));
+    if (tgt) placeMove(moveFor(i, tgt, false));
     else select(null);
   };
   dieEl.addEventListener('pointermove', onMove);
@@ -745,14 +990,14 @@ function onDiePointer(ev, i) {
   dieEl.addEventListener('pointercancel', onUp);
 }
 
-function onTrick(tr, err) {
+function onTrick(tr, err, cost) {
   if (ui.targeting === tr.id) {
     ui.targeting = null;
     renderFight();
     return;
   }
   if (tr.effect.target === 'column') {
-    if (room.state.fight.pouch < tr.cost) return setMsg(errText('pouch_low'));
+    if (room.state.fight.pouch < cost) return setMsg(errText('pouch_low'));
     ui.sel = null;
     ui.targeting = tr.id;
     renderFight();
@@ -767,7 +1012,7 @@ function onTrick(tr, err) {
 document.addEventListener('keydown', (ev) => {
   if (!(location.hash || '').startsWith('#/zug/kampf') || !room || room.result || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const f = room.state.fight;
-  if (!f || room.state.phase !== 'fight' || ui.menu) return;
+  if (!f || room.state.phase !== 'fight' || ui.menu || ui.joker || ui.stories.length) return;
   const key = ev.key.toLowerCase();
   if (/^[1-5]$/.test(key)) {
     const i = Number(key) - 1;
@@ -775,10 +1020,10 @@ document.addEventListener('keydown', (ev) => {
     return;
   }
   const field = { a: 'atk', d: 'def', k: 'trick' }[key];
-  if (field && ui.sel !== null) return act({ k: 'place', d: ui.sel, f: field });
+  if (field && ui.sel !== null) return placeMove({ k: 'place', d: ui.sel, f: field });
   if ((key === 'arrowleft' || key === 'arrowright') && ui.sel !== null) {
     ev.preventDefault();
-    return act({ k: 'place', d: ui.sel, f: 'mov', to: f.col + (key === 'arrowleft' ? -1 : 1) });
+    return placeMove({ k: 'place', d: ui.sel, f: 'mov', to: f.col + (key === 'arrowleft' ? -1 : 1) });
   }
   if (key === 'r') return act({ k: 'reroll' });
   if (key === 'z') return room.undo();

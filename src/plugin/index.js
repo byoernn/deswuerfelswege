@@ -6,13 +6,13 @@ import { chooseEinsteiger } from '../bot/einsteiger.js';
 import { choosePlaner } from '../bot/planer.js';
 
 export const BOTS = ['einsteiger', 'planer'];
-const ACTIVE = ['map', 'fight', 'reward', 'bench'];
+const ACTIVE = ['map', 'fight', 'reward', 'bench', 'event'];
 
 const UNDOABLE = ['place', 'trick'];
 
 export default {
   id: 'deswuerfelswege',
-  version: '0.2.0',
+  version: '0.3.0',
   api: 1,
   mode: 'turn',
   players: { min: 1, max: 1 },

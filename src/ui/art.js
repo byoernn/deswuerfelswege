@@ -90,7 +90,7 @@ export function enemy(id, width = 1) {
 }
 
 /** Das Lager der Schenke als Bild für den Startbildschirm. */
-export function storeroom() {
+export function storeroom({ withPip = true } = {}) {
   return svg('0 0 360 200', `
     <defs><radialGradient id="sr-glow" cx=".78" cy=".2" r=".7"><stop offset="0" stop-color="#ffd27a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
     <rect width="360" height="200" fill="#4a2c16"/>
@@ -103,12 +103,12 @@ export function storeroom() {
     <path d="M276 122 q14 -10 28 0" stroke="#8a7350" stroke-width="3" fill="none"/>
     <ellipse cx="180" cy="186" rx="60" ry="10" fill="#6b4a2c"/>
     <path d="M140 184 q20 -14 40 -4 q20 -12 40 4" stroke="#c9b08a" stroke-width="3" fill="none"/>
-    <g transform="translate(180 168) scale(1.1)">
+    ${withPip ? '' : '<!--'}<g transform="translate(180 168) scale(1.1)">
       <path d="M14 10 C30 14 40 4 44 -6" stroke="#d99a8a" stroke-width="3" fill="none" stroke-linecap="round"/>
       <ellipse cx="2" cy="4" rx="18" ry="13" fill="#8c7076"/>
       <path d="M-10 -2 C-18 -6 -26 -2 -30 4 C-24 8 -16 8 -10 6Z" fill="#a09488"/><circle cx="-30" cy="4" r="2.5" fill="#d99a8a"/>
       <circle cx="-8" cy="-10" r="7" fill="#a09488"/><circle cx="-8" cy="-10" r="4" fill="#d99a8a"/><circle cx="-18" cy="-1" r="2" fill="#1a100a"/>
-    </g>`, 'scene');
+    </g>${withPip ? '' : '-->'}`, 'scene');
 }
 
 const PIPS = {
@@ -130,6 +130,10 @@ const KINDS = {
   patch: { fill: '#f3b9a0', mark: '<path d="M-1.6 -5 H1.6 V-1.6 H5 V1.6 H1.6 V5 H-1.6 V1.6 H-5 V-1.6 H-1.6Z"/>' },
   double: { fill: '#e8cdf5', mark: '<rect x="-5" y="-5" width="6" height="6" rx="1"/><rect x="-1" y="-1" width="6" height="6" rx="1" fill="none" stroke="#2a170b" stroke-width="1.4"/>' },
   sweep: { fill: '#f5b39a', mark: '<path d="M-5 1 q2.5 -4 5 0 t5 0" stroke="#2a170b" stroke-width="1.6" fill="none"/>' },
+  mirror: { fill: '#d7e3ea', mark: '<path d="M-4 -5 L4 -5 L4 5 L-4 5Z" fill="none" stroke="#2a170b" stroke-width="1.4"/><path d="M-2 3 L2 -3" stroke="#2a170b" stroke-width="1.4"/>' },
+  chain: { fill: '#e6d29a', mark: '<g fill="none" stroke="#2a170b" stroke-width="1.6"><ellipse cx="-2.4" cy="0" rx="3.2" ry="2.2"/><ellipse cx="2.4" cy="0" rx="3.2" ry="2.2"/></g>' },
+  echo: { fill: '#bfe0dc', mark: '<g fill="none" stroke="#2a170b" stroke-width="1.4"><path d="M-3 -4 A5 5 0 0 1 -3 4"/><path d="M0 -5.5 A7 7 0 0 1 0 5.5"/></g><circle cx="-5" r="1.4"/>' },
+  joker: { fill: '#f2c9e0', mark: '<path d="M-2.5 -2.5 Q-2.5 -5.5 0 -5.5 Q2.6 -5.5 2.6 -3 Q2.6 -1 0 0 V1.6" fill="none" stroke="#2a170b" stroke-width="1.6"/><circle cy="4" r="1.2"/>' },
   empty: { fill: '#8a7a66', mark: '' },
 };
 
@@ -158,6 +162,11 @@ const ICONS = {
   paws: '<g fill="currentColor"><ellipse cx="-5" cy="4" rx="4" ry="5"/><ellipse cx="5" cy="-3" rx="4" ry="5"/></g>',
   reroll: '<path d="M8 -3 A8 8 0 1 0 6 6" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M9 -10 V-2 H1" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
   undo: '<path d="M-6 -6 H4 A6 6 0 0 1 4 6 H-4" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M-2 -11 L-7 -6 L-2 -1" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+  event: '<path d="M-8 -9 H6 Q9 -9 9 -6 V9 H-5 Q-8 9 -8 6Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M-2 -3 Q-2 -6 1 -6 Q4 -6 4 -3 Q4 -1 1 0 V2" stroke="currentColor" stroke-width="2" fill="none"/><circle cx="1" cy="5" r="1.3" fill="currentColor"/>',
+  relic: '<path d="M0 -9 L3 -3 L9 -2 L4.5 2.5 L6 9 L0 5.5 L-6 9 L-4.5 2.5 L-9 -2 L-3 -3Z" fill="currentColor"/>',
+  spinnfaden: '<path d="M0 -10 V10" stroke="currentColor" stroke-width="1.5"/><circle cy="6" r="3" fill="currentColor"/><path d="M-4 3 L4 9 M4 3 L-4 9" stroke="currentColor" stroke-width="1.2"/>',
+  gaensefeder: '<path d="M-7 9 C-6 0 0 -8 8 -9 C6 -2 1 5 -7 9Z" fill="currentColor"/><path d="M-7 9 L4 -4" stroke="#2a170b" stroke-width="1"/>',
+  katzenhaar: '<path d="M-8 6 C-4 -4 2 6 8 -6" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M-6 9 C-2 0 3 8 9 -2" stroke="currentColor" stroke-width="1.2" fill="none" opacity=".7"/>',
   hammer: '<path d="M-8 -6 L2 -10 L6 -4 L-4 0Z" fill="currentColor"/><path d="M0 -3 L9 10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
   bread: '<path d="M-10 4 C-12 -6 -4 -9 0 -9 C4 -9 12 -6 10 4 C6 8 -6 8 -10 4Z" fill="currentColor"/><path d="M-4 -5 l2 4 M1 -6 l2 4 M6 -4 l1 3" stroke="#2a170b" stroke-width="1.4"/>',
   crown: '<path d="M-10 6 L-10 -6 L-5 -1 L0 -9 L5 -1 L10 -6 L10 6Z" fill="currentColor"/>',

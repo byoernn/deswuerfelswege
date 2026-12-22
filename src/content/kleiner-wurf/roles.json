@@ -2,11 +2,57 @@
   {
     "id": "nadelfechter",
     "hp": 32,
+    "trait": { "type": "none" },
     "dice": [[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6]],
     "tricks": [
       { "id": "nadelstich", "cost": 7, "effect": { "type": "damage", "n": 8, "target": "column" } },
       { "id": "brotkrume", "cost": 10, "effect": { "type": "heal", "n": 8 } },
       { "id": "ausfall", "cost": 14, "effect": { "type": "mult", "n": 3 } }
+    ]
+  },
+  {
+    "id": "knopftraeger",
+    "hp": 34,
+    "trait": { "type": "keepBlock", "n": 0.25 },
+    "dice": [
+      [{ "k": "anchor", "p": 3 }, { "k": "anchor", "p": 3 }, 3, 4, 5, 6],
+      [{ "k": "anchor", "p": 3 }, { "k": "anchor", "p": 3 }, 3, 4, 5, 6],
+      [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6]
+    ],
+    "tricks": [
+      { "id": "rempeln", "cost": 8, "effect": { "type": "bash" } },
+      { "id": "topfdeckel", "cost": 12, "effect": { "type": "guard", "n": 10 } },
+      { "id": "koeder", "cost": 6, "effect": { "type": "lure", "col": 1 } }
+    ]
+  },
+  {
+    "id": "huscher",
+    "hp": 25,
+    "trait": { "type": "moveBlock", "n": 2 },
+    "dice": [
+      [{ "k": "jump", "p": 3 }, 2, 3, 4, 5, 6],
+      [{ "k": "jump", "p": 3 }, 2, 3, 4, 5, 6],
+      [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6]
+    ],
+    "tricks": [
+      { "id": "pfefferkorn", "cost": 6, "effect": { "type": "pepper", "n": 2 } },
+      { "id": "wirbel", "cost": 9, "effect": { "type": "whirl", "n": 5 } },
+      { "id": "schattensprung", "cost": 12, "effect": { "type": "shadow" } }
+    ]
+  },
+  {
+    "id": "kraeuterkundler",
+    "hp": 30,
+    "trait": { "type": "poisonSlow" },
+    "dice": [
+      [1, { "k": "poison", "p": 2 }, { "k": "poison", "p": 3 }, 4, 5, 6],
+      [1, { "k": "poison", "p": 2 }, { "k": "poison", "p": 3 }, 4, 5, 6],
+      [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6]
+    ],
+    "tricks": [
+      { "id": "brennnessel", "cost": 8, "effect": { "type": "nettle", "n": 3 } },
+      { "id": "kamille", "cost": 6, "effect": { "type": "chamomile", "n": 6 } },
+      { "id": "bittertee", "cost": 13, "effect": { "type": "bittertea" } }
     ]
   }
 ]

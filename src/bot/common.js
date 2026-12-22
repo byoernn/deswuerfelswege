@@ -1,13 +1,15 @@
-// Gemeinsame Teile der Bots: Wert einer Seite, Weg, Belohnung, Werkbank.
-import { contentOf, nextChoices } from '../rules/rules.js';
+// Gemeinsame Teile der Bots: Wert einer Seite, Weg, Belohnung, Werkbank, Ereignis.
+// Die Gewichte gehören zum Bot, nicht zum Spiel. Darum stehen sie hier im Code.
+import { contentOf, nextChoices, legalMoves } from '../rules/rules.js';
 
-const FACTOR = { num: 1, poison: 1.8, spark: 1.3, anchor: 1.4, patch: 1.3, double: 1.9, sweep: 1.3 };
+const FACTOR = { num: 1, poison: 1.5, spark: 1.2, anchor: 1.25, patch: 1.2, double: 1.55, sweep: 1.2 };
+const FLAT = { empty: 0.5, mirror: 5.2, joker: 5.5 };
+const PLUS = { chain: 1.7, echo: 3, jump: 0.6 };
 
 /** Grobe Nützlichkeit einer Seite im Kampf. */
 export function faceValue(f) {
-  if (f.k === 'empty') return 0.5;
-  if (f.k === 'jump') return 3.5;
-  return f.p * (FACTOR[f.k] ?? 1);
+  if (FLAT[f.k] !== undefined) return FLAT[f.k];
+  return f.p * (FACTOR[f.k] ?? 1) + (PLUS[f.k] ?? 0);
 }
 
 /** Schwächste Seite des Würfelsatzes: [Würfel, Seite]. */
@@ -30,6 +32,7 @@ export function simplePath(state, { careful }) {
   const score = (type) => ({
     supply: (1 - life) * 3 - 0.3,
     bench: 0.6,
+    event: 0.65,
     fight: 0.7,
     elite: life > 0.65 ? 1.1 : -1,
     guardian: 0,
@@ -63,19 +66,51 @@ export function simpleReward(state, { careful }) {
 
 export function simpleBench(state, { careful }) {
   const c = contentOf(state);
+  const ok = (m) => legalMoves(state).some((x) => JSON.stringify(x) === JSON.stringify(m));
   const [die, face] = weakestFace(state.set);
   const weak = state.set[die][face];
-  if (!careful) return weak.p < 6 ? { k: 'bench', op: 'up', die, face } : { k: 'bench', op: 'leave' };
+  if (!careful) {
+    const m = { k: 'bench', op: 'up', die, face };
+    return weak.p < 6 && ok(m) ? m : { k: 'bench', op: 'leave' };
+  }
   const sandGain = faceValue({ k: 'num', p: c.story.sandTo }) - faceValue(weak);
-  // Beste Seite unter 6, die vom Verbessern am meisten hat.
+  // Seite, die vom Verbessern am meisten hat.
   let up = null;
   let upGain = 0;
   state.set.forEach((d, i) => d.forEach((f, j) => {
-    if (f.p >= 6 || f.k === 'jump') return;
-    const g = faceValue({ k: f.k === 'empty' ? 'num' : f.k, p: f.k === 'empty' ? 1 : f.p + 1 }) - faceValue(f);
+    if (f.p >= 6 || c.faces.fixed.includes(f.k) || f.k === 'jump') return;
+    const g = faceValue({ k: f.k, p: f.p + 1 }) - faceValue(f);
     if (g > upGain) { upGain = g; up = [i, j]; }
   }));
   if (sandGain >= upGain && sandGain > 0) return { k: 'bench', op: 'sand', die, face };
   if (up) return { k: 'bench', op: 'up', die: up[0], face: up[1] };
   return { k: 'bench', op: 'leave' };
+}
+
+/** Wert einer Wahl im Ereignis, grob in „Leben“ gemessen. */
+function optionValue(state, o) {
+  const life = state.hp / state.maxHp;
+  let v = 0;
+  for (const fx of o.effects) {
+    if (fx.type === 'hp') v += fx.n < 0 ? fx.n * (life < 0.5 ? 2.5 : 1) : Math.min(fx.n, state.maxHp - state.hp);
+    else if (fx.type === 'healPct') v += Math.min(Math.ceil(state.maxHp * fx.n), state.maxHp - state.hp);
+    else if (fx.type === 'maxHp') v += fx.n * 1.2;
+    else if (fx.type === 'relic') v += fx.n * 7;
+    else if (fx.type === 'loseRelic') v -= fx.n * 6;
+    else if (fx.type === 'face') v += 5;
+    else if (fx.type === 'upgrade') v += fx.n * 2;
+    else if (fx.type === 'convert') v += fx.n * 1.5;
+    else if (fx.type === 'fight') v += life > 0.6 ? 3 : -8;
+  }
+  return v;
+}
+
+export function simpleEvent(state, { careful }) {
+  const c = contentOf(state);
+  const ev = c.events.find((x) => x.id === state.event.id);
+  const legal = legalMoves(state);
+  if (!careful) return legal[0];
+  let best = legal[0];
+  for (const m of legal) if (optionValue(state, ev.options[m.i]) > optionValue(state, ev.options[best.i])) best = m;
+  return best;
 }

@@ -1,0 +1,12 @@
+[
+  { "level": 1, "type": "enemyHp", "n": 0.1 },
+  { "level": 2, "type": "supplyHeal", "n": -0.1 },
+  { "level": 3, "type": "guardianHp", "n": 0.15 },
+  { "level": 4, "type": "enemyDmg", "n": 0.1 },
+  { "level": 5, "type": "maxHp", "n": -4 },
+  { "level": 6, "type": "emptyFace", "n": 1 },
+  { "level": 7, "type": "offers", "n": -1 },
+  { "level": 8, "type": "enemyHp", "n": 0.1 },
+  { "level": 9, "type": "guardianHeal", "n": -0.15 },
+  { "level": 10, "type": "enemyDmg", "n": 0.15 }
+]

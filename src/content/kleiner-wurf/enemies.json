@@ -5,7 +5,7 @@
   {"id": "holzwurm", "hp": 23, "width": 1, "pattern": [{"k": "armor", "n": 8}, {"k": "strike", "n": 9}, {"k": "side", "n": 6}]},
   {"id": "weinfliegen", "hp": 12, "width": 1, "pattern": [{"k": "sweep", "n": 4}, {"k": "aim", "n": 4}, {"k": "sweep", "n": 4}]},
   {"id": "alte-kellerspinne", "hp": 39, "width": 1, "elite": true, "pattern": [{"k": "aim", "n": 9}, {"k": "web"}, {"k": "strike", "n": 12}, {"k": "aim", "n": 10}]},
-  {"id": "fassspinne", "hp": 55, "width": 2, "guardian": true, "pattern": [{"k": "aim", "n": 8}, {"k": "web"}, {"k": "strike", "n": 13}, {"k": "armor", "n": 8}]},
-  {"id": "gans", "hp": 95, "width": 2, "guardian": true, "pattern": [{"k": "strike", "n": 16}, {"k": "side", "n": 10}, {"k": "lurk"}, {"k": "sweep", "n": 7}]},
-  {"id": "mauz", "hp": 240, "width": 3, "guardian": true, "pattern": [{"k": "aim", "n": 15}, {"k": "armor", "n": 16}, {"k": "strike", "n": 22}, {"k": "lurk"}, {"k": "sweep", "n": 13}]}
+  {"id": "fassspinne", "hp": 55, "width": 2, "guardian": true, "keepsake": "spinnfaden", "pattern": [{"k": "aim", "n": 8}, {"k": "web"}, {"k": "strike", "n": 13}, {"k": "armor", "n": 8}]},
+  {"id": "gans", "hp": 95, "width": 2, "guardian": true, "keepsake": "gaensefeder", "pattern": [{"k": "strike", "n": 16}, {"k": "side", "n": 10}, {"k": "lurk"}, {"k": "sweep", "n": 7}]},
+  {"id": "mauz", "hp": 240, "width": 3, "guardian": true, "keepsake": "katzenhaar", "pattern": [{"k": "aim", "n": 15}, {"k": "armor", "n": 16}, {"k": "strike", "n": 22}, {"k": "lurk"}, {"k": "sweep", "n": 13}]}
 ]

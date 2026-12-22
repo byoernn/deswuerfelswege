@@ -1,6 +1,6 @@
 # Des Würfels Wege – Architektur
 
-Stand: 22.12.2026 · Status: M2 Kapitel 1 gebaut am 22.12.2026 · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: M3 Inhalte gebaut am 22.12.2026 · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 „Des Würfels Wege“ ist eine Einzelspieler-App ohne Server für Würfel-Abenteuer in mehreren Geschichten. Die erste Geschichte heißt „Kleiner Wurf“. Es nutzt aus dem TrueGames CoreService nur die Client-Bibliothek mit `LocalRoom`, um einen Streifzug zu speichern und fortzusetzen. Regeln, Bildschirme und Inhalte stehen in [spiel.md](spiel.md). Die [Architektur von truegames-core](https://github.com/byoernn/truegames-core/blob/main/docs/architektur.md) beschreibt den Kern.
 
@@ -82,7 +82,7 @@ export default {
 | Zug | Felder | Bedeutung |
 | --- | --- | --- |
 | `path` | `n` | Nächsten Knoten auf dem Weg wählen |
-| `place` | `d` (0–4), `f` (`atk`, `def`, `mov`, `trick`), `to?` (Zielspalte bei `mov`), `joker?` | Würfel ablegen |
+| `place` | `d` (0–4), `f` (`atk`, `def`, `mov`, `trick`), `to?` (Zielspalte bei `mov`), `joker?` (1–6, Pflicht bei Joker) | Würfel ablegen |
 | `reroll` | – | Würfel in der Schale neu würfeln |
 | `trick` | `t`, `col?` | Kniff auslösen |
 | `end` | – | Zug beenden, Gegner handeln |
@@ -106,23 +106,30 @@ beute k  = stream(master, "loot", k)
 
 `stream` ist ein Hash aus den Teilen, der einen `mulberry32`-Generator startet, wie `stepRng` im Kern. Der Kern übergibt weiterhin seinen Generator. Das Plugin nutzt ihn nur in `setup` für den Haupt-Startwert eines normalen Streifzugs (Entscheidung D3).
 
-### Stand M2 im Code
+### Stand M3 im Code
 
 | Datei | Inhalt |
 | --- | --- |
 | `src/rules/random.js` | `mulberry32`, benannte Zufallsströme `stream(master, ...teile)` |
-| `src/rules/fight.js` | Kampf: Gegner aufstellen, Würfe, Seitenarten, Kniffe, Absichten, Gefahr, Gegnerzug, Gift, breite Gegner |
+| `src/rules/fight.js` | Kampf: Gegner aufstellen, Würfe, 12 Seitenarten, Kniffe aller Rollen, Eigenschaften, Absichten, Gefahr, Gegnerzug, Gift, breite Gegner |
 | `src/rules/map.js` | Weg eines Abschnitts: Reihen, Knotentypen nach Gewicht, Verbindungen |
-| `src/rules/rules.js` | Stand des Streifzugs, Phasen, alle Züge, Belohnung, Werkbank, Abschnittswechsel, Punkte, `legalMoves` |
-| `src/content/index.js` | Verzeichnis der Geschichten; `kleiner-wurf/*.json` mit `story`, `chapters`, `enemies`, `faces`, `roles` |
+| `src/rules/mods.js` | Summen der Fundstücke und Erschwernisse, Eigenschaft der Rolle |
+| `src/rules/rules.js` | Stand des Streifzugs, Phasen, alle Züge, Belohnung, Fundstücke, Ereignisse, Werkbank, Schwierigkeit, Abschnittswechsel, Punkte, `legalMoves` |
+| `src/content/index.js` | Verzeichnis der Geschichten; `kleiner-wurf/*.json` mit `story`, `chapters`, `enemies`, `faces`, `roles`, `relics`, `events`, `difficulty` |
 | `src/plugin/index.js` | Plugin `deswuerfelswege` (API 1), 2 KI-Stufen, Rückgängig nur für `place` und `trick` im laufenden Zug |
 | `src/bot/` | `common.js` (Weg, Belohnung, Werkbank), `einsteiger.js` (Stufe 1), `planer.js` (Stufe 2) |
-| `src/ui/` | `app.js` (Lager, Anleitung, Weg, Kampf, Belohnung, Werkbank, Ende, Ziehen, Tastatur), `art.js` (SVG), `store.js` |
+| `src/ui/` | `app.js` (Lager, Aufbruch, Logbuch, Anleitung, Weg, Kampf, Belohnung, Werkbank, Ereignis, Ende, Ziehen, Joker-Wahl, Tastatur), `art.js` (SVG), `scenes.js` (Szenenbilder 360 × 200: Abschnitte, Ereignisse, Pip in jeder Rolle), `store.js` |
 | `tools/serve.mjs`, `tools/sim.mjs` | Entwicklungs-Server, Simulation mit Bericht |
 
-Der Stand hat eine **Phase**: `map` (Weg), `fight` (Kampf), `reward` (Belohnung), `bench` (Werkbank), `won`, `lost` oder `abandoned`. Jede Phase erlaubt nur ihre Züge, sonst kommt der Fehlercode `bad_phase`. Die Oberfläche zeigt den Bildschirm zur Phase. Die Route folgt mit `history.replaceState`: `#/zug/weg`, `#/zug/kampf`, `#/zug/knoten`, `#/zug/ende`.
+Der Stand hat eine **Phase**: `map` (Weg), `fight` (Kampf), `reward` (Belohnung), `bench` (Werkbank), `event` (Ereignis), `won`, `lost` oder `abandoned`. Jede Phase erlaubt nur ihre Züge, sonst kommt der Fehlercode `bad_phase`. Die Oberfläche zeigt den Bildschirm zur Phase. Die Route folgt mit `history.replaceState`: `#/zug/weg`, `#/zug/kampf`, `#/zug/knoten`, `#/zug/ende`.
 
 Der **Planer** prüft für jede Zielspalte jede Verteilung der übrigen Würfel auf Angriff, Deckung und Kniff (höchstens 3⁴ Fälle). Er bewertet den Stand nach dem Gegnerzug: Schaden an Gegnern, besiegte Gegner, verlorene Leben, Gift, Beutel. Seine Gewichte stehen im Code, weil sie zum Bot gehören und nicht zum Spiel.
+
+Fundstücke und Erschwernisse sind Daten mit einer Art (`type`) und einem Wert (`n`). Der Code kennt nur die Arten (`RELIC_TYPES`, `HARD_TYPES` in `mods.js`). Neue Fundstücke einer bekannten Art brauchen keinen Code. Dasselbe gilt für Kniffe (`EFFECTS`), Eigenschaften (`TRAITS`) und Wirkungen in Ereignissen (`EVENT_EFFECTS`).
+
+Neue Zufallsströme in M3: `start` (leere Seiten der Schwierigkeit), `relic` (Fundstück nach Kampf `k`), `event` (Ereignis an einem Knoten), `eventfx` (Zufall in der Wirkung einer Wahl), `echo` (Neuwurf eines Echo-Würfels).
+
+Das Profil `dww.v1.profile` hält Streifzüge, geschaffte Kapitel, beste Punkte, höchste geschaffte Schwierigkeit, Andenken und das Logbuch (`seen.enemies`, `seen.faces`, `seen.relics`). Übungen zählen nicht für Zahlen und Andenken.
 
 Ein breiter Gegner belegt `width` Spalten ab `col`. Die Figur trifft ihn aus jeder belegten Spalte. Seine Schläge treffen alle belegten Spalten.
 
@@ -228,7 +235,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`.
 | Muster | Regel, nach der ein Gegner seine Absichten wählt |
 | Leben | Lebenspunkte der Figur und der Gegner |
 | Deckung | Fängt Schaden ab, verfällt nach dem Gegnerzug |
-| Gift | Schaden am Ende des Gegnerzugs, sinkt danach um 1 |
+| Gift | Schaden am Ende des Gegnerzugs, sinkt danach um 1; geht durch die Deckung des Gegners |
 | Beutel | Gesammelte Augen auf dem Feld Kniff, höchstens 20 |
 | Kniff | Fähigkeit einer Rolle mit festen Kosten in Augen; ersetzt „Zauber“ |
 | Rolle | Ausrüstung der Figur mit Leben, Start-Würfelsatz, Eigenschaft und 3 Kniffen |
@@ -240,6 +247,11 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`.
 | Schwierigkeit | Stufe 0 bis 10, vor jedem Streifzug frei wählbar |
 | Täglicher Streifzug | Streifzug mit Startwert aus dem Datum, auf allen Geräten gleich |
 | Übung | Streifzug mit Rückgängig, zählt für nichts |
+| Aufbruch | Bildschirm vor dem Streifzug: Rolle, Schwierigkeit, Übung |
+| Eigenschaft | Dauerhafte Regel einer Rolle, zum Beispiel „Jede Bewegung gibt 2 Deckung“ |
+| Erschwernis | Regel einer Stufe der Schwierigkeit, zum Beispiel „Gegner haben 10 % mehr Leben“ |
+| Ereignis | Knoten mit 2 oder 3 Wahlen; eine Wahl ändert Leben, Seiten oder Fundstücke |
+| Geschichtskarte | Bild mit kurzem Text vor dem Streifzug, bei jedem neuen Abschnitt und vor jedem Wächter |
 | Übungs-Streifzug | Prototyp M1: 4 feste Kämpfe im Lager der Schenke, ohne Weg und Belohnung. In M2 ersetzt. |
 | Vorratsstelle | Knoten, an dem die Figur 30 % ihrer Leben heilt |
 | Starker Gegner | Text in der Oberfläche für den Elite-Kampf |

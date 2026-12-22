@@ -206,7 +206,7 @@ body.in-fight { overflow: hidden; overscroll-behavior: none; }
 .run .title { margin: 4px 0 0; text-align: center; color: var(--gold); font-size: 1.25rem; display: flex; justify-content: center; align-items: center; gap: 6px; }
 .lead { margin: 0; text-align: center; color: var(--ink); line-height: 1.4; }
 .lead.small { font-size: .9rem; min-height: 2.6em; }
-.mapbox { position: relative; flex: 1 1 auto; min-height: 330px; border-radius: var(--radius); background: linear-gradient(#3a2212, #4a2c16); margin: 0 4px; }
+.mapbox { position: relative; flex: 1 1 auto; min-height: 300px; border-radius: var(--radius); background: linear-gradient(#3a2212, #4a2c16); margin: 0 4px; }
 .maplines { position: absolute; inset: 0; width: 100%; height: 100%; }
 .maplines line { stroke: #8a6a48; stroke-width: 1.6; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
 .maplines line.walked { stroke: var(--gold); stroke-dasharray: none; stroke-width: 3; }
@@ -255,3 +255,55 @@ button.face { cursor: pointer; }
 .faces-legend { list-style: none; padding: 0; display: grid; gap: 8px; }
 .faces-legend li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; }
 .faces-legend .face { width: 44px; }
+
+/* ---------- M3: Aufbruch, Logbuch, Ereignis, Fundstücke, Joker ---------- */
+.setout h2, .page h2 small { color: var(--muted); font-weight: 400; }
+.roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rolecard { display: grid; gap: 2px; min-height: 64px; padding: 8px; border-radius: var(--radius); border: 2px solid #8a6a48; background: #3a2616; }
+.rolecard small { color: var(--muted); }
+.rolecard.sel { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(242, 181, 68, .3); }
+.roleinfo { text-align: left; line-height: 1.4; }
+.roleinfo p { margin: 10px 0 4px; }
+.tricklist, .hardlist, .relics, .logbook, .numbers { text-align: left; line-height: 1.4; padding-left: 20px; }
+.hardlist .none { list-style: none; margin-left: -20px; color: var(--muted); }
+.relics, .logbook { list-style: none; padding: 0; display: grid; gap: 8px; }
+.relics li, .logbook li { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: center; }
+.relics .icon { width: 24px; height: 24px; color: var(--gold); }
+.logbook li:not(:has(.art, .face, .lb-art)) { grid-template-columns: 1fr; }
+.lb-art .enemy-art, .logbook .face { width: 32px; height: auto; }
+.gained { display: flex; gap: 10px; align-items: center; background: #3a2616; border: 2px solid var(--gold); border-radius: var(--radius); padding: 8px 12px; line-height: 1.35; }
+.gained .icon { width: 28px; height: 28px; color: var(--gold); flex: none; }
+.offer.choice { grid-template-columns: 1fr; min-height: 64px; }
+.offer:disabled { opacity: .45; }
+.story-text { font-style: italic; }
+.jokers { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.jokers .face { max-width: none; }
+.shelf { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0; }
+.keepsake { display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 16px; background: #3a2616; color: var(--gold); font-size: .85rem; }
+.keepsake .icon { width: 20px; height: 20px; }
+.shelf-empty { color: var(--muted); font-size: .85rem; }
+.node.t-event { color: #cfe5b8; } .legend .dot.t-event { color: #cfe5b8; }
+.page .btn, .page button.btn { width: 100%; }
+a.btn.primary { color: #2a1a08; }
+
+/* Szenen und Geschichte */
+.banner { margin: 0 -12px; height: 64px; overflow: hidden; border-radius: 0 0 12px 12px; }
+.banner.tall { height: 150px; }
+.banner svg { width: 100%; height: 100%; display: block; }
+.story .card { max-width: 420px; padding: 0 0 16px; overflow: hidden; }
+.story .card > :not(.story-art) { margin-left: 16px; margin-right: 16px; }
+.story-art svg { width: 100%; height: auto; display: block; }
+.story-art.foe { background: radial-gradient(circle at 50% 60%, #6b4a2c, #2a170b 70%); padding: 16px 0 8px; }
+.story-art.foe svg { width: 55%; margin: 0 auto; }
+.story h2 { color: var(--gold, #f2b544); margin-top: 12px; }
+.story .story-text { font-style: italic; line-height: 1.5; }
+.story .btn { width: calc(100% - 32px); }
+.banner .art, .story-art .art { display: block; height: 100%; }
+.story .card { max-height: calc(100% - 8px); overflow-y: auto; }
+.story .story-text { font-weight: 400; }
+.overlay.story { position: fixed; }
+.arena { position: relative; }
+.arena-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .38; }
+.arena-bg .art, .arena-bg svg { display: block; width: 100%; height: 100%; }
+.arena > :not(.arena-bg) { position: relative; z-index: 1; }
+.story-title { color: var(--gold); text-align: center; margin: 8px 0 0; font-size: 1rem; }

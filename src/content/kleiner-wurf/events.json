@@ -1,0 +1,23 @@
+[
+  { "id": "kruemelspur", "options": [
+    { "id": "folgen", "effects": [{ "type": "hp", "n": -5 }, { "type": "relic", "n": 1 }] },
+    { "id": "essen", "effects": [{ "type": "hp", "n": 8 }] }
+  ] },
+  { "id": "weinfass", "options": [
+    { "id": "trinken", "effects": [{ "type": "maxHp", "n": 4 }, { "type": "hp", "n": -4 }] },
+    { "id": "verscheuchen", "effects": [{ "type": "fight" }] },
+    { "id": "weiter", "effects": [] }
+  ] },
+  { "id": "knechtwuerfel", "options": [
+    { "id": "stibitzen", "effects": [{ "type": "hp", "n": -6 }, { "type": "face", "n": 3 }] },
+    { "id": "zuschauen", "effects": [{ "type": "upgrade", "n": 2 }] }
+  ] },
+  { "id": "kerzenwachs", "options": [
+    { "id": "wachs", "effects": [{ "type": "convert", "k": "anchor", "n": 2 }] },
+    { "id": "docht", "effects": [{ "type": "convert", "k": "spark", "n": 2 }] }
+  ] },
+  { "id": "mauseloch", "options": [
+    { "id": "tauschen", "req": { "relics": 1 }, "effects": [{ "type": "loseRelic", "n": 1 }, { "type": "relic", "n": 2 }] },
+    { "id": "plaudern", "effects": [{ "type": "healPct", "n": 0.25 }] }
+  ] }
+]

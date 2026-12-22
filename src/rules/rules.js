@@ -4,14 +4,19 @@
 import { STORIES } from '../content/index.js';
 import { stream, pick } from './random.js';
 import {
-  RuleError, fail, roleOf, face, startFight, place, trick, reroll, endTurn, heal,
-  placeError, trickError, reachable, enemyAt, threat, threatAt, FIELDS, INTENTS, ATTACKS, EFFECTS,
+  RuleError, fail, roleOf, enemyDef, face, startFight, place, trick, reroll, endTurn, heal, pips, trickCost, whirlTargets,
+  placeError, trickError, reachable, enemyAt, threat, threatAt, FIELDS, INTENTS, ATTACKS, EFFECTS, TRAITS,
 } from './fight.js';
 import { makeMap, nextChoices, NODE_TYPES } from './map.js';
+import { relic, hard, trait, RELIC_TYPES, HARD_TYPES } from './mods.js';
 
-export { RuleError, placeError, trickError, reachable, enemyAt, threat, threatAt, nextChoices, FIELDS, INTENTS, ATTACKS, EFFECTS, NODE_TYPES };
-export const PHASES = ['map', 'fight', 'reward', 'bench', 'won', 'lost', 'abandoned'];
+export {
+  RuleError, placeError, trickError, reachable, enemyAt, enemyDef, threat, threatAt, nextChoices, pips, trickCost, whirlTargets,
+  relic, hard, trait, RELIC_TYPES, HARD_TYPES, FIELDS, INTENTS, ATTACKS, EFFECTS, TRAITS, NODE_TYPES,
+};
+export const PHASES = ['map', 'fight', 'reward', 'bench', 'event', 'won', 'lost', 'abandoned'];
 export const BENCH_OPS = ['up', 'sand', 'swap', 'leave'];
+export const EVENT_EFFECTS = ['hp', 'healPct', 'maxHp', 'relic', 'loseRelic', 'face', 'upgrade', 'convert', 'fight'];
 
 export function contentOf(state) {
   return STORIES[state.story];
@@ -31,7 +36,7 @@ export function newRun(options, master) {
   const c = STORIES[options.story] || fail('bad_story');
   const role = roleOf(c, options.role);
   const s = {
-    v: 2,
+    v: 3,
     story: options.story,
     chapter: options.chapter,
     role: role.id,
@@ -42,6 +47,7 @@ export function newRun(options, master) {
     hp: role.hp,
     maxHp: role.hp,
     set: role.dice.map((d) => d.map(face)),
+    relics: [],
     section: 0,
     map: null,
     pos: null,
@@ -49,6 +55,8 @@ export function newRun(options, master) {
     node: null,
     phase: 'map',
     reward: null,
+    event: null,
+    benchLeft: 0,
     fight: null,
     fightNo: 0,
     nodes: 0,
@@ -57,6 +65,11 @@ export function newRun(options, master) {
     turns: 0,
   };
   chapterOf(s);
+  // Schwierigkeit: weniger Leben, leere Seiten zum Start.
+  s.maxHp = Math.max(1, s.maxHp + hard(c, s, 'maxHp'));
+  s.hp = s.maxHp;
+  const r = stream(s.master, 'start');
+  for (let i = 0; i < hard(c, s, 'emptyFace'); i++) s.set[pick(r, s.set.length)][pick(r, c.story.faces)] = { k: 'empty', p: 0 };
   s.map = makeMap(c, s.master, 0);
   return s;
 }
@@ -71,11 +84,10 @@ function weightedPick(r, list) {
 }
 
 /** 3 oder 4 verschiedene Seiten zur Wahl, aus dem Beute-Strom des Kampfes. */
-function makeOffers(c, s, type) {
-  const r = stream(s.master, 'loot', s.fightNo);
+function makeOffers(c, s, type, r = stream(s.master, 'loot', s.fightNo)) {
   const pool = [...c.faces.offers];
   const out = [];
-  const count = c.story.offers[type] ?? 3;
+  const count = Math.max(1, (c.story.offers[type] ?? 3) + relic(c, s, 'offers') + hard(c, s, 'offers'));
   while (out.length < count && pool.length) {
     const i = weightedPick(r, pool);
     out.push({ k: pool[i].k, p: pool[i].p });
@@ -105,15 +117,34 @@ function enterNode(c, s, n, events) {
     startFight(c, s, sec.guardian, 1);
     s.phase = 'fight';
   } else if (node.type === 'supply') {
-    heal(s, Math.ceil(s.maxHp * c.story.healSupply), events);
+    heal(s, Math.ceil(s.maxHp * Math.max(0, c.story.healSupply + relic(c, s, 'supplyHeal') + hard(c, s, 'supplyHeal'))), events);
   } else if (node.type === 'bench') {
     s.phase = 'bench';
+    s.benchLeft = 1 + relic(c, s, 'benchExtra');
+  } else if (node.type === 'event') {
+    const list = chapterOf(s).events;
+    s.event = { id: list[pick(stream(s.master, 'event', s.section, rowNo, node.lane), list.length)] };
+    s.phase = 'event';
   }
+}
+
+/** Ein zufälliges Fundstück, das die Figur noch nicht hat. Liefert die id oder null. */
+function gainRelic(c, s, r, events) {
+  const pool = c.relics.filter((x) => !s.relics.includes(x.id));
+  if (!pool.length) return null;
+  const x = pool[pick(r, pool.length)];
+  s.relics.push(x.id);
+  if (x.type === 'maxHp') {
+    s.maxHp += x.n;
+    s.hp += x.n;
+  }
+  events.push({ e: 'relic', id: x.id });
+  return x.id;
 }
 
 function winRun(c, s, events) {
   const sc = c.story.score;
-  s.score += sc.chapter + s.hp * sc.life + Math.max(0, sc.turnsPar - s.turns) * sc.turnBonus;
+  s.score += sc.chapter + s.hp * sc.life + Math.max(0, sc.turnsPar - s.turns) * sc.turnBonus + s.difficulty * sc.difficulty;
   s.phase = 'won';
   events.push({ e: 'won', score: s.score });
 }
@@ -131,9 +162,12 @@ function checkFight(c, s, events) {
   if (type === 'guardian') {
     s.guardians += 1;
     s.score += c.story.score.guardian;
-    heal(s, Math.ceil(s.maxHp * c.story.healAfterGuardian), events);
+    heal(s, Math.ceil(s.maxHp * Math.max(0, c.story.healAfterGuardian + hard(c, s, 'guardianHeal'))), events);
   }
-  s.reward = { from: type, offers: makeOffers(c, s, type), chosen: null };
+  const after = relic(c, s, 'healAfterFight');
+  if (after) heal(s, after, events);
+  const gained = c.story.relicAfter.includes(type) ? gainRelic(c, s, stream(s.master, 'relic', s.fightNo), events) : null;
+  s.reward = { from: type, offers: makeOffers(c, s, type), chosen: null, relic: gained };
   s.fightNo += 1;
   s.fight = null;
   s.phase = 'reward';
@@ -163,6 +197,7 @@ function bench(c, s, m, events) {
   if (!BENCH_OPS.includes(m.op)) fail('bad_bench');
   if (m.op === 'up') {
     const fc = faceAt(s, m.die, m.face) || fail('bad_face');
+    if (c.faces.fixed.includes(fc.k) && fc.k !== 'empty') fail('no_upgrade');
     if (fc.p >= 6) fail('face_max');
     s.set[m.die][m.face] = fc.k === 'empty' ? { k: 'num', p: 1 } : { k: fc.k, p: fc.p + 1 };
   } else if (m.op === 'sand') {
@@ -178,7 +213,94 @@ function bench(c, s, m, events) {
     s.set[bd][bf] = a;
   }
   events.push({ e: 'bench', op: m.op });
+  s.benchLeft -= 1;
+  if (m.op === 'leave' || s.benchLeft < 1) {
+    s.benchLeft = 0;
+    s.phase = 'map';
+  }
+}
+
+/** Kann die Wahl `i` im Ereignis getroffen werden? */
+export function eventOptionError(c, s, i) {
+  const ev = c.events.find((x) => x.id === s.event?.id) || fail('bad_event');
+  const o = ev.options[i];
+  if (!Number.isInteger(i) || !o) return 'bad_option';
+  if (o.req?.relics && s.relics.length < o.req.relics) return 'need_relic';
+  return null;
+}
+
+/** Zufällige Seiten des Würfelsatzes, verschieden: [[Würfel, Seite]]. */
+function randomFaces(s, r, n, ok) {
+  const all = [];
+  s.set.forEach((d, i) => d.forEach((f, j) => { if (ok(f)) all.push([i, j]); }));
+  const out = [];
+  while (out.length < n && all.length) out.push(all.splice(pick(r, all.length), 1)[0]);
+  return out;
+}
+
+function event(c, s, m, events) {
+  if (m.k !== 'event') fail('bad_phase');
+  const err = eventOptionError(c, s, m.i);
+  if (err) fail(err);
+  const ev = c.events.find((x) => x.id === s.event.id);
+  const r = stream(s.master, 'eventfx', s.section, s.node.row, m.i);
+  events.push({ e: 'event', id: ev.id, option: ev.options[m.i].id });
+  s.event = null;
   s.phase = 'map';
+  for (const fx of ev.options[m.i].effects) {
+    switch (fx.type) {
+      case 'hp':
+        if (fx.n >= 0) heal(s, fx.n, events);
+        else {
+          const lost = Math.min(-fx.n, s.hp - 1); // Ein Ereignis verjagt die Figur nie.
+          s.hp -= lost;
+          events.push({ e: 'hurt', n: lost, blocked: 0, hp: s.hp });
+        }
+        break;
+      case 'healPct': heal(s, Math.ceil(s.maxHp * fx.n), events); break;
+      case 'maxHp':
+        s.maxHp = Math.max(1, s.maxHp + fx.n);
+        s.hp = Math.min(s.hp + Math.max(0, fx.n), s.maxHp);
+        events.push({ e: 'maxHp', n: fx.n, maxHp: s.maxHp });
+        break;
+      case 'relic': for (let i = 0; i < fx.n; i++) gainRelic(c, s, r, events); break;
+      case 'loseRelic':
+        for (let i = 0; i < fx.n && s.relics.length; i++) {
+          const id = s.relics.splice(pick(r, s.relics.length), 1)[0];
+          const x = c.relics.find((y) => y.id === id);
+          if (x.type === 'maxHp') {
+            s.maxHp -= x.n;
+            s.hp = Math.min(s.hp, s.maxHp);
+          }
+          events.push({ e: 'loseRelic', id });
+        }
+        break;
+      case 'upgrade':
+        for (const [i, j] of randomFaces(s, r, fx.n, (f) => f.p < 6 && !c.faces.fixed.includes(f.k))) {
+          s.set[i][j] = { k: s.set[i][j].k, p: s.set[i][j].p + 1 };
+          events.push({ e: 'upgrade', die: i, face: j, p: s.set[i][j].p });
+        }
+        break;
+      case 'convert':
+        for (const [i, j] of randomFaces(s, r, fx.n, (f) => f.k === 'num' && f.p >= 2)) {
+          s.set[i][j] = { k: fx.k, p: s.set[i][j].p };
+          events.push({ e: 'convert', die: i, face: j, k: fx.k });
+        }
+        break;
+      case 'face':
+        s.reward = { from: 'event', offers: makeOffers(c, s, 'event', r).slice(0, fx.n), chosen: null, relic: null };
+        s.phase = 'reward';
+        break;
+      case 'fight': {
+        const list = chapterOf(s).sections[s.section].fights;
+        s.node = { ...s.node, type: 'fight' };
+        startFight(c, s, list[pick(r, list.length)], chapterOf(s).sections[s.section].scale);
+        s.phase = 'fight';
+        break;
+      }
+      default: fail('bad_effect');
+    }
+  }
 }
 
 function reward(c, s, m, events) {
@@ -231,6 +353,9 @@ export function applyMove(state, m) {
       if (m.k !== 'bench') fail('bad_phase');
       bench(c, s, m, events);
       break;
+    case 'event':
+      event(c, s, m, events);
+      break;
     default:
       fail('game_over');
   }
@@ -248,9 +373,13 @@ export function legalMoves(state) {
     if (state.reward.chosen !== null) state.set.forEach((d, die) => d.forEach((_, f) => out.push({ k: 'stick', die, face: f })));
     return out;
   }
+  if (state.phase === 'event') {
+    return c.events.find((x) => x.id === state.event.id).options
+      .map((_, i) => ({ k: 'event', i })).filter((m) => !eventOptionError(c, state, m.i));
+  }
   if (state.phase === 'bench') {
     state.set.forEach((d, die) => d.forEach((fc, f) => {
-      if (fc.p < 6) out.push({ k: 'bench', op: 'up', die, face: f });
+      if (fc.p < 6 && !(c.faces.fixed.includes(fc.k) && fc.k !== 'empty')) out.push({ k: 'bench', op: 'up', die, face: f });
       out.push({ k: 'bench', op: 'sand', die, face: f });
     }));
     out.push({ k: 'bench', op: 'leave' });
@@ -261,9 +390,10 @@ export function legalMoves(state) {
   f.dice.forEach((d, i) => {
     if (d.at !== null) return;
     for (const field of FIELDS) {
+      const joker = d.k === 'joker' ? { joker: 6 } : {};
       if (field === 'mov') {
-        for (const to of reachable(c, f.col, d.p, d.k)) out.push({ k: 'place', d: i, f: field, to });
-      } else if (!placeError(c, state, { d: i, f: field })) out.push({ k: 'place', d: i, f: field });
+        for (const to of reachable(c, f.col, pips(c, state, d, joker), d.k)) out.push({ k: 'place', d: i, f: field, to, ...joker });
+      } else if (!placeError(c, state, { d: i, f: field, ...joker })) out.push({ k: 'place', d: i, f: field, ...joker });
     }
   });
   for (const t of roleOf(c, state.role).tricks) {

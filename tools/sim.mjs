@@ -1,8 +1,9 @@
 // Simulation: Ein Bot spielt viele Streifzüge. Ausgabe: Erfolgsquote, Züge, Wahlquote der Seiten.
-//   node tools/sim.mjs [anzahl] [einsteiger|planer] [kapitel] [rolle]
-//   Als Modul: simulate({ runs, bot, chapter, role }) → Bericht
+//   node tools/sim.mjs [anzahl] [einsteiger|planer] [kapitel] [rolle|alle] [schwierigkeit]
+//   Als Modul: simulate({ runs, bot, chapter, role, difficulty }) → Bericht
 import plugin from '../src/plugin/index.js';
 import { mulberry32 } from '../src/rules/random.js';
+import { STORIES, DEFAULT_STORY } from '../src/content/index.js';
 
 const median = (a) => {
   if (!a.length) return null;
@@ -10,9 +11,9 @@ const median = (a) => {
   return s[Math.floor(s.length / 2)];
 };
 
-export function simulate({ runs = 2000, bot = 'planer', chapter, role, seed = 1 } = {}) {
+export function simulate({ runs = 2000, bot = 'planer', chapter, role, difficulty = 0, seed = 1 } = {}) {
   const level = bot === 'planer' ? 2 : 1;
-  const options = plugin.options({ chapter, role });
+  const options = plugin.options({ chapter, role, difficulty });
   const rep = { runs, bot, chapter: options.chapter, role: options.role, won: 0, runTurns: [], fightTurns: [], guardianTurns: [], endSection: [0, 0, 0], picks: {}, offered: {} };
   for (let i = 0; i < runs; i++) {
     let s = plugin.setup({ options, rng: mulberry32(seed + i) });
@@ -47,12 +48,15 @@ export function simulate({ runs = 2000, bot = 'planer', chapter, role, seed = 1 
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const [runs = '2000', bot = 'planer', chapter, role] = process.argv.slice(2);
-  const t0 = Date.now();
-  const r = simulate({ runs: Number(runs), bot, chapter, role });
-  console.log(`${r.bot}, ${r.chapter}, ${r.role}, ${r.runs} Läufe (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
-  console.log(`Erfolgsquote: ${(100 * r.rate).toFixed(1)} %`);
-  console.log(`Ende im Abschnitt: ${r.endSection.join(' / ')}`);
-  console.log(`Median Züge: Streifzug ${r.medRun}, Kampf ${r.medFight}, Wächter ${r.medGuardian}`);
-  console.log(`Wahlquote: ${Object.entries(r.pickRate).map(([k, v]) => `${k} ${(100 * v).toFixed(0)} %`).join(', ')}`);
+  const [runs = '2000', bot = 'planer', chapter, role = 'alle', difficulty = '0'] = process.argv.slice(2);
+  const roles = role === 'alle' ? STORIES[DEFAULT_STORY].roles.map((r) => r.id) : [role];
+  for (const r0 of roles) {
+    const t0 = Date.now();
+    const r = simulate({ runs: Number(runs), bot, chapter, role: r0, difficulty: Number(difficulty) });
+    console.log(`${r.bot}, ${r.chapter}, ${r.role}, Schwierigkeit ${difficulty}, ${r.runs} Läufe (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+    console.log(`  Erfolgsquote: ${(100 * r.rate).toFixed(1)} %`);
+    console.log(`  Ende im Abschnitt: ${r.endSection.join(' / ')}`);
+    console.log(`  Median Züge: Streifzug ${r.medRun}, Kampf ${r.medFight}, Wächter ${r.medGuardian}`);
+    console.log(`  Wahlquote: ${Object.entries(r.pickRate).map(([k, v]) => `${k} ${(100 * v).toFixed(0)} %`).join(', ')}`);
+  }
 }

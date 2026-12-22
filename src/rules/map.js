@@ -2,7 +2,7 @@
 // Ganz oben wartet der Wächter. Der Weg hängt nur vom Haupt-Startwert und der Nummer des Abschnitts ab.
 import { stream, pick } from './random.js';
 
-export const NODE_TYPES = ['fight', 'elite', 'bench', 'supply', 'guardian'];
+export const NODE_TYPES = ['fight', 'elite', 'bench', 'supply', 'event', 'guardian'];
 
 function weighted(r, weights) {
   const entries = Object.entries(weights).filter(([, w]) => w > 0);
@@ -32,7 +32,7 @@ export function makeMap(c, master, section) {
       return { lane, type, next: [] };
     }));
   }
-  // Keine zwei Werkbänke oder Vorratsstellen in einer Reihe: zweite wird Kampf.
+  // Keine zwei gleichen Nicht-Kampf-Knoten in einer Reihe: der zweite wird Kampf.
   for (const nodes of rows) {
     const seen = new Set();
     for (const n of nodes) {

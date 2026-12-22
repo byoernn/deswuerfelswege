@@ -11,13 +11,35 @@
   "healSupply": 0.3,
   "healSkip": 3,
   "sandTo": 3,
-  "offers": { "fight": 3, "elite": 4, "guardian": 3 },
+  "offers": {
+    "fight": 3,
+    "elite": 4,
+    "guardian": 3
+  },
   "map": {
     "rows": 4,
     "lanes": 3,
     "first": "fight",
-    "weights": { "fight": 50, "elite": 12, "bench": 18, "supply": 20 },
+    "weights": {
+      "fight": 44,
+      "elite": 12,
+      "bench": 14,
+      "supply": 14,
+      "event": 16
+    },
     "noEliteRow": 1
   },
-  "score": { "node": 100, "guardian": 500, "chapter": 1000, "life": 10, "turnsPar": 70, "turnBonus": 5 }
+  "score": {
+    "node": 100,
+    "guardian": 500,
+    "chapter": 1000,
+    "life": 10,
+    "turnsPar": 70,
+    "turnBonus": 5,
+    "difficulty": 200
+  },
+  "relicAfter": [
+    "elite",
+    "guardian"
+  ]
 }

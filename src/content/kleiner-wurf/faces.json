@@ -1,19 +1,28 @@
 {
-  "kinds": ["num", "poison", "spark", "anchor", "jump", "patch", "double", "sweep"],
+  "kinds": ["num", "poison", "double", "mirror", "spark", "sweep", "anchor", "jump", "patch", "chain", "echo", "joker", "empty"],
+  "fixed": ["mirror", "joker", "empty"],
   "offers": [
     { "k": "num", "p": 5, "w": 3 },
     { "k": "num", "p": 6, "w": 2 },
     { "k": "poison", "p": 3, "w": 3 },
     { "k": "poison", "p": 4, "w": 2 },
-    { "k": "spark", "p": 4, "w": 3 },
+    { "k": "spark", "p": 4, "w": 2 },
+    { "k": "spark", "p": 5, "w": 2 },
     { "k": "anchor", "p": 4, "w": 3 },
-    { "k": "anchor", "p": 5, "w": 2 },
-    { "k": "jump", "p": 3, "w": 3 },
-    { "k": "patch", "p": 3, "w": 2 },
-    { "k": "patch", "p": 4, "w": 1 },
-    { "k": "double", "p": 3, "w": 1 },
+    { "k": "anchor", "p": 5, "w": 1 },
+    { "k": "jump", "p": 4, "w": 2 },
+    { "k": "jump", "p": 5, "w": 2 },
+    { "k": "patch", "p": 4, "w": 2 },
+    { "k": "patch", "p": 5, "w": 2 },
+    { "k": "double", "p": 3, "w": 2 },
     { "k": "double", "p": 4, "w": 1 },
-    { "k": "sweep", "p": 5, "w": 2 },
-    { "k": "sweep", "p": 6, "w": 1 }
+    { "k": "sweep", "p": 4, "w": 2 },
+    { "k": "sweep", "p": 5, "w": 1 },
+    { "k": "mirror", "p": 1, "w": 2 },
+    { "k": "chain", "p": 3, "w": 2 },
+    { "k": "chain", "p": 4, "w": 1 },
+    { "k": "echo", "p": 2, "w": 2 },
+    { "k": "echo", "p": 3, "w": 1 },
+    { "k": "joker", "p": 6, "w": 1 }
   ]
 }

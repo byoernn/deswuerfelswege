@@ -1,4 +1,4 @@
-// End-to-End-Test auf 360 × 640 mit Touch-Emulation: Lager, Weg, Würfel tippen und ziehen,
+// End-to-End-Test auf 360 × 640 mit Touch-Emulation: Lager, Aufbruch, Weg, Würfel tippen und ziehen,
 // Zug beenden mit Halten, Fortsetzen nach Neuladen, keine Anfragen an fremde Hosts.
 // Startet den Entwicklungs-Server selbst. Aufruf: npm run e2e
 import { spawn } from 'node:child_process';
@@ -23,8 +23,18 @@ try {
   page.on('request', (r) => { if (!r.url().startsWith(base)) foreign.push(r.url()); });
 
   await page.goto(base);
-  await page.click('button:has-text("Streifzug: Die Schenke")');
+  await page.click('a:has-text("Streifzug")');
+  await page.waitForSelector('.setout');
+  await page.click('.rolecard:has-text("Knopfträger")');
+  await page.click('button:has-text("Schwerer")');
+  assert.match(await page.textContent('.hardlist'), /10 % mehr Leben/);
+  await page.click('button:has-text("Leichter")');
+  await page.click('.rolecard:has-text("Nadelfechter")');
+  await page.click('button:has-text("Los geht")');
   await page.waitForSelector('.map-screen');
+  // Zwei Geschichtskarten: Kapitelbeginn und Lager.
+  for (let i = 0; i < 2; i++) await page.click('.story button:has-text("Weiter")');
+  assert.equal(await page.$('.story'), null);
   assert.equal(await page.locator('.node.can').count(), 3, 'erste Reihe: 3 wählbare Kämpfe');
   const mapSize = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
   assert.deepEqual(mapSize, [360, 640], `Weg: Seitengröße ${mapSize}`);
@@ -82,6 +92,10 @@ try {
   await page.keyboard.press('1');
   await page.keyboard.press('k');
   assert.equal(await page.locator('.die.used').count(), 1);
+
+  // Logbuch: Die Kakerlake oder ein anderer Gegner ist jetzt eingetragen.
+  await page.goto(`${base}#/logbuch`);
+  await page.waitForSelector('.logbook li');
 
   assert.deepEqual(errors, []);
   assert.deepEqual(foreign, []);

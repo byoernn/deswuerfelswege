@@ -1,6 +1,6 @@
 # Des Würfels Wege: Kleiner Wurf – Spielbeschreibung
 
-Stand: 22.12.2026 · Status: abgenommen (M0) am 22.12.2026; M1 Kampf-Prototyp gebaut; M2 Kapitel 1 gebaut; Markenrecherche offen · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: abgenommen (M0) am 22.12.2026; M1, M2 und M3 gebaut; Markenrecherche offen · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 „Des Würfels Wege“ ist eine App für rundenbasierte Würfel-Abenteuer. Die erste Geschichte heißt „Kleiner Wurf“. Sie ist ein Würfel-Abenteuer für eine Hand im Hochformat. Du spielst ein kleines Tier, das im Lager einer Schenke wohnt und auf Streifzüge durch eine mittelalterliche Stadt geht. In jedem Zug würfelst du fünf Würfel und ziehst jeden mit dem Daumen auf ein Aktionsfeld. Gegner zeigen vorher, was sie vorhaben. Ein Streifzug dauert 10 bis 15 Minuten.
 
@@ -211,7 +211,7 @@ Jede Seite hat eine Augenzahl von 0 bis 6 und optional eine Art. Eine Seite ohne
 | Art | Wirkung | Seltenheit |
 | --- | --- | --- |
 | Zahl | Nur Augen | gewöhnlich |
-| Gift | Auf Angriff: Das Ziel bekommt zusätzlich Gift in Höhe der Augen. Gift macht am Ende des Gegnerzugs Schaden in seiner Höhe und sinkt dann um 1. | gewöhnlich |
+| Gift | Auf Angriff: Das Ziel bekommt zusätzlich Gift in Höhe der Augen. Gift macht am Ende des Gegnerzugs Schaden in seiner Höhe und sinkt dann um 1. Gift geht durch die Deckung des Gegners. | gewöhnlich |
 | Doppelt | Der Würfel wirkt zweimal auf demselben Feld. | selten |
 | Spiegel | Übernimmt die Augen des zuletzt abgelegten Würfels in diesem Zug. Als erster Würfel zählt er 1. | selten |
 | Funke | Auf Kniff zählen die Augen doppelt. | gewöhnlich |
@@ -231,23 +231,63 @@ Version 1 hat 12 Seitenarten. Alle sind von Anfang an im Pool. Neue Arten kommen
 | Ort | Möglichkeit |
 | --- | --- |
 | Nach einem Kampf | Wähle 1 von 3 Seiten und klebe sie auf eine Seite eines Würfels. Oder lass sie liegen und heile 3 Leben. |
-| Nach einem Elite-Kampf | Wie oben, dazu ein Fundstück |
+| Nach einem Elite-Kampf | 4 Seiten zur Wahl, dazu ein Fundstück |
+| Nach einem Wächter | 3 Seiten zur Wahl, dazu ein Fundstück |
 | Werkbank | Eine Aktion: Seite um 1 Auge verbessern (höchstens 6), Seite abschleifen und durch eine Zahlseite mit 3 Augen ersetzen, oder zwei Seiten zwischen Würfeln tauschen |
 | Ereignis | Kleine Entscheidungen mit Seiten, Leben oder Fundstücken |
 
 ### Fundstücke
 
-Fundstücke sind dauerhafte Vorteile für einen Streifzug. Im Spiel sind es Dinge, die Menschen verloren haben:
+Fundstücke sind dauerhafte Vorteile für einen Streifzug. Im Spiel sind es Dinge, die Menschen verloren haben. Die Figur bekommt ein zufälliges Fundstück nach jedem Elite-Kampf und nach jedem Wächter. Ereignisse geben weitere. Jedes Fundstück gibt es höchstens einmal pro Streifzug.
 
 | Fundstück | Wirkung |
 | --- | --- |
-| Glasperle | Zweimal neu würfeln pro Zug |
-| Wachstropfen | „Kleben“ wirkt nicht |
-| Spiegelscherbe | Spiegel-Seiten zählen 1 Auge mehr |
-| Federkiel | Der erste Bewegungs-Würfel in jedem Zug gibt zusätzlich 2 Deckung |
-| Brotkanten | Der Beutel startet jeden Kampf mit 5 |
+| Glasperle | Zweimal neu würfeln pro Zug. |
+| Wachstropfen | Netze fangen keine Würfel. |
+| Spiegelscherbe | Spiegel-Seiten zählen 1 Auge mehr. |
+| Federkiel | Die erste Bewegung in jedem Zug gibt 2 Deckung. |
+| Brotkanten | Der Beutel startet jeden Kampf mit 5. |
+| Fingerhut | Jeder Kampf beginnt mit 4 Deckung. |
+| Rostnagel | Der erste Angriff in jedem Kampf macht 4 Schaden mehr. |
+| Käserinde | Nach jedem gewonnenen Kampf 3 Leben. |
+| Hosenknopf | 6 Leben mehr. |
+| Zuckerkrümel | Vorratsstellen heilen 20 % mehr. |
+| Kerzenstummel | Jeder Gegner beginnt den Kampf mit 2 Gift. |
+| Nadelöhr | Kniffe kosten 1 weniger. |
+| Kupfermünze | Nach Kämpfen 1 Seite mehr zur Wahl. |
+| Kieselstein | Würfel mit 1 oder 2 Augen zählen 1 mehr. |
+| Giftbeere | Gift-Seiten zählen 1 Auge mehr. |
+| Feuerstein | Funke-Seiten zählen 1 Auge mehr. |
+| Bleilot | Anker-Seiten zählen 1 Auge mehr. |
+| Heuschreckenbein | Jede Bewegung gibt 1 Deckung. |
+| Zwirnsfaden | Flicken-Seiten zählen 1 Auge mehr. |
+| Kettenglied | Ketten-Seiten zählen 1 Auge mehr. |
+| Besenborste | Fegen-Seiten zählen 1 Auge mehr. |
+| Schneckenhaus | Echo-Seiten zählen 1 Auge mehr. |
+| Würfelbecher | Joker-Seiten zählen 1 Auge mehr. |
+| Glasscherbe | Jeder verscheuchte Gegner gibt 3 in den Beutel. |
+| Mohnkapsel | Jeder verscheuchte Gegner gibt 2 Leben. |
+| Haselnuss | Unter halben Leben gibt jeder Deckungs-Würfel 2 mehr. |
+| Zinnlöffel | Angriffe auf Wächter machen 2 Schaden mehr. |
+| Apfelkern | Gift macht 1 Schaden mehr. |
+| Garnrolle | Der Beutel fasst 5 mehr. |
+| Messingschlüssel | An der Werkbank 2 Arbeiten. |
 
-Version 1 hat etwa 30 Fundstücke. Alle sind von Anfang an im Pool.
+Version 1 hat 30 Fundstücke. Alle sind von Anfang an im Pool. Die Werte stehen in `src/content/kleiner-wurf/relics.json`.
+
+### Ereignisse
+
+Ein Ereignis ist ein Knoten auf dem Weg mit 2 oder 3 Wahlen. Ein Ereignis senkt die Leben nie unter 1. Kapitel 1 hat 5 Ereignisse:
+
+| Ereignis | Wahlen |
+| --- | --- |
+| Eine Krümelspur | Der Spur folgen: −5 Leben, 1 Fundstück · Die Krümel essen: +8 Leben |
+| Ein tropfendes Weinfass | Einen Schluck trinken: +4 Leben höchstens, −4 Leben · Die Fliegen verscheuchen: Ein Kampf, danach eine Seite · Weitergehen: Nichts passiert |
+| Die Knechte würfeln | Den Würfel stibitzen: −6 Leben, 1 neue Seite · Zuschauen und lernen: 2 zufällige Seiten +1 |
+| Eine heruntergebrannte Kerze | Wachs auf die Würfel: 2 Zahlseiten werden Anker · Den Docht anzünden: 2 Zahlseiten werden Funken |
+| Das Mauseloch | Tauschen: 1 Fundstück abgeben, 2 bekommen · Plaudern: +25 % Leben |
+
+Die Wahl „Tauschen“ im Mauseloch braucht mindestens 1 Fundstück.
 
 ## 5. Gegner und Wächter
 
@@ -268,13 +308,26 @@ Eine Rolle ist die Ausrüstung, mit der die Figur losgeht. Sie bestimmt Leben, S
 | Rolle | Leben | Start-Würfelsatz | Eigenschaft | Kniffe (Kosten) |
 | --- | --- | --- | --- | --- |
 | Nadelfechter | 32 | 5 Würfel mit Zahlseiten 1–6 | Keine. Gut zum Lernen. | Nadelstich (7): 8 Schaden in einer wählbaren Spalte · Brotkrume (10): 8 Leben · Ausfall (14): nächster Angriff ×3 |
-| Knopfträger | 36 | 5 Würfel; auf 2 davon sind die Seiten 1 und 2 Anker mit 3 Augen | 25 % der Deckung bleiben am Zugende | Rempeln (8): Schaden in Höhe der Deckung · Topfdeckel (12): 10 Deckung für 2 Züge · Köder (6): Zielen-Absichten treffen die Mitte |
-| Huscher | 26 | 5 Würfel; auf 2 davon ist die Seite 1 ein Sprung | Jede Bewegung gibt 2 Deckung | Pfefferkorn (6): alle Absichten −2 in diesem Zug · Wirbel (9): 5 Schaden in jeder Spalte, die du in diesem Zug besucht hast · Schattensprung (12): der nächste Schlag geht daneben |
+| Knopfträger | 34 | 5 Würfel; auf 2 davon sind die Seiten 1 und 2 Anker mit 3 Augen | 25 % der Deckung bleiben am Zugende | Rempeln (8): Schaden in Höhe der Deckung · Topfdeckel (12): 10 Deckung für 2 Züge · Köder (6): Zielen-Absichten treffen die Mitte |
+| Huscher | 25 | 5 Würfel; auf 2 davon ist die Seite 1 ein Sprung | Jede Bewegung gibt 2 Deckung | Pfefferkorn (6): alle Absichten −2 in diesem Zug · Wirbel (9): 5 Schaden in jeder Spalte, die du in diesem Zug besucht hast · Schattensprung (12): der nächste Angriff auf die Figur geht daneben |
 | Kräuterkundler | 30 | 5 Würfel; auf 2 davon sind die Seiten 2 und 3 Gift mit 2 und 3 Augen | Gift sinkt nur jeden zweiten Zug | Brennnessel (8): 3 Gift auf alle · Kamille (6): 6 Leben, Kleben entfernen · Bittertee (13): Gift auf allen Gegnern verdoppeln |
 
 ### Schwierigkeit
 
-Vor jedem Streifzug wählst du eine **Schwierigkeit von 0 bis 10**. Jede Stufe fügt eine Erschwernis hinzu, zum Beispiel: Gegner haben 10 % mehr Leben, Wächter heilen sich, eine Seite startet als Leer. Alle Stufen sind sofort wählbar.
+Vor jedem Streifzug wählst du eine **Schwierigkeit von 0 bis 10**. Jede Stufe fügt eine Erschwernis hinzu. Die Erschwernisse zählen zusammen. Alle Stufen sind sofort wählbar. Jede Stufe gibt am Ende eines geschafften Kapitels 200 Punkte mehr.
+
+| Stufe | Erschwernis |
+| --- | --- |
+| 1 | Gegner haben 10 % mehr Leben. |
+| 2 | Vorratsstellen heilen 10 % weniger. |
+| 3 | Wächter haben 15 % mehr Leben. |
+| 4 | Gegner machen 10 % mehr Schaden. |
+| 5 | Pip startet mit 4 Leben weniger. |
+| 6 | Eine Seite startet als Leer. |
+| 7 | Nach Kämpfen 1 Seite weniger zur Wahl. |
+| 8 | Gegner haben 10 % mehr Leben. |
+| 9 | Nach Wächtern heilt Pip 15 % weniger. |
+| 10 | Gegner machen 15 % mehr Schaden. |
 
 ## 7. Wiederkehr ohne Freischalten
 
@@ -521,7 +574,7 @@ test/         Regeln, Inhalte, Plugin, Simulation, E2E
    - Bot „Einsteiger“ (2.000 Läufe): gewinnt 96 %, 4,6 Züge pro Kampf, im Schnitt 13 von 32 Leben am Ende. Werte vorläufig, Balancing in M2 und M3.
    - Fragen für den Test: Ist Ziehen oder Tippen angenehmer? Liest man die Absichten und die Gefahr auf einen Blick? Ist der Beutel zu langsam?
 3. **M2** Kapitel 1 komplett: Lager als Startbildschirm, Weg, 3 Abschnitte, Belohnungen, Aufkleben, Werkbank, Wächter, Speichern und Fortsetzen. Bot und Simulation. Gebaut am 22.12.2026, Stand siehe unten.
-4. **M3** Inhalte: 4 Rollen, 12 Seitenarten, etwa 30 Fundstücke, Ereignisse, Schwierigkeit 0 bis 10, Logbuch, Andenken. Balancing in den Zielspannen.
+4. **M3** Inhalte: 4 Rollen, 12 Seitenarten, etwa 30 Fundstücke, Ereignisse, Schwierigkeit 0 bis 10, Logbuch, Andenken. Balancing in den Zielspannen. Gebaut am 22.12.2026, Stand siehe unten.
 5. **M4** Kapitel 2 und 3: Krämerladen und Kanalisation mit Gegnern und Wächtern. Stadtkarte.
 6. **M5** Täglicher Streifzug, Aussehen, Ton, Anleitung, Barrierefreiheit, Texte auf Deutsch und Englisch.
 7. **M6** Katalogreif (Version 1): PWA offline, Datenschutzhinweis, `truegames.progress`, Screenshots, Kuratierungs-Checkliste.
@@ -554,5 +607,48 @@ Simulation mit 2.000 Streifzügen, Kapitel 1, Rolle Nadelfechter (`npm run sim`)
 | Züge pro geschafftem Streifzug (Median) | 50 | 77 | höchstens 70 |
 
 Wahlquote der Seitenarten beim Planer: Fegen 72 %, Doppelt 65 %, Anker 47 %, Gift 44 %, Zahl 21 %, Funke 8 %, Flicken 3 %, Sprung 0 %. Fegen und Doppelt sind zu stark, Sprung und Flicken zu schwach. Die Wahlquote misst zurzeit auch die Bewertung des Bots. Beides prüft M3.
+
+### Stand M3 (22.12.2026)
+
+| Teil | Stand M3 |
+| --- | --- |
+| Rollen | Alle 4 Rollen mit Eigenschaft, Start-Würfelsatz und 3 Kniffen (Kapitel 6) |
+| Seitenarten | Alle 12 Seitenarten. Den Joker legst du ab und wählst dann die Augen von 1 bis 6. |
+| Fundstücke | 30 Fundstücke (Kapitel 4). Nach jedem Elite-Kampf und jedem Wächter eins, dazu aus Ereignissen |
+| Ereignisse | 5 Ereignisse im Kapitel 1 als Knoten auf dem Weg |
+| Schwierigkeit | 0 bis 10 mit 10 Erschwernissen (Kapitel 6) |
+| Aufbruch | Bildschirm `#/aufbruch`: Rolle, Start-Würfelsatz, Kniffe, Schwierigkeit, Übung |
+| Logbuch | Bildschirm `#/logbuch`: Zahlen, Andenken, begegnete Gegner, Seitenarten und Fundstücke, Rollen |
+| Andenken | Spinnfaden (Fassspinne), Gänsefeder (Gans), Katzenhaar (Mauz) im Regal des Lagers |
+| Geschichte | Geschichtskarten mit Bild und Text: Beginn des Kapitels, jeder Abschnitt, jeder Wächter. Szenenbilder für Lager, Küche, Schankraum und die 5 Ereignisse; Pip mit dem Zubehör jeder Rolle. Im Kampf liegt die Szene des Abschnitts blass hinter der Arena. Das Ende zeigt Pip im Nest. Die Texte stehen in `src/i18n` unter `story.*`. |
+| Gegner | Leben und Schaden pro Abschnitt: Lager ×1,1, Küche ×1,5, Schankraum ×2,0 |
+| Fehlt noch | Stadtkarte, Kapitel 2 und 3, Absichten Rufen, Wechseln, Kleben, Stibitzen (M4); täglicher Streifzug, Info, Ton (M5) |
+
+Simulation mit 2.000 Streifzügen je Rolle, Kapitel 1 (`node tools/sim.mjs 2000 planer schenke alle 0`):
+
+| Rolle | Planer, Stufe 0 | Planer, Stufe 10 | Einsteiger, Stufe 0 |
+| --- | --- | --- | --- |
+| Nadelfechter | 76,6 % | 7,4 % | 19,4 % |
+| Knopfträger | 84,2 % | 9,1 % | 22,1 % |
+| Huscher | 71,7 % | 5,9 % | 47,8 % |
+| Kräuterkundler | 78,0 % | 8,1 % | 31,8 % |
+| **Zielspanne** | 70–85 % | 5–20 % | 20–40 % |
+
+- Unterschied zwischen den Rollen beim Planer: 12,5 Prozentpunkte (Ziel höchstens 15).
+- Median beim Planer, Stufe 0: 48 bis 54 Züge pro Streifzug, 4 pro Kampf, 5 pro Wächter.
+- Wahlquote beim Planer: alle Seitenarten zwischen 16 % (Kette) und 40 % (Anker).
+- Abweichung: Der Einsteiger gewinnt mit dem Huscher 48 %. Er weicht in fast jedem Zug aus und bekommt dafür jedes Mal 2 Deckung. Mit dem Nadelfechter liegt er knapp unter 20 %.
+- Die Wahlquote misst auch die Bewertung im Bot (`src/bot/common.js`). Sie zeigt nur grob, ob eine Seitenart zu stark oder zu schwach ist.
+
+**Vorschläge zur Entscheidung.** In M3 habe ich diese Punkte selbst festgelegt. Der Inhaber kann sie ändern:
+
+1. Fundstücke gibt es nach Elite-Kämpfen **und** nach Wächtern. Kapitel 4 nannte nur Elite-Kämpfe.
+2. Der Wachstropfen schützt vor Netzen. „Kleben“ gibt es erst ab Kapitel 3.
+3. Kamille befreit Würfel aus dem Netz. „Kleben entfernen“ kommt mit Kapitel 3 dazu.
+4. Schattensprung wirkt gegen jeden Angriff, nicht nur gegen „Schlag“.
+5. Gift geht durch die Deckung der Gegner.
+6. Knopfträger hat 34 statt 36 Leben, Huscher 25 statt 26.
+7. Jede Stufe der Schwierigkeit gibt am Ende 200 Punkte mehr.
+8. Namen und Wirkungen der 30 Fundstücke und der 5 Ereignisse.
 
 Danach als Updates: Jahrmarkt, Uhrturm, Schloss, Schatzkammer, weitere Rollen und Seitenarten. Danach weitere Geschichten in anderen Welten in derselben App.

@@ -1,5 +1,17 @@
 # Änderungen
 
+## 0.3.0 (unveröffentlicht)
+
+- M3 Inhalte: Rollen Knopfträger, Huscher und Kräuterkundler mit Eigenschaft und je 3 Kniffen.
+- 12 Seitenarten: neu Spiegel, Kette, Echo, Joker (mit Wahl der Augen).
+- 30 Fundstücke nach starken Gegnern, Wächtern und aus Ereignissen.
+- 5 Ereignisse im Kapitel 1 als neuer Knoten auf dem Weg.
+- Schwierigkeit 0 bis 10 mit 10 Erschwernissen, Bildschirm „Aufbruch“ mit Rolle, Schwierigkeit und Übung.
+- Logbuch mit Gegnern, Seitenarten, Fundstücken, Rollen und Zahlen; Andenken der Wächter im Lager.
+- Geschichtskarten mit Bild und Text zu Beginn, bei jedem Abschnitt und vor jedem Wächter; Szenenbilder für Küche, Schankraum und Ereignisse; Pip im Aufbruch mit dem Zubehör der Rolle; Szene des Abschnitts als Hintergrund im Kampf; Ende mit Bild (Pip im Nest mit Beute oder verbunden bei Mondlicht).
+- Gift geht durch die Deckung der Gegner.
+- Bots kennen alle Rollen, Seitenarten, Fundstücke und Ereignisse; Simulation je Rolle und Schwierigkeit.
+
 ## 0.2.0 (unveröffentlicht)
 
 - M2 Kapitel 1 „Die Schenke“: Lager als Startbildschirm, Weg mit Abzweigungen, 3 Abschnitte (Lager, Küche, Schankraum).

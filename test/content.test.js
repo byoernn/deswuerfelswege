@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { STORIES } from '../src/content/index.js';
-import { INTENTS, EFFECTS, NODE_TYPES } from '../src/rules/rules.js';
+import { INTENTS, EFFECTS, NODE_TYPES, TRAITS, RELIC_TYPES, HARD_TYPES, EVENT_EFFECTS } from '../src/rules/rules.js';
 
 const de = JSON.parse(readFileSync(new URL('../src/i18n/de.json', import.meta.url)));
 
@@ -52,12 +52,32 @@ for (const [id, c] of Object.entries(STORIES)) {
     }
     for (const r of roles) {
       assert.equal(r.dice.length, story.dice, r.id);
-      for (const d of r.dice) assert.equal(d.length, story.faces, r.id);
+      assert.ok(TRAITS.includes(r.trait.type), `${r.id}: ${r.trait.type}`);
+      for (const d of r.dice) {
+        assert.equal(d.length, story.faces, r.id);
+        for (const f of d) assert.ok(typeof f === 'number' || faces.kinds.includes(f.k), `${r.id}: ${JSON.stringify(f)}`);
+      }
       for (const t of r.tricks) {
         assert.ok(EFFECTS.includes(t.effect.type), t.id);
         assert.ok(t.cost > 0 && t.cost <= story.pouchMax, t.id);
       }
     }
+    const relicIds = new Set();
+    for (const r of c.relics) {
+      assert.ok(!relicIds.has(r.id), `doppelt: ${r.id}`);
+      relicIds.add(r.id);
+      assert.ok(RELIC_TYPES.includes(r.type), `${r.id}: ${r.type}`);
+      assert.ok(typeof r.n === 'number', r.id);
+      if (r.type === 'kindBonus') assert.ok(faces.kinds.includes(r.kind), `${r.id}: ${r.kind}`);
+    }
+    for (const ev of c.events) {
+      assert.ok(ev.options.length >= 2, ev.id);
+      for (const o of ev.options) for (const fx of o.effects) assert.ok(EVENT_EFFECTS.includes(fx.type), `${ev.id}.${o.id}: ${fx.type}`);
+    }
+    for (const ch of chapters) for (const id of ch.events) assert.ok(c.events.some((e) => e.id === id), `${ch.id}: ${id}`);
+    assert.deepEqual(c.difficulty.map((d) => d.level), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    for (const d of c.difficulty) assert.ok(HARD_TYPES.includes(d.type), d.type);
+    for (const t of story.relicAfter) assert.ok(NODE_TYPES.includes(t), t);
   });
 
   test(`${id}: Jeder Name hat einen Text`, () => {
@@ -73,5 +93,13 @@ for (const [id, c] of Object.entries(STORIES)) {
       for (const sec of ch.sections) assert.ok(`section.${sec.id}` in de, sec.id);
     }
     for (const t of NODE_TYPES) assert.ok(`node.${t}` in de, t);
+    for (const r of c.roles) assert.ok(`trait.${r.trait.type}` in de, r.trait.type);
+    for (const r of c.relics) assert.ok(`relic.${r.id}` in de && `relic.${r.id}.desc` in de, r.id);
+    for (const ev of c.events) {
+      assert.ok(`event.${ev.id}` in de && `event.${ev.id}.text` in de, ev.id);
+      for (const o of ev.options) assert.ok(`event.${ev.id}.${o.id}` in de && `event.${ev.id}.${o.id}.desc` in de, `${ev.id}.${o.id}`);
+    }
+    for (const d of c.difficulty) assert.ok(`hard.${d.type}` in de, d.type);
+    for (const e of c.enemies) if (e.keepsake) assert.ok(`keepsake.${e.keepsake}` in de && `keepsake.${e.keepsake}.desc` in de, e.keepsake);
   });
 }
