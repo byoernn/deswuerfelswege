@@ -554,3 +554,5 @@ body.diag-on .run { min-height: calc(100dvh - var(--diag-h)); }
   .fight .f-mov { min-height: 44px; }
   .fight .trick { min-height: 36px; }
 }
+
+h1[tabindex="-1"]:focus { outline: none; }

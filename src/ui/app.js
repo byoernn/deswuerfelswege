@@ -151,6 +151,11 @@ function go(hash) {
 }
 
 function render() {
+  renderRoute();
+  if (!ui.route.startsWith('#/zug')) focusScreen(ui.route); // Streifzug: renderRun setzt den Fokus
+}
+
+function renderRoute() {
   const route = location.hash || '#/';
   renderDiagBand();
   document.body.classList.toggle('in-fight', route === '#/zug/kampf');
@@ -169,6 +174,19 @@ function render() {
   return renderStart();
 }
 
+// Nach einem Wechsel des Bildschirms steht der Fokus auf der Hauptüberschrift. So sagen Screenreader
+// den neuen Bildschirm an, und Tab beginnt oben. Ein Element mit autofocus hat Vorrang.
+function focusScreen(key) {
+  if (key === ui.focused) return;
+  ui.focused = key;
+  const a = document.activeElement;
+  if (a && a !== document.body && document.contains(a)) return;
+  const h1 = app.querySelector('h1');
+  if (!h1) return;
+  h1.tabIndex = -1;
+  h1.focus({ preventScroll: true });
+}
+
 /** Bildschirm passend zur Phase; die Route folgt ohne neuen Eintrag im Verlauf. */
 function renderRun() {
   const s = room.state;
@@ -179,6 +197,7 @@ function renderRun() {
   screen();
   // Jede Seite braucht eine Hauptüberschrift; im Streifzug ist sie unsichtbar (Ort des Kapitels).
   if (!app.querySelector('h1')) app.firstElementChild.prepend(h('h1', { class: 'sr-only' }, `${t('app.title')}: ${t(`chapter.${chapterOf(s).id}`)}`));
+  focusScreen(`run:${s.phase}:${s.section}:${s.pos?.row}:${s.pos?.i}:${ui.stories.length}`);
   if (ui.stories.length) {
     app.firstElementChild.append(storyOverlay());
     app.querySelector('.story [autofocus]')?.focus();

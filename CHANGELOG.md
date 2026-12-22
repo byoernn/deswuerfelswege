@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.6 – 22.12.2026
+
+- Tastatur und Screenreader: Nach jedem Wechsel des Bildschirms steht der Fokus auf der Hauptüberschrift. Vorher lag er auf dem Seitenkörper, und Screenreader sagten den neuen Bildschirm nicht an.
+
 ## 0.7.5 – 22.12.2026
 
 - Barrierefreiheit nach Prüfung mit axe-core: Würfelseiten als Bild mit Namen, vorgelesene Namen beginnen mit dem sichtbaren Text (Bewegen, Stadtkarte, Kniffe), mehr Kontrast bei nicht nutzbaren Kniffen, unsichtbare Hauptüberschrift im Streifzug.
