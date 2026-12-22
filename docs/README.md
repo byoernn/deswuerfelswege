@@ -19,11 +19,11 @@ Stand: 22.12.2026
 
 - Weitere Vorschläge angenommen: Schreibweise „Des Würfels Wege“ (Logo „DesWürfelsWege“), „Kniff“ statt „Zauber“, täglicher Streifzug ohne Rangliste, Rückgängig im normalen Streifzug, erzeugte Klänge ohne Musik.
 - M0 ist damit abgenommen.
+- Repo `byoernn/deswuerfelswege` privat angelegt (22.12.2026). Der Inhaber schaltet es öffentlich.
 
 ## Offene Punkte
 
 - [ ] Markenrecherche für „Des Würfels Wege“ und „Kleiner Wurf“ bei DPMA und EUIPO (Klassen 9 und 41) durch den Inhaber.
-- [ ] Repo: Der Inhaber legt das private Repo `byoernn/deswuerfelswege` an oder gibt die Anweisung dazu. Bis dahin liegt der Entwurf nur in dieser Session.
 - [ ] Ideen-Dokument: Abschnitt D und Tabelle „Wer was braucht“ anpassen (keine Rangliste mehr). Nur nach Freigabe des Inhabers.
 
 Später zu prüfen:
