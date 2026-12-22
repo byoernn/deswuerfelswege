@@ -414,7 +414,7 @@ Das Spiel ist eine Seite mit Hash-Routen, wie Käsekästchen.
 | Täglicher Streifzug | `#/tag` | Kapitel, Rolle und Regel des Tages, Start, Tagesbericht |
 | Logbuch | `#/logbuch` | Gegner, Seiten, Fundstücke, Rollen, Zahlen |
 | Anleitung | `#/anleitung` | Geführter erster Kampf im Lager mit Hinweisen, danach Seite mit Regeln |
-| Info | `#/info` | Sprache, Ton, Vibration, Linkshänder, Geschwindigkeit, Spielstand sichern, Altersangabe, Datenschutz, Lizenzen, Daten löschen |
+| Info | `#/info` | Sprache, Ton, Vibration, Linkshänder, Geschwindigkeit, Spielstand sichern, Datenschutz, Diagnose, Altersangabe, Lizenzen, Daten löschen |
 
 ### Layout des Kampfs (Hochformat, ab 360 × 640 CSS-Pixel)
 

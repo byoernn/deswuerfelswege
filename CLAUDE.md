@@ -2,7 +2,8 @@
 
 - Antworte auf Deutsch.
 - Doku nach arc42 auf Deutsch, Schreibregeln in `truegames-core/docs/schreibregeln.md`. Spiel: `docs/spiel.md`. Architektur: `docs/architektur.md`. Neue Fachbegriffe zuerst ins Glossar (`docs/architektur.md`, Kapitel 12).
-- Das Spiel nutzt aus `byoernn/truegames-core` nur die Client-Bibliothek (`LocalRoom`) und das Testkit. Kein Server, keine Anmeldung, keine Rangliste.
+- Das Spiel nutzt aus `byoernn/truegames-core` (v0.6.0) nur die Client-Bibliothek (`LocalRoom`, `createDiag`) und das Testkit. Kein Spiel-Server, keine Anmeldung, keine Rangliste. Der Worker hat nur die Route `/api/v1/diag`.
+- Diagnose: nie Spielstände, Eingaben oder Namen an `diag.log()` geben.
 - Keine freispielbaren Inhalte: alle Rollen, Seiten, Fundstücke und Kapitel sind von Anfang an da.
 - Committen, pushen und Cloudflare ändern nur auf ausdrückliche Anweisung des Inhabers. Geheimnisse nie ins Repo.
 - Status: M6 katalogreif gebaut am 22.12.2026 (Version 0.6.0). Online unter https://deswuerfelswege.byoernn.workers.dev/ (Deploy nur auf Anweisung, `docs/betrieb.md`). Nächster Schritt: Katalog-Eintrag nur auf Anweisung, Test mit Personen. Nach Änderungen an Dateien der App `npm run assets` ausführen. App „Des Würfels Wege“, erste Geschichte „Kleiner Wurf“ mit der Ratte Pip.

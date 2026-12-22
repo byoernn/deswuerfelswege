@@ -596,7 +596,7 @@
   "info.import": "Load file",
   "info.importBad": "This file is not a Des Würfels Wege save.",
   "info.privacy": "Privacy",
-  "info.privacy.text": "The game runs entirely on your device. It sends no data and uses no cookies, ads or analytics. Your progress is stored in your browser.",
+  "info.privacy.text": "The game runs entirely on your device. It uses no cookies, no ads and no analytics. Your progress is stored in your browser. It only sends data if you turn on diagnostics.",
   "info.age": "Who it is for",
   "info.age.text": "Age rating: USK 6 (self-assessed). Cartoon dice fights against animals and toys, no blood. No chat, no ads, no purchases, no sign-in.",
   "info.licenses": "Licenses",
@@ -658,5 +658,14 @@
   "stat.hardest": "Highest level cleared",
   "stat.keepsakes": "Keepsakes",
   "stat.dailyWon": "Daily wins",
-  "log.cure": "Pip shakes off {n} poison"
+  "log.cure": "Pip shakes off {n} poison",
+  "diag.title": "Diagnostics",
+  "diag.toggle": "Diagnostics (for troubleshooting)",
+  "diag.hint": "Collects technical entries such as error messages and load times and sends them to the TrueGames diagnostics service. Turns itself off after 24 hours.",
+  "diag.band": "Diagnostics on · {run}",
+  "diag.save": "Save file",
+  "diag.stop": "Stop",
+  "diag.toApp": "Handed over to the TrueGames app.",
+  "diag.ask": "Turn on diagnostics? The game then collects technical entries for troubleshooting and sends them to TrueGames. No names, no input, no save data.",
+  "info.privacy.diag": "Diagnostics (optional, off by default): When you turn them on, the game stores technical entries in this browser, for example error messages and load times. While they run, it sends these entries to the TrueGames diagnostics service at Cloudflare. Only a random run ID, the version, the browser type and the technical entries are stored. No IP address, no names, no game codes, no input. Cloudflare deletes the entries after 7 days at most. “Stop” turns diagnostics off and deletes the entries in this browser."
 }

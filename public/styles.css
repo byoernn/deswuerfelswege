@@ -514,3 +514,16 @@ label.btn { cursor: pointer; display: flex; align-items: center; justify-content
 @media (prefers-reduced-motion: no-preference) { .tip { animation: tipin .25s ease-out; } }
 @keyframes tipin { from { transform: translateY(16px); opacity: 0; } }
 .facelist { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 6px; line-height: 1.35; text-align: left; }
+
+/* ---------- Diagnose-Band (truegames-core/docs/diagnose.md 5.2) ---------- */
+:root { --diag-h: 0px; }
+body.diag-on { --diag-h: 44px; }
+.diag-band {
+  position: sticky; top: 0; z-index: 60; height: var(--diag-h); box-sizing: border-box;
+  display: flex; gap: 8px; align-items: center; justify-content: center;
+  padding: 0 6px; background: var(--ink); color: var(--bg); font-size: .8rem; line-height: 1.15; overflow: hidden;
+}
+.diag-band span { flex: 1 1 auto; min-width: 0; text-align: center; }
+.diag-band button { flex: none; min-height: 32px; padding: 0 8px; white-space: nowrap; border-radius: 16px; border: 2px solid var(--bg); background: transparent; color: var(--bg); font: inherit; font-weight: 700; }
+body.diag-on .fight { height: calc(100dvh - var(--diag-h)); }
+body.diag-on .run { min-height: calc(100dvh - var(--diag-h)); }

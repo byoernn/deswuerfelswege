@@ -596,7 +596,7 @@
   "info.import": "Datei laden",
   "info.importBad": "Die Datei ist kein Spielstand von Des Würfels Wege.",
   "info.privacy": "Datenschutz",
-  "info.privacy.text": "Das Spiel läuft ganz auf deinem Gerät. Es sendet keine Daten, nutzt keine Cookies, keine Werbung und keine Analyse. Der Spielstand liegt im Speicher deines Browsers.",
+  "info.privacy.text": "Das Spiel läuft ganz auf deinem Gerät. Es nutzt keine Cookies, keine Werbung und keine Analyse. Der Spielstand liegt im Speicher deines Browsers. Daten sendet es nur, wenn du die Diagnose einschaltest.",
   "info.age": "Für wen",
   "info.age.text": "Altersfreigabe: USK 6 (eigene Einstufung). Comic-Kämpfe mit Würfeln gegen Tiere und Spielzeug, ohne Blut. Kein Chat, keine Werbung, keine Käufe, keine Anmeldung.",
   "info.licenses": "Lizenzen",
@@ -658,5 +658,14 @@
   "stat.hardest": "Höchste geschaffte Stufe",
   "stat.keepsakes": "Andenken",
   "stat.dailyWon": "Tägliche Siege",
-  "log.cure": "Pip schüttelt {n} Gift ab"
+  "log.cure": "Pip schüttelt {n} Gift ab",
+  "diag.title": "Diagnose",
+  "diag.toggle": "Diagnose (zur Fehlersuche)",
+  "diag.hint": "Sammelt technische Einträge wie Fehlermeldungen und Ladezeiten und sendet sie an den Diagnosedienst von TrueGames. Schaltet sich nach 24 Stunden selbst aus.",
+  "diag.band": "Diagnose aktiv · {run}",
+  "diag.save": "Datei speichern",
+  "diag.stop": "Beenden",
+  "diag.toApp": "An die TrueGames-App übergeben.",
+  "diag.ask": "Diagnose einschalten? Das Spiel sammelt dann technische Einträge zur Fehlersuche und sendet sie an TrueGames. Keine Namen, keine Eingaben, kein Spielstand.",
+  "info.privacy.diag": "Diagnose (freiwillig, standardmäßig aus): Wenn du sie einschaltest, speichert das Spiel technische Einträge in diesem Browser, zum Beispiel Fehlermeldungen und Ladezeiten. Solange sie läuft, sendet es diese Einträge an den Diagnosedienst von TrueGames bei Cloudflare. Gespeichert sind nur eine zufällige Lauf-ID, die Version, der Browsertyp und die technischen Einträge. Keine IP-Adresse, keine Namen, keine Partie-Codes, keine Eingaben. Cloudflare löscht die Einträge nach höchstens 7 Tagen. „Beenden“ schaltet die Diagnose aus und löscht die Einträge in diesem Browser."
 }

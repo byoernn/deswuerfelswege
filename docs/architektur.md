@@ -19,7 +19,7 @@ Ein rundenbasiertes Würfel-Abenteuer für eine Hand im Hochformat, voll offline
 ## 2. Randbedingungen
 
 - Die Grundsätze von `truegames-core` gelten: ab 13, kein Tracking, keine Fremd-Hosts, Schriften lokal, Deutsch und Englisch.
-- Das Spiel bindet eine feste Kernversion per Git-Tag ein: `"truegames-core": "github:byoernn/truegames-core#v0.1.0"`. Es nutzt nur `src/shared` und `src/client`.
+- Das Spiel bindet eine feste Kernversion per Git-Tag ein: `"truegames-core": "github:byoernn/truegames-core#v0.6.0"`. Es nutzt nur `src/shared` und `src/client` (`LocalRoom`, `createDiag`).
 - Kein Build-Schritt, ES-Module direkt im Browser, wie Käsekästchen (dort Entscheidung K6).
 - Katalog: eigener Host, Kuratierung nach `truegames-catalog/CONTRIBUTING.md`.
 - Unabhängig von der TrueGames-App. Das Spiel läuft im normalen Browser.
@@ -168,13 +168,15 @@ Die Inhalte laden als JSON-Module (`import … with { type: 'json' }`). Der Brow
 ## 7. Verteilungssicht
 
 - Nur statische Dateien. Hosting seit 22.12.2026 als Worker `deswuerfelswege` unter https://deswuerfelswege.byoernn.workers.dev/. Die Dateien sind als Daten-Module in den Worker eingebettet. Einzelheiten und Deploy in [betrieb.md](betrieb.md).
+- Seit 0.7.0 hat der Worker eine Route `POST /api/v1/diag`. Sie leitet Diagnose-Einträge per Service Binding `DIAG` an `truegames-diag` weiter und setzt `service.name` immer auf `deswuerfelswege` (`truegames-core/docs/diagnose.md`, Kapitel 6.1).
 - Kein Durable Object, keine Geheimnisse, keine Datenbank.
 - Achtung: Deploy und Cloudflare-Änderungen nur auf ausdrückliche Anweisung des Inhabers.
 
 ## 8. Querschnittliche Konzepte
 
 - Sprachen: wie in `truegames-core`, Kapitel 8.2. Alle Texte in `de.json` und `en.json`.
-- Datenschutz: Das Spiel sendet nach dem ersten Laden keine Anfrage. Alle Daten bleiben im `localStorage`. Kein Datenschutzhinweis zu Servern nötig, nur zum Hosting (Cloudflare liefert die Dateien aus).
+- Datenschutz: Das Spiel sendet nach dem ersten Laden keine Anfrage. Alle Daten bleiben im `localStorage`. Ausnahme ist die Diagnose: Nur wenn die Person sie einschaltet, sendet das Spiel technische Einträge an `/api/v1/diag`. Den Text dazu zeigt die Info-Seite.
+- Diagnose: `createDiag()` aus dem Kern, standardmäßig aus. Schalter auf der Info-Seite oder `?diag=1`. Solange sie läuft, zeigt das Spiel oben ein Band mit der Lauf-ID, „Datei speichern“ und „Beenden“. Das Spiel gibt an `diag.log()` keine Spielstände, Eingaben oder Namen weiter.
 - Ab 13: keine Namen anderer Personen, kein Austausch. Der Name der Figur bleibt auf dem Gerät und erscheint nur im eigenen Tagesbericht.
 - Touch und Barrierefreiheit: [spiel.md](spiel.md), Kapitel 10.
 - Speichern und Fortschritt für die TrueGames-App: [spiel.md](spiel.md), Kapitel 11.
@@ -190,6 +192,7 @@ Die Inhalte laden als JSON-Module (`import … with { type: 'json' }`). Der Brow
 | D4 | 22.12.2026 | Ein Streifzug ist eine lokale Partie mit 1 Sitz über `LocalRoom` | Speichern, Fortsetzen und Rückgängig gibt es im Kern schon | Eigener Speicher und eigener Ablauf |
 | D5 | 22.12.2026 | DOM und SVG statt Canvas | Wenige Objekte, barrierefrei, Ziehen mit Pointer Events | Canvas 2D |
 | D7 | 22.12.2026 | App-Name „Des Würfels Wege“, erste Geschichte „Kleiner Wurf“ | Neutraler App-Name für weitere Geschichten mit demselben Spielprinzip | „Diceventure“ (Nähe zu „DiceVenture Dungeon“ auf Steam) |
+| D8 | 22.12.2026 | Gemeinsame Diagnose aus `truegames-core` 0.6.0, Route im eigenen Worker | Standard für alle TrueGames-Spiele, vom Inhaber freigegeben | Eigene Diagnose; nur Datei-Export ohne Versand |
 | D6 | 22.12.2026 | Kein Build-Schritt | Wie Käsekästchen; Regelmodul läuft unverändert in Browser und Node | Bundler |
 
 ## 10. Qualitätsanforderungen
@@ -256,6 +259,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`.
 | Schwierigkeit | Stufe 0 bis 10, vor jedem Streifzug frei wählbar |
 | Täglicher Streifzug | Streifzug mit Startwert aus dem Datum, auf allen Geräten gleich |
 | Übung | Streifzug mit Rückgängig, zählt für nichts |
+| Diagnose | Freiwilliges Erfassen technischer Einträge zur Fehlersuche, Standard aus `truegames-core/docs/diagnose.md` |
 | Erfolg | Ziel im Spiel, das die TrueGames-App aus `truegames.progress` anzeigt; einmal erreicht, bleibt es erreicht |
 | Regel des Tages | Vorteil im täglichen Streifzug, für alle gleich; wirkt wie ein Fundstück |
 | Tagesbericht | Text zum Teilen am Ende des ersten täglichen Versuchs: Datum, Kapitel, Knoten, Punkte, Symbolzeile |

@@ -74,9 +74,42 @@ const CSP = ${JSON.stringify(csp)};
 const ETAG = '"${version}"';
 const FRESH = new Set(['/index.html', '/sw.js']);
 
+const DIAG_LIMIT = 64 * 1024;
+const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
+
+// Hash der IP-Adresse für die Ratenbegrenzung im Collector, Salz geheim (TG_SALT) und täglich neu.
+async function ipKey(req, env) {
+  const ip = req.headers.get('CF-Connecting-IP') || 'local';
+  const day = new Date().toISOString().slice(0, 10);
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(\`\${env.TG_SALT || 'truegames'}:\${day}:\${ip}\`));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+}
+
+// POST /api/v1/diag (truegames-core/docs/diagnose.md 6.1): service.name ist immer die Spiel-ID,
+// Weitergabe per Service Binding DIAG an truegames-diag. Ohne Binding: 404 diag_disabled.
+async function diagRoute(req, env) {
+  if (!env.DIAG) return json({ error: 'diag_disabled' }, 404);
+  if (req.method !== 'POST') return json({ error: 'method' }, 405);
+  const type = (req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (type !== 'application/json') return json({ error: 'unsupported' }, 415);
+  if (Number(req.headers.get('content-length') || 0) > DIAG_LIMIT) return json({ error: 'too_large' }, 413);
+  const text = await req.text();
+  if (text.length > DIAG_LIMIT) return json({ error: 'too_large' }, 413);
+  let payload;
+  try { payload = JSON.parse(text); } catch { return json({ error: 'invalid' }, 400); }
+  try {
+    const r = await env.DIAG.ingest(payload, { service: 'deswuerfelswege', ipKey: await ipKey(req, env) });
+    return json(r.body, r.status);
+  } catch {
+    return json({ error: 'server_error' }, 500);
+  }
+}
+
 export default {
-  fetch(req) {
+  async fetch(req, env) {
     const url = new URL(req.url);
+    if (url.pathname === '/api/v1/diag') return diagRoute(req, env);
+    if (url.pathname.startsWith('/api/')) return json({ error: 'not_found' }, 404);
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response(null, { status: 405 });
     const path = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
     const hit = FILES[path];

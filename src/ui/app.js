@@ -2,7 +2,7 @@
 // Ein Streifzug ist eine lokale Partie über den TrueGames-Kern (LocalRoom, 1 Sitz „Hier“).
 // Der Bildschirm im Streifzug folgt der Phase des Stands: Weg, Kampf, Beute, Werkbank, Ereignis, Ende.
 import { t, setCatalog, pickLang, currentLang } from '../i18n/i18n.js';
-import { createCore } from '../../vendor/truegames-core/client/index.js';
+import { createCore, createDiag } from '../../vendor/truegames-core/client/index.js';
 import plugin from '../plugin/index.js';
 import {
   contentOf, chapterOf, placeError, trickError, enemyAt, threatAt, roleTricks, nextChoices, pips, trickCost, eventOptionError,
@@ -19,6 +19,9 @@ import { dailySeed, dailyPlan, todayUTC } from '../rules/daily.js';
 const app = document.getElementById('app');
 const live = document.getElementById('live');
 const core = createCore({ plugin });
+// Diagnose (truegames-core/docs/diagnose.md): standardmäßig aus, nur die Person schaltet sie ein.
+// Nie an diag.log() geben: Spielstände, Eingaben, Namen.
+const diag = createDiag({ service: 'deswuerfelswege', version: plugin.version });
 const HOLD_MS = 400;
 const NODE_ICON = { fight: 'fight', elite: 'elite', bench: 'hammer', supply: 'bread', event: 'event', guardian: 'crown' };
 const NODE_LIST = ['fight', 'elite', 'bench', 'supply', 'event', 'guardian'];
@@ -148,6 +151,7 @@ function go(hash) {
 
 function render() {
   const route = location.hash || '#/';
+  renderDiagBand();
   document.body.classList.toggle('in-fight', route === '#/zug/kampf');
   if (route !== ui.route) window.scrollTo(0, 0);
   ui.route = route;
@@ -752,6 +756,11 @@ function renderInfo() {
     h('p', { class: 'tag', id: 'infomsg', 'aria-live': 'polite' }),
     h('h2', {}, t('info.privacy')),
     h('p', {}, t('info.privacy.text')),
+    h('h2', {}, t('diag.title')),
+    h('button', { id: 'diag-toggle', class: `btn small toggle${diag.active ? ' on' : ''}`, 'aria-pressed': String(diag.active), onclick: () => { if (diag.active) diag.stop(); else diag.start(); } },
+      t('diag.toggle'), ': ', t(diag.active ? 'info.on' : 'info.off')),
+    h('p', { class: 'tag' }, t('diag.hint')),
+    h('p', {}, t('info.privacy.diag')),
     h('h2', {}, t('info.age')),
     h('p', {}, t('info.age.text')),
     h('h2', {}, t('info.licenses')),
@@ -1370,6 +1379,29 @@ document.addEventListener('keydown', (ev) => {
   if (key === 'escape') { ui.sel = null; ui.targeting = null; renderFight(); }
 });
 
+// ---------- Diagnose ----------
+
+// Band oben, solange die Diagnose läuft: Lauf-ID, „Datei speichern“, „Beenden“.
+function renderDiagBand() {
+  let band = document.getElementById('diag-band');
+  document.body.classList.toggle('diag-on', diag.active);
+  if (!diag.active) { band?.remove(); return; }
+  if (!band) { band = h('div', { id: 'diag-band', class: 'diag-band', role: 'status' }); document.body.prepend(band); }
+  band.replaceChildren(
+    h('span', {}, t('diag.band', { run: diag.run })),
+    h('button', { type: 'button', onclick: () => { if (diag.exportFile() === 'app') announce(t('diag.toApp')); } }, t('diag.save')),
+    h('button', { type: 'button', onclick: () => diag.stop() }, t('diag.stop')));
+}
+
+// ?diag=1 in der Adresse: einmal nachfragen, dann den Parameter entfernen.
+function diagFromUrl() {
+  const q = new URLSearchParams(location.search);
+  if (q.get('diag') !== '1') return;
+  if (!diag.active && confirm(t('diag.ask'))) diag.start();
+  q.delete('diag');
+  history.replaceState(null, '', location.pathname + (q.size ? `?${q}` : '') + location.hash);
+}
+
 // ---------- Start ----------
 
 window.addEventListener('hashchange', render);
@@ -1381,3 +1413,6 @@ saveProfile(profile());
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 await loadLang(pickLang(store.get('lang', null), navigator.languages || []));
 render();
+diag.on(() => { renderDiagBand(); if (location.hash === '#/info') render(); });
+renderDiagBand();
+diagFromUrl();

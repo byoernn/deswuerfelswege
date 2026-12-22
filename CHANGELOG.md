@@ -1,6 +1,12 @@
 # Änderungen
 
-## 0.6.1 (unveröffentlicht)
+## 0.7.0
+
+- Diagnose nach `truegames-core/docs/diagnose.md`: Schalter auf der Info-Seite und `?diag=1`, Band mit Lauf-ID, Datei speichern, Übergabe an die TrueGames-App, Datenschutztext.
+- Worker: Route `POST /api/v1/diag` mit Service Binding an `truegames-diag`.
+- Kern auf `truegames-core` 0.6.0.
+
+## 0.6.1
 
 - Huscher: Jede Bewegung schüttelt 1 Gift ab. Der Wirbel trifft breite Gegner pro besuchter Spalte.
 

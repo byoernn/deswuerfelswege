@@ -8,7 +8,7 @@ Stand: 22.12.2026 · Gliederung: kurz, ergänzt `architektur.md` Kapitel 7 · Sc
 | --- | --- |
 | Adresse | https://deswuerfelswege.byoernn.workers.dev/ |
 | Dienst | Cloudflare Workers, Free-Plan, Worker `deswuerfelswege` |
-| Inhalt | Nur statische Dateien, eingebettet in den Worker. Kein Speicher, keine Datenbank, keine Geheimnisse, keine Protokolle eigener Art. |
+| Inhalt | Statische Dateien, eingebettet in den Worker, und die Route `POST /api/v1/diag`. Kein Speicher, keine Datenbank, keine Protokolle eigener Art. |
 | Erster Deploy | 22.12.2026, Version 0.6.0, auf Anweisung des Inhabers |
 
 ## Aufbau
@@ -18,6 +18,14 @@ Stand: 22.12.2026 · Gliederung: kurz, ergänzt `architektur.md` Kapitel 7 · Sc
 - `index.html` und `sw.js` haben `Cache-Control: no-cache`, alle anderen Dateien `max-age=3600`. Den Offline-Betrieb übernimmt der Service Worker mit einem Speicher pro Version.
 - Grund für Daten-Module statt Cloudflare-„Assets“: Der Upload von Assets braucht ein eigenes Upload-Token. Der Proxy der Cloud-Umgebung ersetzt dieses Token durch den API-Schlüssel, dann kommt 401.
 - `dist/` und `dist-worker/` liegen nicht im Repo.
+
+## Diagnose
+
+- Route `POST /api/v1/diag` im Worker: nur `application/json` bis 64 KB, `service.name` immer `deswuerfelswege`.
+- Weitergabe per Service Binding `DIAG` an den Worker `truegames-diag` (Entrypoint `DiagService`). Ohne Binding antwortet die Route mit `404 diag_disabled`, und das Spiel bietet nur den Datei-Export an.
+- `truegames-diag` nimmt nur Spiele aus seiner Liste `SERVICES` an (`truegames-core/diag/wrangler.toml`). Dort muss `deswuerfelswege` stehen.
+- Geheimnis `TG_SALT`: Salz für den Hash der IP-Adresse (Ratenbegrenzung im Collector). Es liegt nur als Worker-Secret vor (`wrangler secret put TG_SALT`), nie im Repo.
+- Auswerten: eine Cloud-Session mit der Lauf-ID aus dem Band, über die Workers Observability API (siehe `truegames-core/docs/diagnose.md`).
 
 ## Deploy
 

@@ -1,4 +1,5 @@
-// Hosting auf Cloudflare Workers: ein Worker mit eingebetteten Dateien (kein Speicher, keine Daten).
+// Hosting auf Cloudflare Workers: ein Worker mit eingebetteten Dateien (kein Speicher, keine Daten)
+// und der Route POST /api/v1/diag.
 // Deploy: npm run deploy (baut dist/ und dist-worker/, lädt hoch). Konto-ID aus CLOUDFLARE_ACCOUNT_ID.
 {
   "name": "deswuerfelswege",
@@ -6,5 +7,7 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "preview_urls": false,
-  "rules": [{ "type": "Data", "globs": ["**/*.bin"], "fallthrough": false }]
+  "rules": [{ "type": "Data", "globs": ["**/*.bin"], "fallthrough": false }],
+  // Diagnose: weiter an truegames-diag (truegames-core/docs/diagnose.md 6.1). Geheimnis TG_SALT nur per wrangler secret.
+  "services": [{ "binding": "DIAG", "service": "truegames-diag", "entrypoint": "DiagService" }]
 }
