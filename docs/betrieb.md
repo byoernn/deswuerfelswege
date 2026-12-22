@@ -32,7 +32,7 @@ Stand: 22.12.2026 · Gliederung: kurz, ergänzt `architektur.md` Kapitel 7 · Sc
 Nur auf ausdrückliche Anweisung des Inhabers.
 
 1. `npm test` und `npm run e2e` müssen grün sein.
-2. Bei geänderten Dateien: `npm run assets` und Version erhöhen (`version.txt`, `package.json`, `src/plugin/index.js`, `public/sw.js`, Abschnitt in `CHANGELOG.md`). `npm run release:check` prüft das.
+2. Bei geänderten Dateien: `npm run assets` und Version erhöhen (`version.txt`, `package.json`, `src/plugin/index.js`, `public/sw.js`, Abschnitt in `CHANGELOG.md`). `npm run release:check` prüft das (nur die Version; die Tests laufen vor jedem Commit mit `npm test`).
 3. `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID` setzen. In der Cloud-Umgebung „TrueGames“ setzt der Proxy den Schlüssel für `api.cloudflare.com` ein; als Wert reicht ein Platzhalter.
 4. `npm run deploy`.
 5. Prüfen: Startseite, `sw.js`, eine Schrift, `manifest.webmanifest` liefern 200; eine unbekannte Adresse liefert 404.

@@ -3,7 +3,7 @@
 ## 0.7.1 – 22.12.2026
 
 - Diagnose-Route im Worker über `handleDiag()` aus `truegames-core` 0.6.1 statt eigenem Nachbau.
-- Versions-Schema nach `truegames-core/docs/versionen.md`: `version.txt`, `npm run release:check`, Action legt Tag und Release an.
+- Versions-Schema nach `truegames-core/docs/versionen.md`: `version.txt`, `npm run release:check` (prüft die Version), Action legt Tag und Release an.
 
 ## 0.7.0 – 22.12.2026
 

@@ -12,7 +12,7 @@
     "sim": "node tools/sim.mjs",
     "assets": "node tools/assets.mjs",
     "build": "node tools/build.mjs",
-    "release:check": "node tools/check-version.mjs && npm test",
+    "release:check": "node tools/check-version.mjs",
     "deploy": "node tools/build.mjs && npx wrangler@4 deploy"
   },
   "engines": {
