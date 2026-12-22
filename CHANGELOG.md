@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.3 – 22.12.2026
+
+- Hinweise bei Beute, Werkbank und Ereignis stehen am Seitenanfang und schieben den Inhalt nach unten. Sie verdecken keine Angebote und Reiter mehr.
+
 ## 0.7.2 – 22.12.2026
 
 - Hinweise stehen oben und verdecken nicht mehr die Knoten, Felder und Knöpfe, die sie erklären. Nur der Hinweis zu den Gegnern steht unten.

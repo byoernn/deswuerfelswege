@@ -181,7 +181,8 @@ function renderRun() {
     app.querySelector('.story [autofocus]')?.focus();
   } else {
     const tip = tipBox(s);
-    if (tip) app.firstElementChild.append(tip);
+    if (tip && tip.classList.contains('tip-inline')) app.firstElementChild.prepend(tip);
+    else if (tip) app.firstElementChild.append(tip);
   }
 }
 
@@ -191,6 +192,8 @@ const TIPS_DEFAULT = { on: true, seen: [] };
 // Hinweise, die unten stehen: Sie erklären etwas oben im Bild. Alle anderen stehen oben und lassen
 // die Knoten, Felder und Knöpfe frei, die sie erklären.
 const TIPS_BOTTOM = new Set(['intent']);
+// Auf Seiten zum Scrollen steht der Hinweis am Seitenanfang und schiebt den Inhalt nach unten.
+const TIPS_INLINE = new Set(['reward', 'bench', 'event']);
 
 function tips() {
   return { ...TIPS_DEFAULT, ...store.get('tips', {}) };
@@ -224,7 +227,7 @@ function tipBox(s) {
     renderRun();
   };
   const off = () => { store.set('tips', { ...tips(), on: false }); renderRun(); };
-  return h('div', { class: `tip ${TIPS_BOTTOM.has(id) ? 'tip-bottom' : 'tip-top'}`, role: 'note', 'aria-label': t('tip.title') },
+  return h('div', { class: `tip ${TIPS_INLINE.has(id) ? 'tip-inline' : TIPS_BOTTOM.has(id) ? 'tip-bottom' : 'tip-top'}`, role: 'note', 'aria-label': t('tip.title') },
     h('p', {}, h('b', {}, t(`tip.${id}.title`)), ' ', t(`tip.${id}`)),
     h('div', { class: 'row' },
       h('button', { class: 'btn small primary', onclick: done }, t('tip.ok')),

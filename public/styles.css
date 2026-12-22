@@ -515,7 +515,8 @@ label.btn { cursor: pointer; display: flex; align-items: center; justify-content
 .tip .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (prefers-reduced-motion: no-preference) { .tip { animation: tipin .25s ease-out; } }
 @keyframes tipin { from { transform: translateY(16px); opacity: 0; } }
-.tip.tip-top { animation-name: tipdown; }
+.tip.tip-top, .tip.tip-inline { animation-name: tipdown; }
+.tip.tip-inline { position: static; margin: 0; box-shadow: none; }
 @keyframes tipdown { from { transform: translateY(-16px); opacity: 0; } }
 .facelist { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 6px; line-height: 1.35; text-align: left; }
 
