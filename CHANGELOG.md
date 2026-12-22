@@ -2,6 +2,9 @@
 
 ## 0.3.0 (unveröffentlicht)
 
+- Grafik neu: Pip, alle Gegner und alle Szenen mit mehr Detail, Licht und Schatten. Figuren mit Gelenken (Bones) und Dauerschleifen: Atmen, Blinzeln, Schwanz, Flammen, Dampf, Staub. Bei „Bewegung reduzieren“ ruhen alle Animationen.
+- Pip trägt im Kampf das Zubehör der Rolle; große Wächter verdecken Pip nicht mehr.
+
 - M3 Inhalte: Rollen Knopfträger, Huscher und Kräuterkundler mit Eigenschaft und je 3 Kniffen.
 - 12 Seitenarten: neu Spiegel, Kette, Echo, Joker (mit Wahl der Augen).
 - 30 Fundstücke nach starken Gegnern, Wächtern und aus Ereignissen.

@@ -307,3 +307,97 @@ a.btn.primary { color: #2a1a08; }
 .arena-bg .art, .arena-bg svg { display: block; width: 100%; height: 100%; }
 .arena > :not(.arena-bg) { position: relative; z-index: 1; }
 .story-title { color: var(--gold); text-align: center; margin: 8px 0 0; font-size: 1rem; }
+
+/* ---------- Animationen der Grafik ----------
+   Bones: jede Gruppe .bn dreht um ihren eigenen Ursprung (siehe bone() in src/ui/art.js).
+   Nur transform und opacity. Jede Schleife beginnt in der Ruhelage. Versetzte Dauern. */
+.bn { transform-box: view-box; transform-origin: 0 0; }
+.a-breathe { animation: g-breathe 3.4s ease-in-out infinite; }
+@keyframes g-breathe { 50% { transform: scale(1.015, 1.04); } }
+.a-sway { animation: g-sway 2.6s ease-in-out infinite; }
+.a-sway.s1 { animation-duration: 2.3s; } .a-sway.s2 { animation-duration: 2.9s; } .a-sway.s3 { animation-duration: 3.4s; }
+.a-sway.s4 { animation-duration: 1.9s; } .a-sway.s5 { animation-duration: 3.8s; }
+@keyframes g-sway { 25% { transform: rotate(3deg); } 75% { transform: rotate(-3deg); } }
+.a-tail { animation: g-tail 3.1s ease-in-out infinite; }
+.a-tail.s2 { animation-duration: 2.7s; animation-delay: .25s; } .a-tail.s3 { animation-duration: 2.3s; animation-delay: .5s; }
+@keyframes g-tail { 25% { transform: rotate(7deg); } 75% { transform: rotate(-6deg); } }
+.a-head { animation: g-head 5.2s ease-in-out infinite; } .a-head.slow { animation-duration: 7.4s; }
+@keyframes g-head { 30% { transform: rotate(-3deg); } 62% { transform: rotate(2deg); } }
+.a-ear { animation: g-ear 4.6s ease-in-out infinite; } .a-ear.e2 { animation-duration: 6.3s; }
+@keyframes g-ear { 0%, 84%, 100% { transform: rotate(0); } 88% { transform: rotate(-14deg); } 92% { transform: rotate(5deg); } 96% { transform: rotate(-6deg); } }
+.a-blink { animation: g-blink 4.3s infinite; }
+.a-blink.b2 { animation-duration: 3.7s; } .a-blink.b3 { animation-duration: 5.3s; } .a-blink.b4 { animation-duration: 4.9s; } .a-blink.b5 { animation-duration: 6.4s; }
+@keyframes g-blink { 0%, 93%, 99%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.1); } }
+.a-whisk { animation: g-whisk 1.7s ease-in-out infinite; } .a-whisk.w2 { animation-duration: 2.2s; }
+@keyframes g-whisk { 50% { transform: rotate(4deg); } }
+.a-guard { animation: g-guard 2.4s ease-in-out infinite; }
+@keyframes g-guard { 50% { transform: rotate(-5deg); } }
+.a-flutter { animation: g-flutter 1.1s ease-in-out infinite; }
+@keyframes g-flutter { 50% { transform: rotate(-10deg) scaleX(.9); } }
+.a-glow { animation: g-glow 2.2s ease-in-out infinite; } .a-glow.slow { animation-duration: 3.7s; }
+@keyframes g-glow { 30% { opacity: .8; } 55% { opacity: .95; } 78% { opacity: .76; } }
+.a-flame { animation: g-flame .9s ease-in-out infinite; }
+@keyframes g-flame { 25% { transform: scale(.9, 1.1) rotate(-3deg); } 50% { transform: scale(1.05, .93) rotate(2deg); } 75% { transform: scale(.96, 1.06) rotate(-1deg); } }
+.a-twinkle { animation: g-twinkle 2.6s ease-in-out infinite; } .a-twinkle.t2 { animation-duration: 3.3s; animation-delay: .8s; } .a-twinkle.t3 { animation-duration: 2.1s; animation-delay: 1.5s; }
+@keyframes g-twinkle { 0%, 100% { transform: scale(.2); opacity: 0; } 50% { transform: scale(1); opacity: 1; } }
+.a-mote { animation: g-mote 7s ease-in-out infinite; }
+.a-mote.m1 { animation-duration: 9s; animation-delay: -2s; } .a-mote.m2 { animation-duration: 6s; animation-delay: -4s; }
+.a-mote.m3 { animation-duration: 11s; animation-delay: -1s; } .a-mote.m4 { animation-duration: 8s; animation-delay: -5s; }
+@keyframes g-mote { 0%, 100% { transform: translate(0, 0); opacity: .2; } 25% { transform: translate(4px, -6px); opacity: .9; } 50% { transform: translate(-2px, -12px); opacity: .4; } 75% { transform: translate(3px, -5px); opacity: 1; } }
+.a-pend { animation: g-pend 3.8s ease-in-out infinite; } .a-pend.slow { animation-duration: 5.6s; }
+@keyframes g-pend { 25% { transform: rotate(2.5deg); } 75% { transform: rotate(-2.5deg); } }
+.a-glowpulse { animation: g-pulse 2.4s ease-in-out infinite; }
+@keyframes g-pulse { 50% { opacity: .25; } }
+.a-raise { animation: g-raise 3.2s ease-in-out infinite; } .a-raise.r2 { animation-name: g-raise2; animation-duration: 3.5s; }
+@keyframes g-raise { 40% { transform: rotate(14deg); } 55% { transform: rotate(10deg); } }
+@keyframes g-raise2 { 40% { transform: rotate(-14deg); } 55% { transform: rotate(-10deg); } }
+.a-web { animation: g-web 6s ease-in-out infinite; }
+@keyframes g-web { 25% { transform: rotate(1.2deg); } 75% { transform: rotate(-1.2deg); } }
+.a-neck { animation: g-neck 3.6s ease-in-out infinite; } .a-neck.n2 { animation-name: g-neck2; }
+@keyframes g-neck { 40% { transform: rotate(-4deg); } 60% { transform: rotate(3deg); } }
+@keyframes g-neck2 { 0%, 38%, 100% { transform: rotate(0); } 46% { transform: rotate(-9deg); } 54% { transform: rotate(5deg); } 70% { transform: rotate(0); } }
+.a-hiss { animation: g-hiss 3.6s ease-in-out infinite; }
+@keyframes g-hiss { 0%, 42%, 100% { transform: rotate(0); } 48% { transform: rotate(-7deg); } 56% { transform: rotate(3deg); } 66% { transform: rotate(0); } }
+.a-flap { animation: g-flap 3.6s ease-in-out infinite; }
+@keyframes g-flap { 0%, 36%, 100% { transform: rotate(0); } 46% { transform: rotate(-12deg); } 52% { transform: rotate(-5deg); } 58% { transform: rotate(-11deg); } 72% { transform: rotate(0); } }
+.a-wing { animation: g-wing .12s linear infinite alternate; }
+@keyframes g-wing { to { transform: scale(1, .35); } }
+.a-buzz { animation: g-buzz 1.6s ease-in-out infinite; }
+.a-buzz.z1 { animation-duration: 1.3s; animation-direction: reverse; } .a-buzz.z2 { animation-duration: 1.9s; } .a-buzz.z3 { animation-duration: 2.2s; animation-direction: reverse; }
+.a-buzz.z4 { animation-duration: 1.5s; } .a-buzz.z5 { animation-duration: 1.75s; animation-direction: reverse; }
+@keyframes g-buzz { 25% { transform: translate(5px, -4px) rotate(8deg); } 50% { transform: translate(-2px, -7px); } 75% { transform: translate(-5px, -2px) rotate(-8deg); } }
+.a-drip { animation: g-drip 2.6s ease-in infinite; } .a-drip.d2 { animation-duration: 3.4s; animation-delay: 1.1s; }
+@keyframes g-drip { 0% { transform: scale(.2); } 35% { transform: scale(1); opacity: 1; } 70% { transform: translate(0, 28px); opacity: 1; } 71%, 100% { transform: translate(0, 28px); opacity: 0; } }
+.a-rise { animation: g-rise 3.2s ease-out infinite; } .a-rise.r1 { animation-duration: 3.8s; animation-delay: .6s; }
+.a-rise.r2 { animation-duration: 4.4s; animation-delay: 1.4s; } .a-rise.r3 { animation-duration: 3.5s; animation-delay: 2.2s; }
+@keyframes g-rise { 0% { transform: translate(0, 4px) scale(.8); opacity: 0; } 30% { opacity: .9; } 100% { transform: translate(0, -16px) scale(1.4); opacity: 0; } }
+.a-trap { animation: g-trap 2.8s infinite; }
+@keyframes g-trap { 0%, 80%, 100% { transform: rotate(0); } 83% { transform: rotate(-1.6deg); } 86% { transform: rotate(1deg); } 89% { transform: rotate(-.8deg); } 92% { transform: rotate(0); } }
+.a-fall { animation: g-fall 2.4s ease-in infinite; } .a-fall.f1 { animation-duration: 2.9s; animation-delay: .7s; }
+.a-fall.f2 { animation-duration: 2.2s; animation-delay: 1.3s; } .a-fall.f3 { animation-duration: 3.3s; animation-delay: 1.9s; }
+@keyframes g-fall { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translate(-3px, 30px) rotate(90deg); opacity: 0; } }
+.a-flame.f2 { animation-duration: 1.15s; animation-delay: .2s; } .a-flame.f3 { animation-duration: .75s; animation-delay: .4s; }
+.a-steam { animation: g-steam 3.6s ease-out infinite; }
+.a-steam.r1 { animation-duration: 4.2s; animation-delay: .9s; } .a-steam.r2 { animation-duration: 3.9s; animation-delay: 1.8s; } .a-steam.r3 { animation-duration: 4.6s; animation-delay: 2.6s; }
+@keyframes g-steam { 0% { transform: translate(0, 0) scale(.5); opacity: 0; } 25% { opacity: 1; } 100% { transform: translate(6px, -44px) scale(2); opacity: 0; } }
+.a-spark { animation: g-spark 2.2s ease-out infinite; }
+.a-spark.p1 { animation-duration: 2.7s; animation-delay: .5s; } .a-spark.p2 { animation-duration: 1.9s; animation-delay: 1.1s; } .a-spark.p3 { animation-duration: 3.1s; animation-delay: 1.6s; }
+@keyframes g-spark { 0% { transform: translate(0, 24px); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(5px, -30px); opacity: 0; } }
+.a-bubble { animation: g-bubble 1.4s ease-in-out infinite; } .a-bubble.u2 { animation-duration: 1.9s; animation-delay: .5s; }
+@keyframes g-bubble { 0%, 100% { transform: scale(0); } 60% { transform: scale(1.2); opacity: 1; } 80% { transform: scale(1.4); opacity: 0; } }
+.a-stomp { animation: g-stomp 1.1s ease-in infinite; } .a-stomp.s2 { animation-duration: 1.4s; animation-delay: .3s; } .a-stomp.s3 { animation-duration: 2.3s; }
+@keyframes g-stomp { 0%, 60%, 100% { transform: translate(0, 0); } 30% { transform: translate(0, -9px) rotate(-3deg); } }
+.a-crumb { animation: g-crumb 2.8s ease-in infinite; }
+.a-crumb.c1 { animation-duration: 3.4s; animation-delay: .8s; } .a-crumb.c2 { animation-duration: 2.5s; animation-delay: 1.5s; } .a-crumb.c3 { animation-duration: 3.9s; animation-delay: 2.1s; }
+@keyframes g-crumb { 0% { transform: translate(0, 0); opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translate(4px, 150px) rotate(200deg); opacity: 0; } }
+.a-tumble { animation: g-tumble 3.2s ease-in-out infinite; }
+@keyframes g-tumble { 0%, 100% { transform: translate(0, 0) rotate(0); } 40% { transform: translate(34px, 0) rotate(90deg); } 55% { transform: translate(38px, 0) rotate(90deg); } 85% { transform: translate(0, 0) rotate(0); } }
+.a-wax { animation: g-wax 4s ease-in infinite; }
+@keyframes g-wax { 0% { transform: scale(.3); } 60% { transform: translate(0, 8px) scale(1, 1.4); } 100% { transform: translate(0, 10px) scale(1, 1.5); } }
+@media (prefers-reduced-motion: reduce) {
+  .bn { animation: none !important; }
+}
+/* Große Wächter dürfen Pip und die Schadensreihe nicht verdecken. */
+.arena > .danger, .arena > .pipslot { z-index: 2; }
+.foe.w2 .enemy-art, .foe.w3 .enemy-art { max-height: 120px; width: auto; max-width: 100%; }
+@media (max-height: 700px) { .foe.w2 .enemy-art, .foe.w3 .enemy-art { max-height: 78px; } }

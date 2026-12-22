@@ -722,7 +722,7 @@ function renderArena(s, c, f) {
     }));
     const danger = threatAt(f, col);
     cells.push(h('div', { class: `danger${danger > 0 ? ' on' : ''}`, style: `grid-column:${col + 1};grid-row:2`, 'aria-label': `${t(`col.${col}`)}: −${danger}` }, danger > 0 ? `−${danger}` : '·'));
-    cells.push(h('div', { class: 'pipslot', 'data-col': col, style: `grid-column:${col + 1};grid-row:3` }, f.col === col ? raw(pip()) : null));
+    cells.push(h('div', { class: 'pipslot', 'data-col': col, style: `grid-column:${col + 1};grid-row:3` }, f.col === col ? raw(pip(s.role)) : null));
   }
   for (const e of f.enemies) {
     cells.push(h('div', { class: `foe w${e.w}`, style: `grid-column:${e.col + 1} / span ${e.w};grid-row:1` },

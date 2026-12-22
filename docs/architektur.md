@@ -118,7 +118,7 @@ beute k  = stream(master, "loot", k)
 | `src/content/index.js` | Verzeichnis der Geschichten; `kleiner-wurf/*.json` mit `story`, `chapters`, `enemies`, `faces`, `roles`, `relics`, `events`, `difficulty` |
 | `src/plugin/index.js` | Plugin `deswuerfelswege` (API 1), 2 KI-Stufen, Rückgängig nur für `place` und `trick` im laufenden Zug |
 | `src/bot/` | `common.js` (Weg, Belohnung, Werkbank), `einsteiger.js` (Stufe 1), `planer.js` (Stufe 2) |
-| `src/ui/` | `app.js` (Lager, Aufbruch, Logbuch, Anleitung, Weg, Kampf, Belohnung, Werkbank, Ereignis, Ende, Ziehen, Joker-Wahl, Tastatur), `art.js` (SVG), `scenes.js` (Szenenbilder 360 × 200: Abschnitte, Ereignisse, Pip in jeder Rolle), `store.js` |
+| `src/ui/` | `app.js` (Lager, Aufbruch, Logbuch, Anleitung, Weg, Kampf, Belohnung, Werkbank, Ereignis, Ende, Ziehen, Joker-Wahl, Tastatur), `art.js` (SVG-Figuren mit Gelenken: `bone()` setzt den Drehpunkt, CSS in `styles.css` dreht; nur `transform` und `opacity`), `scenes.js` (Szenenbilder 360 × 200: Abschnitte, Ereignisse, Pip in jeder Rolle), `store.js` |
 | `tools/serve.mjs`, `tools/sim.mjs` | Entwicklungs-Server, Simulation mit Bericht |
 
 Der Stand hat eine **Phase**: `map` (Weg), `fight` (Kampf), `reward` (Belohnung), `bench` (Werkbank), `event` (Ereignis), `won`, `lost` oder `abandoned`. Jede Phase erlaubt nur ihre Züge, sonst kommt der Fehlercode `bad_phase`. Die Oberfläche zeigt den Bildschirm zur Phase. Die Route folgt mit `history.replaceState`: `#/zug/weg`, `#/zug/kampf`, `#/zug/knoten`, `#/zug/ende`.
@@ -251,6 +251,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`.
 | Eigenschaft | Dauerhafte Regel einer Rolle, zum Beispiel „Jede Bewegung gibt 2 Deckung“ |
 | Erschwernis | Regel einer Stufe der Schwierigkeit, zum Beispiel „Gegner haben 10 % mehr Leben“ |
 | Ereignis | Knoten mit 2 oder 3 Wahlen; eine Wahl ändert Leben, Seiten oder Fundstücke |
+| Gelenk (Bone) | Gruppe in einer Figur mit eigenem Drehpunkt; eine CSS-Animation dreht oder verschiebt sie |
 | Geschichtskarte | Bild mit kurzem Text vor dem Streifzug, bei jedem neuen Abschnitt und vor jedem Wächter |
 | Übungs-Streifzug | Prototyp M1: 4 feste Kämpfe im Lager der Schenke, ohne Weg und Belohnung. In M2 ersetzt. |
 | Vorratsstelle | Knoten, an dem die Figur 30 % ihrer Leben heilt |

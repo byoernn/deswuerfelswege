@@ -1,114 +1,562 @@
-// Einfache SVG-Grafik für den Prototyp: Figur, Gegner, Würfel, Symbole der Absichten.
-// Nur Formen, kein Text. Texte kommen aus src/i18n.
+// Grafik von Des Würfels Wege: Pip, Gegner, Lager, Würfel und Symbole.
+// Stil: Bilderbuch bei Kerzenlicht. Inline-SVG ohne Text und ohne style-Attribute (CSP).
+// Figuren sind Skelette aus verschachtelten Gruppen (Bones). Jedes Gelenk dreht um den
+// Ursprung seiner Gruppe. Die Animationen stehen in public/styles.css, Block „Animationen der Grafik“.
 
 const svg = (viewBox, body, cls = '') => `<svg class="${cls}" viewBox="${viewBox}" aria-hidden="true" focusable="false">${body}</svg>`;
 
-export function pip() {
-  return svg('-48 -36 96 60', `
-    <ellipse cx="0" cy="18" rx="26" ry="5" fill="#000" opacity=".35"/>
-    <path d="M14 10 C30 14 40 4 44 -6" stroke="#d99a8a" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <ellipse cx="2" cy="4" rx="18" ry="13" fill="#8c8076"/>
-    <path d="M-10 -2 C-18 -6 -26 -2 -30 4 C-24 8 -16 8 -10 6Z" fill="#a09488"/><circle cx="-30" cy="4" r="2.5" fill="#d99a8a"/>
-    <circle cx="-8" cy="-10" r="7" fill="#a09488"/><circle cx="-8" cy="-10" r="4" fill="#d99a8a"/><circle cx="-18" cy="-1" r="2" fill="#1a100a"/>
-    <path d="M6 -4 L34 -30" stroke="#d8dde2" stroke-width="2.5" stroke-linecap="round"/><circle cx="8" cy="-6" r="3" fill="none" stroke="#d8dde2" stroke-width="1.5"/>`, 'pip');
+// ---------- Hilfsfunktionen für alle Grafiken ----------
+
+let seq = 0;
+/** Eindeutiger Präfix für IDs von Verläufen, pro Grafik und Instanz. */
+export const uid = (p) => `${p}${(++seq).toString(36)}`;
+
+/** Gelenk: Gruppe mit Drehpunkt (x, y). Der Inhalt bleibt in den Koordinaten der Eltern. */
+export const bone = (cls, x, y, body) => `<g transform="translate(${x} ${y})"><g class="bn ${cls}"><g transform="translate(${-x} ${-y})">${body}</g></g></g>`;
+
+const stops = (s) => s.map(([o, c, a]) => `<stop offset="${o}" stop-color="${c}"${a == null ? '' : ` stop-opacity="${a}"`}/>`).join('');
+export const lin = (id, x1, y1, x2, y2, s) => `<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${stops(s)}</linearGradient>`;
+export const rad = (id, cx, cy, r, s, more = '') => `<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}"${more}>${stops(s)}</radialGradient>`;
+
+/** Fester Zufall, damit jede Grafik bei jedem Aufruf gleich aussieht. */
+export const rnd = (seed) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+const f1 = (n) => Math.round(n * 10) / 10;
+
+/** Weicher Schatten am Boden. */
+export const shadow = (cx, cy, rx, ry, o = 0.45) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#000" opacity="${o * 0.5}"/><ellipse cx="${cx}" cy="${cy}" rx="${f1(rx * 0.7)}" ry="${f1(ry * 0.65)}" fill="#000" opacity="${o * 0.6}"/>`;
+
+/** Kleiner Glanzstern, funkelt. */
+export const twinkle = (x, y, r = 4, cls = 'a-twinkle', color = '#fff6d8') => bone(cls, x, y, `<path d="M${x} ${y - r} Q${x + r * 0.18} ${y - r * 0.18} ${x + r} ${y} Q${x + r * 0.18} ${y + r * 0.18} ${x} ${y + r} Q${x - r * 0.18} ${y + r * 0.18} ${x - r} ${y} Q${x - r * 0.18} ${y - r * 0.18} ${x} ${y - r}Z" fill="${color}"/>`);
+
+/** Auge mit Glanzpunkt. Blinzelt mit eigener Gruppe um den Mittelpunkt. */
+const eye = (x, y, rx, ry, cls = 'a-blink', iris = '#140b07') => bone(cls, x, y, `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${iris}"/><circle cx="${f1(x - rx * 0.35)}" cy="${f1(y - ry * 0.4)}" r="${f1(Math.max(rx, ry) * 0.36)}" fill="#fff"/><circle cx="${f1(x + rx * 0.35)}" cy="${f1(y + ry * 0.35)}" r="${f1(Math.max(rx, ry) * 0.15)}" fill="#fff" opacity=".7"/>`);
+
+/** Kerze mit Halter, flackernder Flamme und Lichthof. (x, y) ist der Fuß. */
+export function candle(x, y, s = 1, { halo = 60, stub = false } = {}) {
+  const k = uid('cd');
+  const h = stub ? 14 : 30;
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <defs>${lin(`${k}w`, 0, 0, 1, 0, [[0, '#fff4dc'], [0.55, '#f0dcb2'], [1, '#b8946a']])}${rad(`${k}g`, 0.5, 0.5, 0.5, [[0, '#ffd98a', 0.55], [0.35, '#ffb04a', 0.18], [1, '#ff9a3a', 0]])}${rad(`${k}f`, 0.5, 0.75, 0.6, [[0, '#fffbe8'], [0.35, '#ffe27a'], [0.8, '#ff9a2e'], [1, '#e0601e']])}</defs>
+    ${bone('a-glow', 0, -h - 8, `<circle cx="0" cy="${-h - 8}" r="${halo}" fill="url(#${k}g)"/>`)}
+    <ellipse cx="0" cy="1" rx="13" ry="3.2" fill="#3a2410"/>
+    <path d="M-13 0 C-13 3 13 3 13 0 L11 -2 C11 0 -11 0 -11 -2Z" fill="#b8863a"/><path d="M-11 -2 C-11 0 11 0 11 -2" stroke="#f2cf7a" stroke-width=".8" fill="none" opacity=".7"/>
+    <path d="M11 -1 C18 -2 19 -8 14 -9" stroke="#b8863a" stroke-width="2" fill="none"/>
+    <path d="M-6 -2 V${-h} C-6 ${-h - 2} 6 ${-h - 2} 6 ${-h} V-2 C6 0 -6 0 -6 -2Z" fill="url(#${k}w)"/>
+    <path d="M-6 ${-h + 1} C-7 ${-h + 6} -4 ${-h + 8} -5 ${-h + 13} C-4 ${-h + 15} -2 ${-h + 13} -3 ${-h + 8} M3 ${-h + 1} C4 ${-h + 5} 6 ${-h + 6} 5 ${-h + 9}" stroke="#fff8e6" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>
+    <path d="M0 ${-h - 1} V${-h - 5}" stroke="#2a170b" stroke-width="1.2"/>
+    ${bone('a-flame', 0, -h - 3, `<path d="M0 ${-h - 20} C5 ${-h - 12} 5 ${-h - 6} 0 ${-h - 2} C-5 ${-h - 6} -5 ${-h - 12} 0 ${-h - 20}Z" fill="url(#${k}f)"/><ellipse cx="0" cy="${-h - 5}" rx="1.6" ry="2.4" fill="#8ab4ff" opacity=".55"/>`)}
+  </g>`;
 }
 
-const ENEMIES = {
-  kakerlake: `
-    <ellipse cx="0" cy="26" rx="30" ry="5" fill="#000" opacity=".3"/>
-    <g stroke="#3a2010" stroke-width="3" stroke-linecap="round" fill="none">
-      <path d="M-10 4 L-28 -6 M-12 12 L-30 14 M-10 18 L-26 28 M10 4 L28 -6 M12 12 L30 14 M10 18 L26 28"/>
-      <path d="M-4 -20 C-10 -34 -20 -38 -28 -36 M4 -20 C10 -34 20 -38 28 -36" stroke-width="2"/>
+/** Stehendes Fass. (x, y) ist die Mitte unten. */
+export function barrel(x, y, w, h, { dark = 0 } = {}) {
+  const k = uid('br');
+  const r = w / 2, t = y - h, b = w * 0.06, ry = w * 0.12;
+  const staves = [-0.62, -0.3, 0, 0.3, 0.62].map((q) => `M${f1(x + q * r)} ${f1(t + ry)} Q${f1(x + q * r * 1.14)} ${f1(y - h / 2)} ${f1(x + q * r)} ${y}`).join(' ');
+  const hoop = (yy) => `<path d="M${f1(x - r - b * 0.6)} ${f1(yy)} Q${x} ${f1(yy + ry * 1.2)} ${f1(x + r + b * 0.6)} ${f1(yy)}" stroke="#2c2622" stroke-width="${f1(w * 0.07)}" fill="none"/><path d="M${f1(x - r - b * 0.4)} ${f1(yy - w * 0.02)} Q${x} ${f1(yy + ry * 1.2 - w * 0.02)} ${f1(x + r * 0.4)} ${f1(yy + ry * 0.5)}" stroke="#8c8278" stroke-width="${f1(w * 0.015)}" fill="none" opacity=".8"/>`;
+  return `<g>
+    <defs>${lin(`${k}b`, 0, 0, 1, 0, [[0, '#3a2210'], [0.28, '#a8703c'], [0.45, '#b97f46'], [0.8, '#6e4321'], [1, '#2e1a0c']])}${lin(`${k}t`, 0, 0, 0, 1, [[0, '#8a5a2e'], [1, '#5a391c']])}</defs>
+    <path d="M${f1(x - r)} ${f1(t + ry)} C${f1(x - r - b)} ${f1(t + h * 0.4)} ${f1(x - r - b)} ${f1(y - h * 0.3)} ${f1(x - r)} ${y} Q${x} ${f1(y + ry)} ${f1(x + r)} ${y} C${f1(x + r + b)} ${f1(y - h * 0.3)} ${f1(x + r + b)} ${f1(t + h * 0.4)} ${f1(x + r)} ${f1(t + ry)}Z" fill="url(#${k}b)"/>
+    <path d="${staves}" stroke="#2a170b" stroke-width="${f1(w * 0.012 + 0.4)}" fill="none" opacity=".55"/>
+    ${hoop(t + h * 0.24)}${hoop(y - h * 0.22)}
+    <ellipse cx="${x}" cy="${f1(t + ry)}" rx="${r}" ry="${f1(ry)}" fill="url(#${k}t)" stroke="#2c2622" stroke-width="${f1(w * 0.05)}"/>
+    <path d="M${f1(x - r * 0.6)} ${f1(t + ry * 0.4)} L${f1(x - r * 0.6)} ${f1(t + ry * 1.6)} M${f1(x + r * 0.1)} ${f1(t + ry * 0.05)} V${f1(t + ry * 1.95)}" stroke="#3a2412" stroke-width=".8" opacity=".6"/>
+    <path d="M${f1(x - r * 0.72)} ${f1(t + h * 0.35)} Q${f1(x - r * 0.8)} ${f1(y - h * 0.45)} ${f1(x - r * 0.7)} ${f1(y - h * 0.3)}" stroke="#ffd9a0" stroke-width="${f1(w * 0.025)}" fill="none" opacity=".35" stroke-linecap="round"/>
+    ${dark ? `<path d="M${f1(x - r)} ${f1(t + ry)} C${f1(x - r - b)} ${f1(t + h * 0.4)} ${f1(x - r - b)} ${f1(y - h * 0.3)} ${f1(x - r)} ${y} Q${x} ${f1(y + ry)} ${f1(x + r)} ${y} C${f1(x + r + b)} ${f1(y - h * 0.3)} ${f1(x + r + b)} ${f1(t + h * 0.4)} ${f1(x + r)} ${f1(t + ry)}Z" fill="#140a05" opacity="${dark}"/>` : ''}
+  </g>`;
+}
+
+/** Sack aus Leinen mit Falten und Bindfaden. (x, y) ist die Mitte unten. */
+export function sack(x, y, w, h, { tone = 0 } = {}) {
+  const k = uid('sk');
+  const r = w / 2, t = y - h;
+  const c = tone ? ['#e8d4a8', '#b8996a', '#6e5636'] : ['#dcc79a', '#a88a5c', '#5e4a2e'];
+  return `<g>
+    <defs>${rad(`${k}s`, 0.35, 0.35, 0.8, [[0, c[0]], [0.55, c[1]], [1, c[2]]])}</defs>
+    <path d="M${f1(x - r)} ${y} C${f1(x - r * 1.15)} ${f1(y - h * 0.5)} ${f1(x - r * 0.7)} ${f1(t + h * 0.22)} ${f1(x - r * 0.25)} ${f1(t + h * 0.12)} L${f1(x - r * 0.3)} ${f1(t - h * 0.02)} Q${x} ${f1(t + h * 0.05)} ${f1(x + r * 0.32)} ${f1(t - h * 0.04)} L${f1(x + r * 0.25)} ${f1(t + h * 0.12)} C${f1(x + r * 0.75)} ${f1(t + h * 0.22)} ${f1(x + r * 1.18)} ${f1(y - h * 0.5)} ${f1(x + r)} ${y} Q${x} ${f1(y + h * 0.06)} ${f1(x - r)} ${y}Z" fill="url(#${k}s)"/>
+    <path d="M${f1(x - r * 0.3)} ${f1(t + h * 0.12)} Q${x} ${f1(t + h * 0.2)} ${f1(x + r * 0.28)} ${f1(t + h * 0.12)}" stroke="#7a2e1e" stroke-width="${f1(w * 0.04)}" fill="none"/>
+    <g stroke="${c[2]}" fill="none" stroke-linecap="round" opacity=".55" stroke-width="${f1(w * 0.02 + 0.3)}">
+      <path d="M${f1(x - r * 0.15)} ${f1(t + h * 0.22)} Q${f1(x - r * 0.45)} ${f1(t + h * 0.5)} ${f1(x - r * 0.6)} ${f1(y - h * 0.1)}"/>
+      <path d="M${f1(x + r * 0.2)} ${f1(t + h * 0.25)} Q${f1(x + r * 0.3)} ${f1(t + h * 0.45)} ${f1(x + r * 0.1)} ${f1(t + h * 0.62)}"/>
+      <path d="M${f1(x + r * 0.55)} ${f1(t + h * 0.45)} Q${f1(x + r * 0.7)} ${f1(y - h * 0.3)} ${f1(x + r * 0.5)} ${f1(y - h * 0.05)}"/>
     </g>
-    <ellipse cx="0" cy="8" rx="15" ry="20" fill="#7a3f1d"/>
-    <path d="M0 -10 V27" stroke="#4e2610" stroke-width="2"/>
-    <ellipse cx="0" cy="-14" rx="9" ry="7" fill="#5a2e14"/>
-    <circle cx="-4" cy="-16" r="2" fill="#f6ead6"/><circle cx="4" cy="-16" r="2" fill="#f6ead6"/>`,
-  kellerspinne: `
-    <path d="M0 -44 V-14" stroke="#e9dcc4" stroke-width="1.5"/>
-    <g stroke="#1a100a" stroke-width="4" stroke-linecap="round" fill="none"><path d="M-8 0 C-24 -14 -32 -6 -38 8M-8 4 C-26 0 -34 12 -36 22M8 0 C24 -14 32 -6 38 8M8 4 C26 0 34 12 36 22"/></g>
-    <ellipse cx="0" cy="2" rx="16" ry="14" fill="#3b2a3f"/><ellipse cx="0" cy="-12" rx="10" ry="8" fill="#4d3752"/>
-    <circle cx="-4" cy="-13" r="2.6" fill="#fff"/><circle cx="4" cy="-13" r="2.6" fill="#fff"/>`,
-  mausefalle: `
-    <ellipse cx="0" cy="26" rx="38" ry="5" fill="#000" opacity=".3"/>
-    <rect x="-36" y="6" width="72" height="18" rx="3" fill="#c08a4e" stroke="#7a5228" stroke-width="2"/>
-    <path d="M-26 10 C-26 -24 26 -24 26 10" stroke="#c9cfd4" stroke-width="3.5" fill="none"/>
-    <circle cx="-26" cy="10" r="4" fill="#9aa1a7"/><circle cx="26" cy="10" r="4" fill="#9aa1a7"/>
-    <path d="M6 14 l14 -4 l2 6z" fill="#f3d36b"/>
-    <path d="M-30 18 h60" stroke="#7a5228" stroke-width="1.5" opacity=".6"/>`,
-  holzwurm: `
-    <ellipse cx="0" cy="26" rx="34" ry="5" fill="#000" opacity=".3"/>
-    <g fill="#e8d6ae" stroke="#a88d5c" stroke-width="2">
-      <circle cx="24" cy="16" r="8"/><circle cx="12" cy="12" r="10"/><circle cx="-2" cy="8" r="11"/><circle cx="-16" cy="2" r="12"/>
-    </g>
-    <circle cx="-22" cy="-2" r="2.4" fill="#1a100a"/><circle cx="-14" cy="-4" r="2.4" fill="#1a100a"/>
-    <path d="M-24 6 q4 3 8 0" stroke="#7a5228" stroke-width="2" fill="none"/>
-    <circle cx="20" cy="-14" r="2" fill="#c08a4e"/><circle cx="28" cy="-6" r="1.6" fill="#c08a4e"/><circle cx="14" cy="-22" r="1.4" fill="#c08a4e"/>`,
+    <path d="M${f1(x - r * 0.85)} ${f1(y - h * 0.55)} Q${f1(x - r * 0.75)} ${f1(t + h * 0.3)} ${f1(x - r * 0.35)} ${f1(t + h * 0.2)}" stroke="#fff2cc" stroke-width="${f1(w * 0.03)}" fill="none" opacity=".45" stroke-linecap="round"/>
+    <g fill="${c[2]}" opacity=".5">${[0.2, -0.35, 0.5].map((q, i) => `<circle cx="${f1(x + q * r)}" cy="${f1(y - h * (0.3 + i * 0.12))}" r="${f1(w * 0.012 + 0.2)}"/>`).join('')}</g>
+  </g>`;
+}
+
+/** Schwebende Staubkörner im Lichtkegel. */
+export function motes(n, x, y, w, h, seed = 7, color = '#ffe8b0') {
+  const r = rnd(seed);
+  let out = '';
+  for (let i = 0; i < n; i++) {
+    const px = f1(x + r() * w), py = f1(y + r() * h);
+    out += bone(`a-mote m${i % 5}`, px, py, `<circle cx="${px}" cy="${py}" r="${f1(0.6 + r() * 0.9)}" fill="${color}"/>`);
+  }
+  return `<g opacity=".8">${out}</g>`;
+}
+
+// ---------- Pip ----------
+
+const GEAR_FRONT = {
+  hilde: () => '<path d="M-14 -4 L-18 18" stroke="#7a5228" stroke-width="2" stroke-linecap="round"/><path d="M-14 -4 Q-15 -8 -11 -8" stroke="#7a5228" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  // Nadel als Degen, Griff mit rotem Faden umwickelt, Faden hängt aus dem Öhr.
+  nadelfechter: () => `
+    ${bone('a-sway s2', -8, 6, '<path d="M-8 6 Q-5 12 1 12 Q5 12 6 16" stroke="#c0392b" stroke-width=".9" fill="none" stroke-linecap="round"/>')}
+    <path d="M-8 6 L-36 -22" stroke="#59626a" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M-8.6 5 L-35.6 -22" stroke="#eef3f6" stroke-width=".8" stroke-linecap="round"/>
+    <ellipse cx="-7.4" cy="6.6" rx="1.8" ry=".9" transform="rotate(45 -7.4 6.6)" fill="#2a2420"/>
+    <path d="M-10 4 l-2 -2 M-11 5 l-2.4 -2.4 M-12.2 3 l-1.6 -1.6" stroke="#c0392b" stroke-width="1.6" stroke-linecap="round"/>
+    ${twinkle(-36, -22, 3.2)}`,
+  // Hosenknopf aus Horn als Schild, Faden durch die vier Löcher.
+  knopftraeger: (k) => `
+    <defs>${rad(`${k}k`, 0.35, 0.3, 0.8, [[0, '#e0a070'], [0.5, '#b0623a'], [1, '#5e2c14']])}</defs>
+    <circle cx="-15" cy="1" r="11" fill="#000" opacity=".25"/>
+    <circle cx="-16" cy="0" r="11" fill="url(#${k}k)"/>
+    <circle cx="-16" cy="0" r="8" fill="none" stroke="#6e3418" stroke-width="1.4"/>
+    <circle cx="-16" cy="0" r="7.2" fill="none" stroke="#f0b886" stroke-width=".6" opacity=".6"/>
+    <g fill="#3a1808"><circle cx="-18.5" cy="-2.5" r="1.5"/><circle cx="-13.5" cy="-2.5" r="1.5"/><circle cx="-18.5" cy="2.5" r="1.5"/><circle cx="-13.5" cy="2.5" r="1.5"/></g>
+    <path d="M-18.5 -2.5 L-13.5 2.5 M-13.5 -2.5 L-18.5 2.5" stroke="#efe2c4" stroke-width="1" stroke-linecap="round"/>
+    <path d="M-24 -4 A9 9 0 0 1 -19 -8.5" stroke="#fff1d8" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".8"/>`,
+  huscher: () => '',
+  kraeuterkundler: () => `
+    ${bone('a-sway s3', -13, 0, `<path d="M-13 0 Q-17 -6 -16 -13" stroke="#5d8f4a" stroke-width="1" fill="none"/>
+    <path d="M-16 -13 C-21 -14 -22 -9 -17 -8Z M-16 -9 C-11 -11 -11 -6 -15 -5Z M-16.5 -5.5 C-21 -6 -20 -2 -16 -2.5Z" fill="#7fb069"/>
+    <path d="M-16 -13 L-18 -10 M-15.5 -9 L-13.5 -7.5" stroke="#4a7a3a" stroke-width=".5"/>`)}`,
 };
 
-const SPIDER_BIG = `
-    <path d="M0 -44 V-18" stroke="#c9cfd4" stroke-width="2"/>
-    <g stroke="#2a1a20" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-10 0 C-28 -18 -38 -8 -44 10M-10 6 C-30 2 -40 16 -42 28M10 0 C28 -18 38 -8 44 10M10 6 C30 2 40 16 42 28"/></g>
-    <ellipse cx="0" cy="4" rx="20" ry="17" fill="#5b4a52"/><ellipse cx="0" cy="-14" rx="12" ry="9" fill="#6e5a63"/>
-    <path d="M-12 -2 q12 10 24 0" stroke="#8c7a82" stroke-width="2" fill="none"/>
-    <circle cx="-5" cy="-15" r="3" fill="#ffd27a"/><circle cx="5" cy="-15" r="3" fill="#ffd27a"/><circle cx="0" cy="-20" r="2" fill="#ffd27a"/>`;
+const GEAR_BODY = {
+  // Hilde, die alte Maus: gestricktes Schultertuch.
+  hilde: () => `<path d="M-10 -12 C-4 -6 6 -6 10 -13 C16 -8 18 2 12 8 C4 4 -6 4 -11 -2Z" fill="#8a3a5a"/><path d="M-9 -9 C-3 -4 6 -4 10 -10 M-9 -5 C-3 0 6 0 12 -5" stroke="#c0628a" stroke-width="1" fill="none" stroke-dasharray="1.4 1"/><path d="M12 8 l-1 4 M9 7 l-1.6 3.6 M6 6 l-1.6 3.2" stroke="#8a3a5a" stroke-width=".9"/>`,
+  nadelfechter: () => '',
+  knopftraeger: () => '',
+  // Blaues Halstuch mit flatternden Zipfeln.
+  huscher: (k) => `
+    <defs>${lin(`${k}t`, 0, 0, 0, 1, [[0, '#5fa2b6'], [1, '#2b5a6a']])}</defs>
+    ${bone('a-flutter', 4, -12, `<path d="M3 -14 C10 -16 15 -11 22 -14 L19 -9 L24 -7 C17 -5 10 -9 3 -9Z" fill="url(#${k}t)"/><path d="M8 -12 C12 -12 16 -10 20 -11 M8 -10 C12 -9 15 -8 19 -8" stroke="#1e4250" stroke-width=".6" fill="none" opacity=".7"/>`)}
+    <path d="M-9 -12 C-6 -8 2 -8 5 -12 L5 -7 C1 -3 -6 -3 -10 -7Z" fill="url(#${k}t)"/>
+    <path d="M-8 -9 C-4 -6 1 -6 4 -9" stroke="#9fd2e0" stroke-width=".7" fill="none" opacity=".7"/>
+    <circle cx="4" cy="-10" r="2.4" fill="#2f6676"/><g fill="#d8eef4" opacity=".8"><circle cx="-5" cy="-6" r=".6"/><circle cx="-1" cy="-5.6" r=".6"/><circle cx="-7.6" cy="-8.4" r=".6"/></g>`,
+  // Kräuterbeutel aus Leder am Riemen.
+  kraeuterkundler: (k) => `
+    <defs>${rad(`${k}p`, 0.35, 0.3, 0.8, [[0, '#c49a5e'], [0.6, '#8a6a3e'], [1, '#4e3a1e']])}</defs>
+    <path d="M-7 -12 L13 6" stroke="#5a3e22" stroke-width="2" stroke-linecap="round"/><path d="M-7 -12.6 L13 5.4" stroke="#a07a4a" stroke-width=".6"/>
+    ${bone('a-sway s1', 12, 6, `
+      <path d="M12 4 Q10 -4 7 -6 M14 4 Q15 -3 19 -5" stroke="#4a7a3a" stroke-width=".9" fill="none"/>
+      <path d="M7 -6 C3 -8 3 -3 7 -3Z M19 -5 C23 -7 23 -2 19 -2Z M9 -3 C6 -6 9 -8 10 -4Z" fill="#7fb069"/><circle cx="16" cy="-2" r="1.4" fill="#c9a0dc"/>
+      <path d="M6 4 C4 13 7 18 13 18 C19 18 22 13 20 4Z" fill="url(#${k}p)"/>
+      <path d="M5.5 3.5 C9 7 17 7 20.5 3.5 L19 8 C16 10 10 10 7 8Z" fill="#6e5030"/>
+      <path d="M8 12 Q13 15 18 12" stroke="#e8d4a8" stroke-width=".6" fill="none" stroke-dasharray="1 1"/><circle cx="13" cy="8.6" r="1.2" fill="#d9a441"/>`)}`,
+};
 
-ENEMIES.weinfliegen = `
-    <g fill="#3a2a30"><ellipse cx="-18" cy="-8" rx="6" ry="4"/><ellipse cx="14" cy="-16" rx="6" ry="4"/><ellipse cx="4" cy="10" rx="6" ry="4"/><ellipse cx="-24" cy="16" rx="5" ry="3.5"/><ellipse cx="24" cy="6" rx="5" ry="3.5"/></g>
-    <g fill="#d9e6f2" opacity=".75"><ellipse cx="-20" cy="-14" rx="4" ry="6"/><ellipse cx="12" cy="-22" rx="4" ry="6"/><ellipse cx="2" cy="4" rx="4" ry="6"/><ellipse cx="-26" cy="11" rx="3" ry="5"/><ellipse cx="22" cy="1" rx="3" ry="5"/></g>
-    <g fill="#c62828"><circle cx="-22" cy="-9" r="1.5"/><circle cx="10" cy="-17" r="1.5"/><circle cx="0" cy="9" r="1.5"/></g>
-    <path d="M-30 26 q10 -6 20 0 t20 0 t20 0" stroke="#7a2a3a" stroke-width="2" fill="none" opacity=".6"/>`;
-ENEMIES['alte-kellerspinne'] = SPIDER_BIG;
-ENEMIES.fassspinne = `
-    <ellipse cx="0" cy="30" rx="70" ry="7" fill="#000" opacity=".3"/>
-    <rect x="-58" y="-8" width="116" height="38" rx="14" fill="#8a5a2e" stroke="#5a3a1c" stroke-width="3"/>
-    <path d="M-58 4 H58 M-58 18 H58" stroke="#5a3a1c" stroke-width="3"/>
-    <g transform="translate(0 -16)">
-      <g stroke="#1a100a" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-12 0 C-34 -20 -48 -10 -56 12M-12 6 C-36 2 -50 18 -54 30M12 0 C34 -20 48 -10 56 12M12 6 C36 2 50 18 54 30"/></g>
-      <ellipse cx="0" cy="2" rx="24" ry="19" fill="#3b2a3f"/><ellipse cx="0" cy="-18" rx="14" ry="11" fill="#4d3752"/>
-      <circle cx="-6" cy="-20" r="3.5" fill="#fff"/><circle cx="6" cy="-20" r="3.5" fill="#fff"/><circle cx="-6" cy="-20" r="1.5" fill="#1a100a"/><circle cx="6" cy="-20" r="1.5" fill="#1a100a"/>
+/**
+ * Pip als Skelett in eigenen Koordinaten: schaut nach links, Boden bei y = 18.
+ * Bones: Körper (atmet) > Kopf > Ohren, Auge, Schnurrhaare; Arm > Zubehör; Schwanz in 3 Segmenten.
+ * o.sleep: Augen zu. o.bandage: Verband. o.happy: fröhliche Augen.
+ */
+export function pipRig(gear = 'nadelfechter', o = {}) {
+  const k = uid('pp');
+  const fur = o.fur || ['#d6cabb', '#988d82', '#4c433c'];
+  const skin = '#dc9a8b', skinD = '#a8665a';
+  const eyeOpen = `${eye(-13, -22, 2.4, 2.8, 'a-blink')}`;
+  const eyeClosed = '<path d="M-15.6 -21.6 Q-13 -19.6 -10.6 -21.6" stroke="#1a0f08" stroke-width="1" fill="none" stroke-linecap="round"/>';
+  const eyeHappy = '<path d="M-15.6 -21 Q-13 -24.4 -10.6 -21" stroke="#1a0f08" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
+  const eyes = o.sleep ? eyeClosed : o.happy ? eyeHappy : eyeOpen;
+  const bandage = o.bandage ? `<path d="M-7 -31 L4 -14" stroke="#f3efe6" stroke-width="4" stroke-linecap="round"/><path d="M-7 -31 L4 -14" stroke="#cfc6b6" stroke-width="4" stroke-dasharray=".6 2.4" opacity=".7"/><path d="M-3 -25 l3 2 M-1.6 -27 l1 3" stroke="#c0392b" stroke-width=".8" opacity=".7"/>` : '';
+  const tail = bone('a-tail s1', 16, 15, `
+    <path d="M16 15 Q24 18.5 31 15.5" stroke="${skin}" stroke-width="4.2" fill="none" stroke-linecap="round"/>
+    <path d="M18 17 Q24 19 30 17" stroke="${skinD}" stroke-width="1" fill="none" opacity=".55"/>
+    <path d="M21 15.4 l.5 2.2 M25 16 l.4 2.1 M28.5 15.6 l.3 1.9" stroke="${skinD}" stroke-width=".5" opacity=".7"/>
+    ${bone('a-tail s2', 31, 15.5, `
+      <path d="M31 15.5 Q38 13 41 7" stroke="${skin}" stroke-width="3.1" fill="none" stroke-linecap="round"/>
+      <path d="M34 14.8 l.2 1.7 M37.6 12.6 l.6 1.4" stroke="${skinD}" stroke-width=".45" opacity=".7"/>
+      ${bone('a-tail s3', 41, 7, `<path d="M41 7 Q44 1 41.5 -5" stroke="${skin}" stroke-width="2.1" fill="none" stroke-linecap="round"/><path d="M42.8 3 Q43 0 41.8 -3" stroke="#f6c4b6" stroke-width=".5" fill="none"/>`)}`)}`);
+  const head = bone('a-head', -3, -11, `
+    ${bone('a-ear e2', -5, -28, '<ellipse cx="-7" cy="-33" rx="4.6" ry="5.6" fill="#6e645c"/><ellipse cx="-7" cy="-32.6" rx="2.8" ry="3.8" fill="#a8665a"/>')}
+    <path d="M4 -21 C4 -30 -6 -33 -12 -29 C-16 -26 -20 -23 -25 -19.5 C-27.4 -17.6 -26.6 -14.2 -23 -13 C-18 -11 -10 -10 -4 -11 C2 -12 4 -16 4 -21Z" fill="url(#${k}h)"/>
+    <path d="M3.6 -17 C4.4 -24 1 -31 -6 -31.4" stroke="${fur[1]}" stroke-width="1.8" fill="none" stroke-dasharray=".5 1.3" stroke-linecap="round" opacity=".8"/>
+    <ellipse cx="-15" cy="-15.4" rx="2.6" ry="1.5" fill="#f08a8a" opacity=".3"/>
+    <path d="M-4 -12 C-10 -11 -17 -12 -21 -14 C-17 -12.8 -14 -12.4 -10 -12.6Z" fill="#d6cabb" opacity=".8"/>
+    <path d="M-2 -30 C-8 -31 -14 -28 -19 -23.5" stroke="#ffe2b0" stroke-width="1" fill="none" opacity=".55" stroke-linecap="round"/>
+    <path d="M2 -24 l2 -1 M1 -19 l2.4 .2 M3 -27 l1.6 -1.4" stroke="#544a43" stroke-width=".6" opacity=".7"/>
+    <path d="M-16.4 -25.6 Q-13 -27 -10 -25" stroke="#4f4640" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".8"/>
+    ${eyes}
+    <circle cx="-25.6" cy="-17" r="2.1" fill="url(#${k}e)"/><circle cx="-26.2" cy="-17.7" r=".7" fill="#fff" opacity=".8"/>
+    <path d="M-23 -13.6 Q-21 -12.2 -19 -13.2" stroke="#5a3a30" stroke-width=".6" fill="none"/>
+    ${bone('a-whisk', -22, -15, '<path d="M-22 -15.4 L-34 -19 M-22 -14.8 L-34.6 -14.6 M-21.6 -14.2 L-32 -10" stroke="#f4ece0" stroke-width=".5" opacity=".85" stroke-linecap="round"/>')}
+    ${bandage}${o.glasses ? '<circle cx="-13" cy="-22" r="4" fill="#cfe6f0" opacity=".25" stroke="#c9a040" stroke-width=".9"/><path d="M-9.2 -23 Q-6 -25 -3 -23.6" stroke="#c9a040" stroke-width=".7" fill="none"/><path d="M-15 -24.6 l2 -.6" stroke="#fff" stroke-width=".8" opacity=".9"/>' : ''}
+    ${bone('a-ear e1', 0, -27, `<circle cx="2.2" cy="-33" r="7.6" fill="url(#${k}h)"/><circle cx="2.6" cy="-32.6" r="5.2" fill="url(#${k}e)"/><path d="M-1 -36 Q2 -38.4 6 -36.4" stroke="#7a4a40" stroke-width=".6" fill="none" opacity=".7"/><path d="M-4.6 -34 A7.6 7.6 0 0 1 2 -40.6" stroke="#ffe2b0" stroke-width=".9" fill="none" opacity=".6"/>`)}`);
+  const arm = bone(gear === 'nadelfechter' ? 'a-guard' : 'a-sway s4', -5, -6, `
+    <path d="M-2 -9 C-8 -9 -13 -4 -14 -0.5 C-14.4 2 -11.4 3 -10.4 1 C-8.6 -2 -5 -3 -1 -3.4Z" fill="#7e7369"/>
+    <path d="M-3 -8.4 C-8 -8 -11 -5 -12.6 -2" stroke="#b7ab9d" stroke-width=".6" fill="none" opacity=".7"/>
+    <ellipse cx="-13" cy="1" rx="2.4" ry="2" fill="${skin}"/><path d="M-14.6 1.6 l-.6 .8 M-13.2 2.4 l-.3 .9 M-11.8 2.4 l0 .9" stroke="${skinD}" stroke-width=".5"/>
+    ${(GEAR_FRONT[gear] || GEAR_FRONT.nadelfechter)(k)}`);
+  return `<g>
+    <defs>${rad(`${k}f`, 0.3, 0.22, 0.9, [[0, fur[0]], [0.45, fur[1]], [1, fur[2]]])}${rad(`${k}h`, 0.42, 0.28, 0.8, [[0, fur[0]], [0.55, fur[1]], [1, fur[2]]])}${rad(`${k}e`, 0.5, 0.55, 0.6, [[0, '#f8c0b0'], [1, '#c27668']])}</defs>
+    ${shadow(6, 18.5, 30, 4.4)}
+    ${tail}
+    ${bone('a-breathe', 6, 18, `
+      <ellipse cx="-8" cy="16.6" rx="3.4" ry="1.8" fill="${skinD}"/>
+      <path d="M-9 6 C-11 -4 -7 -13 1 -14 C11 -15 19 -6 21 4 C23 13 18 18 9 18 L-3 18 C-9 18 -9 12 -9 6Z" fill="url(#${k}f)"/>
+      <path d="M-8 -2 C-7 -10 -3 -13 1 -14 C11 -15 19 -6 21 4 C22.4 10 20.6 15 16 17" stroke="${fur[1]}" stroke-width="2" fill="none" stroke-dasharray=".5 1.4" stroke-linecap="round" opacity=".8"/>
+      <path d="M-7.6 5 C-8.4 -3 -5 -9 -1 -9.4 C0 -2 0 10 -3 17 C-7 16 -7.6 11 -7.6 5Z" fill="#d8ccbd" opacity=".75"/>
+      <path d="M7 16 C6 10 10 6 15 5.4" stroke="#4c433c" stroke-width="1" fill="none" opacity=".45" stroke-linecap="round"/>
+      <path d="M8 16.4 C8 12 10.4 9 13.4 8" stroke="#d8ccbd" stroke-width=".7" fill="none" opacity=".35" stroke-linecap="round"/>
+      <path d="M2 -14 C11 -15 18 -8 20.4 1" stroke="#ffe2b0" stroke-width="1.3" fill="none" opacity=".55" stroke-linecap="round"/>
+      <path d="M12 -9 l2 -2 l.4 2.4 M17 -4 l2.4 -1.4 l-.2 2.6 M20 4 l2.2 -.6 l-1 2.2" stroke="#544a43" stroke-width=".5" fill="none" opacity=".45" stroke-linejoin="round"/>
+      <path d="M-4 18 C-6 15.6 2 14.2 8.6 15.8 L9.4 18Z" fill="${skin}"/><path d="M-4 17.6 l-1.2 .6 M-3.2 16.4 l-1.4 .2" stroke="${skinD}" stroke-width=".5"/>
+      ${(GEAR_BODY[gear] || GEAR_BODY.nadelfechter)(k)}
+      ${head}
+      ${arm}`)}
+  </g>`;
+}
+
+/** Pip für die Arena. gear: Rolle (Zubehör), Standard Nadelfechter. */
+export function pip(gear = 'nadelfechter') {
+  return svg('-48 -44 100 66', pipRig(gear), 'pip');
+}
+
+// ---------- Gegner ----------
+
+// Bein aus zwei Segmenten mit Gelenk an der Hüfte (Bone).
+const leg2 = (cls, ax, ay, kx, ky, fx, fy, w, color, hi) => bone(cls, ax, ay, `<path d="M${ax} ${ay} L${kx} ${ky} L${fx} ${fy}" stroke="${color}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${hi ? `<path d="M${ax} ${ay} L${kx} ${ky}" stroke="${hi}" stroke-width="${f1(w * 0.3)}" fill="none" stroke-linecap="round" opacity=".6"/>` : ''}<circle cx="${kx}" cy="${ky}" r="${f1(w * 0.55)}" fill="${color}"/>`);
+
+function kakerlake() {
+  const k = uid('kk');
+  const legs = [[-8, -2, -22, -14, -32, -6], [-10, 7, -27, 4, -36, 18], [-9, 14, -22, 22, -30, 31]];
+  const L = legs.map(([ax, ay, kx, ky, fx, fy], i) => leg2(`a-sway s${i + 1}`, ax, ay, kx, ky, fx, fy, 3, '#6a3818', '#c88a50')
+    + leg2(`a-sway s${i + 3}`, -ax, ay, -kx, ky, -fx, fy, 3, '#6a3818', '#c88a50')).join('');
+  return `<defs>${lin(`${k}w`, 0, 0, 1, 1, [[0, '#c0703a'], [0.5, '#7a3a16'], [1, '#3e1a08']])}${lin(`${k}v`, 1, 0, 0, 1, [[0, '#c0703a'], [0.5, '#7a3a16'], [1, '#3e1a08']])}${rad(`${k}p`, 0.4, 0.3, 0.8, [[0, '#7a4020'], [1, '#2a1006']])}</defs>
+    ${shadow(0, 28, 32, 5)}
+    ${L}
+    ${bone('a-breathe', 0, 28, `
+      <path d="M0 -4 C-14 -4 -17 10 -15 20 C-13 27 -6 31 0 31Z" fill="url(#${k}w)"/>
+      <path d="M0 -4 C14 -4 17 10 15 20 C13 27 6 31 0 31Z" fill="url(#${k}v)"/>
+      <path d="M0 -3 V31" stroke="#2a1006" stroke-width="1.2"/>
+      <path d="M-10 0 C-13 8 -12.5 16 -9.5 23" stroke="#ffe6c0" stroke-width="2.2" fill="none" opacity=".45" stroke-linecap="round"/>
+      <path d="M8 2 C10 8 10 12 9 16" stroke="#ffe6c0" stroke-width="1.2" fill="none" opacity=".3" stroke-linecap="round"/>
+      <path d="M-14 24 Q-7 27 -1 26 M1 26 Q7 27 14 24" stroke="#2a1006" stroke-width=".8" fill="none" opacity=".7"/>
+      <path d="M-15 -5 C-15 -16 -8 -21 0 -21 C8 -21 15 -16 15 -5 C8 -2 -8 -2 -15 -5Z" fill="#c99a5e"/>
+      <path d="M-11.4 -6.4 C-11.4 -14 -6 -18 0 -18 C6 -18 11.4 -14 11.4 -6.4 C6 -4.6 -6 -4.6 -11.4 -6.4Z" fill="url(#${k}p)"/>
+      <path d="M-7 -14 Q-3 -16.4 1 -16" stroke="#ffe6c0" stroke-width="1.4" fill="none" opacity=".55" stroke-linecap="round"/>
+      ${bone('a-sway s2', 0, -20, `
+        ${bone('a-sway s4', -3, -24, '<path d="M-3 -24 C-10 -34 -22 -42 -38 -40" stroke="#8a5530" stroke-width="1.4" fill="none" stroke-linecap="round"/>')}
+        ${bone('a-sway s5', 3, -24, '<path d="M3 -24 C10 -34 22 -42 38 -40" stroke="#8a5530" stroke-width="1.4" fill="none" stroke-linecap="round"/>')}
+        <ellipse cx="0" cy="-22" rx="6.4" ry="4.6" fill="#3a1a0a"/>
+        <path d="M-2.4 -26.4 l-1.4 -2 M2.4 -26.4 l1.4 -2" stroke="#2a1006" stroke-width="1.2" stroke-linecap="round"/>
+        ${eye(-4, -22.6, 1.9, 2.2, 'a-blink b2')}${eye(4, -22.6, 1.9, 2.2, 'a-blink b2')}
+        <path d="M-6.4 -25.6 L-2 -24.4 M6.4 -25.6 L2 -24.4" stroke="#c99a5e" stroke-width=".9" stroke-linecap="round"/>`)}`)}`;
+}
+
+function kellerspinne() {
+  const k = uid('ks');
+  const legs = [[-18, -32, -40, -14], [-22, -24, -44, 2], [-20, -13, -38, 18], [-14, -4, -26, 27]];
+  const L = legs.map(([kx, ky, fx, fy], i) => leg2(`a-sway s${i + 1}`, -3, -12, kx, ky, fx, fy, 2.2, '#9a8268', '#e6d4b4') + leg2(`a-sway s${5 - i}`, 3, -12, -kx, ky, -fx, fy, 2.2, '#9a8268', '#e6d4b4')).join('');
+  return `<defs>${rad(`${k}a`, 0.35, 0.3, 0.8, [[0, '#e6d4b4'], [0.55, '#b0946e'], [1, '#5e4630']])}${rad(`${k}c`, 0.4, 0.3, 0.8, [[0, '#cbb18c'], [1, '#6e5438']])}</defs>
+    ${shadow(0, 29, 26, 3.5, 0.3)}
+    ${bone('a-pend', 0, -60, `
+      <path d="M0 -70 V-16" stroke="#efe6d6" stroke-width=".8" opacity=".8"/>
+      ${L}
+      <ellipse cx="0" cy="5" rx="9.6" ry="13.4" fill="url(#${k}a)"/>
+      <path d="M-4 -2 L0 1 L4 -2 M-4.4 3 L0 6 L4.4 3 M-3.6 8 L0 10.6 L3.6 8" stroke="#6e5438" stroke-width="1" fill="none" opacity=".7"/>
+      <path d="M-5 -2 Q-6.4 4 -4 10" stroke="#fff3dc" stroke-width="1.2" fill="none" opacity=".5" stroke-linecap="round"/>
+      <ellipse cx="0" cy="-11" rx="7" ry="6" fill="url(#${k}c)"/>
+      ${eye(-2.6, -12, 1.8, 2, 'a-blink b3')}${eye(2.6, -12, 1.8, 2, 'a-blink b3')}
+      <circle cx="0" cy="-14.6" r=".8" fill="#140b07"/>
+      <path d="M-3.6 -14.4 L-1 -13.6 M3.6 -14.4 L1 -13.6" stroke="#3b2c2a" stroke-width=".8" stroke-linecap="round"/>`)}`;
+}
+
+function bigSpider(k, { hang = true, y = 0 } = {}) {
+  const legs = [[-11, -14, -26, -32, -42, -16], [-12, -10, -32, -16, -46, 6], [-12, -6, -30, 0, -42, 24], [-10, -2, -22, 10, -30, 30]];
+  const L = legs.map(([ax, ay, kx, ky, fx, fy], i) => {
+    const one = (s, cls) => bone(cls, s * ax, ay + y, `<path d="M${s * ax} ${ay + y} L${s * kx} ${ky + y} L${s * fx} ${fy + y}" stroke="#2a1a20" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M${s * ax} ${ay + y} L${s * kx} ${ky + y} L${s * fx} ${fy + y}" stroke="#7a6a70" stroke-width="6" fill="none" stroke-dasharray=".7 2.3" opacity=".7"/><path d="M${s * ax} ${ay + y} L${s * kx} ${ky + y}" stroke="#9a8a90" stroke-width="1" fill="none" opacity=".6"/><circle cx="${s * kx}" cy="${ky + y}" r="2.8" fill="#4a3a40"/>`);
+    return one(-1, `a-sway s${i + 1}`) + one(1, `a-sway s${5 - i}`);
+  }).join('');
+  return `${hang ? `<path d="M0 -80 V${-18 + y}" stroke="#d8dde2" stroke-width="1.1" opacity=".8"/>` : ''}
+    ${L}
+    ${bone('a-breathe', 0, 20 + y, `
+      <ellipse cx="0" cy="${6 + y}" rx="17" ry="16" fill="url(#${k}a)"/>
+      <ellipse cx="0" cy="${6 + y}" rx="17" ry="16" fill="none" stroke="#8c7a82" stroke-width="3" stroke-dasharray=".6 2" opacity=".8"/>
+      <path d="M-7 ${2 + y} L0 ${6 + y} L7 ${2 + y} M-8 ${9 + y} L0 ${13 + y} L8 ${9 + y} M-6 ${15 + y} L0 ${18 + y} L6 ${15 + y}" stroke="#d8c8b8" stroke-width="1.6" fill="none" opacity=".55" stroke-linecap="round"/>
+      <path d="M6 ${-4 + y} l5 6" stroke="#2a1a20" stroke-width="1.2" opacity=".8"/>
+      <path d="M-11 ${-2 + y} Q-14 ${6 + y} -10 ${14 + y}" stroke="#fff" stroke-width="1.6" fill="none" opacity=".2" stroke-linecap="round"/>`)}
+    <ellipse cx="0" cy="${-13 + y}" rx="12" ry="9.4" fill="url(#${k}c)"/>
+    <path d="M-12 ${-11 + y} Q0 ${-4 + y} 12 ${-11 + y}" stroke="#2a1a20" stroke-width="1" fill="none" opacity=".5"/>
+    <path d="M-4 ${-4 + y} q-2 4 -4 5 M4 ${-4 + y} q2 4 4 5" stroke="#1a0e12" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    ${bone('a-glowpulse', 0, -15 + y, `<circle cx="-4.6" cy="${-15 + y}" r="5" fill="#ffc94a" opacity=".25"/><circle cx="4.6" cy="${-15 + y}" r="5" fill="#ffc94a" opacity=".25"/>`)}
+    ${eye(-4.6, -15 + y, 2.8, 3, 'a-blink b4', '#f0b030')}${eye(4.6, -15 + y, 2.8, 3, 'a-blink b4', '#f0b030')}
+    <circle cx="-4.6" cy="${-14.6 + y}" r="1.2" fill="#1a0e08"/><circle cx="4.6" cy="${-14.6 + y}" r="1.2" fill="#1a0e08"/>
+    <g fill="#ffd27a"><circle cx="-9" cy="${-19 + y}" r="1.4"/><circle cx="9" cy="${-19 + y}" r="1.4"/><circle cx="-2.4" cy="${-20.6 + y}" r="1.2"/><circle cx="2.4" cy="${-20.6 + y}" r="1.2"/></g>
+    <path d="M-10 ${-20 + y} L-3 ${-17.6 + y} M10 ${-20 + y} L3 ${-17.6 + y}" stroke="#1a0e12" stroke-width="1.4" stroke-linecap="round"/>`;
+}
+
+function alteKellerspinne() {
+  const k = uid('ak');
+  return `<defs>${rad(`${k}a`, 0.35, 0.3, 0.8, [[0, '#8c7c84'], [0.55, '#5b4a52'], [1, '#2a1e24']])}${rad(`${k}c`, 0.4, 0.3, 0.8, [[0, '#8a7880'], [1, '#3a2c32']])}</defs>
+    <g stroke="#d8dde2" stroke-width=".6" fill="none" opacity=".35"><path d="M-48 -46 L-20 -46 M-48 -46 L-48 -22 M-48 -46 L-26 -26 M-40 -46 Q-44 -40 -48 -38 M-32 -46 Q-38 -34 -48 -30 M-26 -40 L-30 -34"/></g>
+    ${shadow(0, 31, 30, 4, 0.35)}
+    ${bone('a-pend slow', 0, -60, bigSpider(k, { y: 2 }))}`;
+}
+
+function mausefalle() {
+  const k = uid('mf');
+  return `<defs>${lin(`${k}t`, 0, 0, 0, 1, [[0, '#d9a868'], [1, '#a87440']])}${lin(`${k}f`, 0, 0, 0, 1, [[0, '#8a5a2e'], [1, '#4e3018']])}${lin(`${k}m`, 0, 0, 1, 1, [[0, '#f4f7f9'], [0.4, '#a9b1b8'], [1, '#4e565d']])}${rad(`${k}c`, 0.4, 0.3, 0.8, [[0, '#ffe58a'], [1, '#d9a032']])}</defs>
+    ${shadow(0, 27, 42, 5)}
+    <path d="M-40 10 L-30 -4 H34 L42 10Z" fill="url(#${k}t)"/>
+    <path d="M-40 10 H42 V24 H-40Z" fill="url(#${k}f)"/>
+    <g stroke="#8a5a2e" stroke-width=".7" fill="none" opacity=".7"><path d="M-30 -1 Q-6 2 18 -1 T40 6 M-35 5 Q-10 3 10 6 T38 8 M-26 2 q8 1 12 0"/></g>
+    <g stroke="#3a2010" stroke-width=".6" fill="none" opacity=".5"><path d="M-40 15 Q-10 13 20 16 T42 15 M-40 20 Q0 19 42 21"/></g>
+    <path d="M-40 10 H42" stroke="#f2d098" stroke-width=".8" opacity=".7"/>
+    <ellipse cx="-17" cy="13" rx="2" ry="1.2" fill="#3a2010" opacity=".5"/>
+    <path d="M8 4 L20 -6 L30 2 L22 6Z" fill="url(#${k}c)"/><path d="M8 4 L22 6 L22 8 L8 6Z" fill="#c08a2a"/><g fill="#c08a2a"><circle cx="18" cy="-1" r="1.6"/><circle cx="23" cy="2" r="1.1"/><circle cx="14" cy="2" r=".9"/></g>
+    ${bone('a-rise r1', 20, -8, '<path d="M20 -8 q-3 -5 0 -10 q3 -5 0 -10" stroke="#ffe58a" stroke-width="1" fill="none" opacity=".45"/>')}
+    <path d="M-22 4 Q-26 2 -22 0 Q-18 -2 -22 -4 M-14 4 Q-18 2 -14 0 Q-10 -2 -14 -4" stroke="#9aa1a7" stroke-width="1.8" fill="none"/>
+    ${bone('a-trap', -18, 2, `<path d="M-18 2 C-18 -28 26 -28 26 -2" stroke="#2a2a2e" stroke-width="4.4" fill="none" stroke-linecap="round"/><path d="M-18 2 C-18 -28 26 -28 26 -2" stroke="url(#${k}m)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-14 -14 Q-6 -23 6 -22" stroke="#fff" stroke-width="1" fill="none" opacity=".8" stroke-linecap="round"/>${twinkle(-12, -17, 3.6)}`)}
+    <path d="M-8 -1 L24 -2" stroke="#6e767d" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="-18" cy="2" r="2.6" fill="#6e767d"/><circle cx="26" cy="-1" r="2.2" fill="#6e767d"/><circle cx="-18.6" cy="1.4" r=".9" fill="#e8eef2"/>`;
+}
+
+function holzwurm() {
+  const k = uid('hw');
+  const seg = (x, y, r, cls, inner) => bone(cls, x, y, `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${k}g)"/><path d="M${f1(x - r * 0.7)} ${f1(y - r * 0.7)} Q${f1(x - r * 1.05)} ${y} ${f1(x - r * 0.7)} ${f1(y + r * 0.7)}" stroke="#b89868" stroke-width=".8" fill="none" opacity=".7"/>${inner}`);
+  const head = `<circle cx="-14" cy="-18" r="8" fill="#7a4a24"/><circle cx="-14" cy="-18" r="8" fill="url(#${k}h)"/>
+    <path d="M-20 -13 l-4 3 l3 -.4 M-17 -11.4 l-2 4 l2 -1.6" stroke="#2a1408" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    ${eye(-17.4, -20, 1.6, 1.8, 'a-blink b2')}${eye(-11.6, -21, 1.6, 1.8, 'a-blink b2')}
+    <path d="M-18 -15.4 q2 1.2 4 0" stroke="#2a1408" stroke-width=".8" fill="none"/>`;
+  const chain = seg(4, 2, 10, 'a-sway s1', seg(-3, -7, 9, 'a-sway s2', seg(-9, -13, 8.4, 'a-sway s3', bone('a-sway s4', -13, -17, head))));
+  return `<defs>${lin(`${k}b`, 0, 0, 0, 1, [[0, '#b98a52'], [1, '#6e4624']])}${rad(`${k}e`, 0.5, 0.5, 0.5, [[0, '#d9b07a'], [0.7, '#a8783e'], [1, '#6e4624']])}${rad(`${k}g`, 0.35, 0.3, 0.8, [[0, '#fff6e0'], [0.6, '#ead7ae'], [1, '#b8996a']])}${rad(`${k}h`, 0.35, 0.3, 0.7, [[0, '#c08a5a', 0.9], [1, '#3a1a08', 0.2]])}</defs>
+    ${shadow(0, 28, 40, 5)}
+    <path d="M-38 6 L-30 -2 H40 V26 H-38Z" fill="url(#${k}b)"/>
+    <ellipse cx="-34" cy="16" rx="6" ry="11" fill="url(#${k}e)"/>
+    <g stroke="#6e4624" stroke-width=".6" fill="none"><ellipse cx="-34" cy="16" rx="3.6" ry="7"/><ellipse cx="-34" cy="16" rx="1.6" ry="3.4"/></g>
+    <g stroke="#4e3018" stroke-width=".8" fill="none" opacity=".6"><path d="M-28 6 Q0 4 38 8 M-28 14 Q4 12 38 16 M-26 21 Q10 20 38 23"/></g>
+    <path d="M-30 -2 H40" stroke="#e0b47a" stroke-width="1" opacity=".7"/>
+    <g fill="#2a1408"><circle cx="24" cy="12" r="1.8"/><circle cx="30" cy="19" r="1.4"/><circle cx="16" cy="20" r="1.2"/></g>
+    <ellipse cx="8" cy="4" rx="11" ry="5" fill="#1a0c04"/>
+    ${chain}
+    <path d="M-1 4 Q8 9 18 4" stroke="#b98a52" stroke-width="2.2" fill="none"/>
+    ${[[24, -10, 0], [30, -2, 1], [18, -20, 2], [34, -14, 3]].map(([x, y, i]) => bone(`a-fall f${i}`, x, y, `<rect x="${x}" y="${y}" width="2" height="1.4" rx=".4" fill="#d9b07a"/>`)).join('')}`;
+}
+
+function weinfliegen() {
+  const k = uid('wf');
+  return `<defs>${rad(`${k}p`, 0.5, 0.4, 0.6, [[0, '#b0303a'], [1, '#4a0e18']])}</defs>
+    <ellipse cx="2" cy="26" rx="26" ry="4.4" fill="url(#${k}p)"/><ellipse cx="-6" cy="25" rx="6" ry="1.2" fill="#ff8a8a" opacity=".45"/>
+    ${bone('a-drip', 6, -4, '<path d="M6 -8 C9 -3 9 0 6 0 C3 0 3 -3 6 -8Z" fill="#9a1e2c"/><circle cx="5" cy="-2" r=".8" fill="#ffb0b0"/>')}
+    <g stroke="#d9e6f2" stroke-width=".6" fill="none" opacity=".25" stroke-dasharray="1.5 2"><path d="M-30 -20 q14 -12 26 0 t26 -4"/><path d="M-26 10 q10 10 22 0"/></g>
+    ${fly(-20, -14, 1.15, 0)}${fly(16, -22, 1, 1)}${fly(2, 4, 1.25, 2)}${fly(-28, 12, 0.9, 3)}${fly(26, 4, 0.95, 4)}${fly(-6, -30, 0.8, 5)}`;
+}
+
+/** Weinfliege mit roten Augen und schwirrenden Flügeln. */
+export const fly = (x, y, s, i) => bone(`a-buzz z${i}`, x, y, `<g transform="translate(${x} ${y}) scale(${s})">
+      ${bone('a-wing', 0, -2, '<ellipse cx="-4" cy="-6" rx="3.4" ry="6" transform="rotate(-25 -4 -6)" fill="#e8f2fa" opacity=".55"/><ellipse cx="4" cy="-6" rx="3.4" ry="6" transform="rotate(25 4 -6)" fill="#e8f2fa" opacity=".55"/><path d="M-1 -2 L-6 -10 M1 -2 L6 -10" stroke="#9ab4c8" stroke-width=".4"/>')}
+      <ellipse cx="0" cy="3" rx="3.2" ry="4.4" fill="#5a3a24"/><ellipse cx="-1" cy="1.6" rx="1.2" ry="2" fill="#b8844a" opacity=".6"/><path d="M-3 3 H3 M-2.8 5 H2.8" stroke="#2a1a14" stroke-width=".9"/>
+      <circle cx="0" cy="-2.6" r="3" fill="#8a5a2e"/>
+      <circle cx="-2.4" cy="-3.4" r="2.2" fill="#d32f2f"/><circle cx="2.4" cy="-3.4" r="2.2" fill="#d32f2f"/>
+      <circle cx="-3" cy="-4" r=".7" fill="#fff"/><circle cx="1.8" cy="-4" r=".7" fill="#fff"/>
+    </g>`);
+
+function fassspinne() {
+  const k = uid('fs');
+  const web = (() => {
+    const cx = 0, cy = -34;
+    const spokes = [-160, -130, -100, -70, -40, -10, 20, 160, 190].map((a) => { const r = (a * Math.PI) / 180; return [f1(cx + Math.cos(r) * 90), f1(cy + Math.sin(r) * 70)]; });
+    let d = spokes.map(([x, y]) => `M${cx} ${cy} L${x} ${y}`).join(' ');
+    for (const q of [0.18, 0.34, 0.52, 0.72]) d += ` M${spokes.map(([x, y]) => `${f1(cx + (x - cx) * q)} ${f1(cy + (y - cy) * q)}`).join(' L')}`;
+    return `<path d="${d}" stroke="#efe6d6" stroke-width=".7" fill="none" opacity=".4"/><g fill="#fff">${[[-30, -44], [22, -50], [40, -30], [-44, -28]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" opacity=".8"/>`).join('')}</g>`;
+  })();
+  const legs = [[-12, -18, -26, -40, -36, -30], [-13, -14, -34, -24, -40, -8], [-13, -10, -32, -6, -38, 4], [-11, -6, -24, 4, -28, 8]];
+  const L = legs.map(([ax, ay, kx, ky, fx, fy], i) => {
+    const one = (s, cls) => bone(cls, s * ax, ay, `<path d="M${s * ax} ${ay} L${s * kx} ${ky} L${s * fx} ${fy}" stroke="#1e1218" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M${s * ax} ${ay} L${s * kx} ${ky} L${s * fx} ${fy}" stroke="#c9a46a" stroke-width="5" fill="none" stroke-dasharray="2 5" opacity=".55"/><path d="M${s * ax} ${ay} L${s * kx} ${ky}" stroke="#7a6070" stroke-width="1.2" opacity=".7"/>`);
+    return one(-1, i === 0 ? 'a-raise' : `a-sway s${i + 1}`) + one(1, i === 0 ? 'a-raise r2' : `a-sway s${4 - i}`);
+  }).join('');
+  return `<defs>${rad(`${k}a`, 0.35, 0.3, 0.8, [[0, '#8a6a7a'], [0.55, '#4d3752'], [1, '#1e1222']])}${rad(`${k}c`, 0.4, 0.3, 0.8, [[0, '#6e5a70'], [1, '#2a1a2e']])}</defs>
+    ${bone('a-web', 0, -56, web)}
+    ${shadow(0, 31, 66, 7)}
+    ${barrel(0, 32, 84, 40)}
+    <ellipse cx="0" cy="-2" rx="30" ry="5" fill="#000" opacity=".35"/>
+    ${L}
+    ${bone('a-breathe', 0, -8, `
+      <ellipse cx="0" cy="-26" rx="19" ry="16" fill="url(#${k}a)"/>
+      <path d="M0 -38 V-16 M-8 -28 H8" stroke="#f2e2c4" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+      <g fill="#f2e2c4" opacity=".75"><circle cx="-7" cy="-34" r="1.6"/><circle cx="7" cy="-34" r="1.6"/><circle cx="-10" cy="-21" r="1.4"/><circle cx="10" cy="-21" r="1.4"/></g>
+      <path d="M-14 -34 Q-17 -26 -13 -18" stroke="#fff" stroke-width="2" fill="none" opacity=".18" stroke-linecap="round"/>`)}
+    <ellipse cx="0" cy="-9" rx="11" ry="8.6" fill="url(#${k}c)"/>
+    <path d="M-4 -2 q-2 4 -5 5 M4 -2 q2 4 5 5" stroke="#140a10" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    ${eye(-4, -10.6, 2.6, 2.8, 'a-blink b3', '#0e0608')}${eye(4, -10.6, 2.6, 2.8, 'a-blink b3', '#0e0608')}
+    <g fill="#0e0608"><circle cx="-8.4" cy="-14" r="1.3"/><circle cx="8.4" cy="-14" r="1.3"/><circle cx="-2.6" cy="-15.6" r="1.1"/><circle cx="2.6" cy="-15.6" r="1.1"/></g>
+    <path d="M-9 -14.4 L-1.6 -13 M9 -14.4 L1.6 -13" stroke="#140a10" stroke-width="1.4" stroke-linecap="round"/>`;
+}
+
+function gans() {
+  const k = uid('gn');
+  const feathers = [[2, -4], [12, -6], [22, -5], [32, -2], [6, 3], [16, 2], [26, 4]].map(([x, y]) => `<path d="M${x - 5} ${y} Q${x} ${y + 5} ${x + 5} ${y}" stroke="#b5ad9f" stroke-width=".9" fill="none"/>`).join('');
+  const neckC = '#faf7f0';
+  return `<defs>${lin(`${k}b`, 0, 0, 0, 1, [[0, '#ffffff'], [0.6, '#ece6da'], [1, '#b8afa0']])}${lin(`${k}w`, 0, 0, 1, 1, [[0, '#f6f2ea'], [1, '#a8a092']])}${lin(`${k}k`, 0, 0, 0, 1, [[0, '#ffb04a'], [1, '#d9701a']])}</defs>
+    <g transform="translate(4 3) scale(.94)">
+    ${shadow(4, 33, 58, 6)}
+    <g stroke="url(#${k}k)" stroke-width="3.4" stroke-linecap="round" fill="none"><path d="M-6 22 L-8 32 M10 22 L12 32"/></g>
+    <path d="M-16 34 L-8 31 L-2 34Z M4 34 L12 31 L19 34Z" fill="#e8822a"/>
+    ${bone('a-sway s3', 44, -10, `<path d="M42 -8 L58 -26 L55 -16 L62 -20 L56 -8 L60 -6 L48 0Z" fill="url(#${k}w)"/><path d="M46 -8 L56 -20 M49 -5 L59 -11" stroke="#a8a092" stroke-width=".7"/>`)}
+    ${bone('a-neck', -22, 0, `
+      <path d="M-33 8 C-38 -6 -36 -18 -33.4 -26 L-22 -26 C-22 -16 -18 -6 -10 4Z" fill="${neckC}"/>
+      <circle cx="-27.8" cy="-25" r="5.6" fill="${neckC}"/>
+      <path d="M-34 -12 Q-34 -2 -30 6" stroke="#c8c0b2" stroke-width="2.4" fill="none" opacity=".5" stroke-linecap="round"/>
+      <path d="M-24 -24 Q-22 -10 -15 -1" stroke="#fff" stroke-width="1.4" fill="none" opacity=".9"/>
+      ${bone('a-neck n2', -28, -24, `
+        <path d="M-33 -20 C-37 -30 -41 -38 -41 -43 L-30 -47 C-29 -40 -27 -30 -23 -20Z" fill="${neckC}"/>
+        <path d="M-37 -30 Q-39.4 -36 -40 -41" stroke="#c8c0b2" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>
+        ${bone('a-hiss', -35, -44, `
+          <ellipse cx="-38" cy="-47" rx="9.4" ry="7.4" fill="#fbf8f2"/>
+          <path d="M-46 -51 C-44 -55 -36 -56 -31 -52" stroke="#fff" stroke-width="1.4" fill="none" opacity=".9"/>
+          <path d="M-31 -44 C-33 -41 -38 -40 -42 -42" stroke="#d8d0c2" stroke-width="1.4" fill="none" opacity=".7"/>
+          <path d="M-44 -50.6 L-63 -47.4 L-46 -45.2Z" fill="url(#${k}k)"/>
+          <path d="M-45 -44.4 L-60 -40 L-46 -41.6Z" fill="#d9701a"/>
+          <path d="M-47 -45 L-58 -43" stroke="#e06a7a" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M-61 -47.8 L-63.4 -47.4 L-61.4 -46.4" fill="#3a2010"/>
+          <path d="M-48 -48 l2 1.4 M-52 -47.6 l1.6 1.2 M-56 -47.2 l1.4 1" stroke="#a8500e" stroke-width=".6"/>
+          <path d="M-45 -51 Q-42 -53.6 -38 -53" stroke="#d9701a" stroke-width="1.2" fill="none"/>
+          ${eye(-38.6, -49.6, 1.8, 2, 'a-blink b2')}
+          <path d="M-42 -53 L-35 -51.4" stroke="#2a1a10" stroke-width="1.4" stroke-linecap="round"/>`)}`)}`)}
+    ${bone('a-breathe', 8, 30, `
+      <path d="M-30 4 C-34 -10 -16 -18 4 -16 C24 -14 40 -12 50 -18 C54 -8 52 2 44 12 C34 24 10 28 -8 26 C-24 24 -32 16 -30 4Z" fill="url(#${k}b)"/>
+      <path d="M-31 2 C-30 -4 -27 -8 -22 -10 C-22 -4 -24 2 -28 8Z" fill="${neckC}"/>
+      <path d="M-26 14 C-14 24 10 26 30 18" stroke="#a8a092" stroke-width="1.2" fill="none" opacity=".6"/>
+      <path d="M-14 -12 C-4 -16 10 -16 26 -13" stroke="#fff" stroke-width="2" fill="none" opacity=".8" stroke-linecap="round"/>
+      ${bone('a-flap', -4, -10, `<path d="M-6 -10 C10 -18 32 -16 46 -8 C42 4 26 12 8 12 C-2 10 -8 2 -6 -10Z" fill="url(#${k}w)"/>${feathers}
+        <path d="M18 10 Q34 6 46 -6 Q40 6 22 12Z M24 8 Q38 2 47 -9 Q42 0 28 9Z" fill="#9a9284"/><path d="M20 10 Q34 5 45 -5" stroke="#d8d0c2" stroke-width=".6" fill="none"/>
+        <path d="M-4 -9 C10 -16 28 -15 40 -9" stroke="#fff" stroke-width="1.2" fill="none" opacity=".9"/>`)}`)}
     </g>`;
-ENEMIES.gans = `
-    <ellipse cx="0" cy="30" rx="60" ry="7" fill="#000" opacity=".3"/>
-    <path d="M-50 18 C-56 -10 -20 -18 10 -10 C30 -6 44 4 40 22 C20 30 -30 32 -50 18Z" fill="#f3efe6"/>
-    <path d="M-40 4 C-20 -2 0 0 20 8" stroke="#cfc8b8" stroke-width="3" fill="none"/>
-    <path d="M24 -6 C22 -30 30 -46 44 -46 C54 -46 56 -36 50 -30 C42 -22 38 -12 40 4" fill="#f3efe6"/>
-    <path d="M50 -42 L64 -38 L50 -34Z" fill="#f29a2e"/><circle cx="46" cy="-40" r="2.4" fill="#1a100a"/>
-    <path d="M-10 28 v8 M8 28 v8" stroke="#f29a2e" stroke-width="4" stroke-linecap="round"/>`;
-ENEMIES.mauz = `
-    <ellipse cx="0" cy="34" rx="90" ry="8" fill="#000" opacity=".3"/>
-    <path d="M-80 34 C-86 -10 -50 -30 0 -30 C50 -30 86 -10 80 34Z" fill="#e08a46"/>
-    <path d="M-56 -14 L-64 -52 L-34 -26Z M56 -14 L64 -52 L34 -26Z" fill="#c46a2a"/><path d="M-54 -20 L-58 -42 L-40 -26Z M54 -20 L58 -42 L40 -26Z" fill="#f3b9a0"/>
-    <path d="M-40 -4 c8 -8 16 -8 22 0 M18 -4 c6 -8 14 -8 22 0" stroke="#2a170b" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <path d="M-6 10 l6 6 l6 -6z" fill="#8a3a2a"/><path d="M-30 14 h-30 M-30 22 h-28 M30 14 h30 M30 22 h28" stroke="#f6ead6" stroke-width="2"/>
-    <path d="M-60 2 C-50 -2 -46 6 -50 14 M60 2 C50 -2 46 6 50 14 M-20 -22 v8 M0 -24 v8 M20 -22 v8" stroke="#a65520" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+}
+
+/** Mauz, die orange Schankkatze. o.oneEye: nur ein Auge offen. o.scale für Szenen. */
+export function mauzRig({ oneEye = false } = {}) {
+  const k = uid('mz');
+  const fur = `url(#${k}f)`;
+  const catEye = (x, cls, open) => open ? bone(cls, x, -24, `<path d="M${x - 9} -24 Q${x} -33 ${x + 9} -24 Q${x} -16 ${x - 9} -24Z" fill="url(#${k}e)"/><ellipse cx="${x}" cy="-24" rx="1.9" ry="6.4" fill="#120a04"/><circle cx="${x - 3}" cy="-27" r="1.6" fill="#fff"/><circle cx="${x + 2.6}" cy="-21.6" r=".7" fill="#fff" opacity=".8"/><path d="M${x - 9.4} -24 Q${x} -34 ${x + 9.4} -24" stroke="#3a1a08" stroke-width="1.6" fill="none" stroke-linecap="round"/>`)
+    : `<path d="M${x - 8} -23 Q${x} -19 ${x + 8} -23" stroke="#3a1a08" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+  const ear = (s, cls) => bone(cls, s * 24, -40, `<path d="M${s * 38} -34 L${s * 34} -59 L${s * 13} -45Z" fill="${fur}"/><path d="M${s * 33} -38 L${s * 31.6} -54 L${s * 18} -45Z" fill="#e8a088"/><path d="M${s * 31} -40 l${s * 2} -8 M${s * 28} -41 l${s * 1.6} -7 M${s * 25} -43 l${s} -5" stroke="#fff4e4" stroke-width=".8"/><path d="M${s * 34} -59 L${s * 13} -45" stroke="#ffd2a0" stroke-width="1" opacity=".6"/>`);
+  const whisk = (s, cls) => bone(cls, s * 12, -6, `<path d="M${s * 12} -8 L${s * 62} -16 M${s * 13} -6 L${s * 66} -6 M${s * 12} -4 L${s * 60} 4" stroke="#fff8ec" stroke-width=".9" opacity=".85" stroke-linecap="round"/>`);
+  return `<defs>${lin(`${k}f`, 0, 0, 0, 1, [[0, '#f8b068'], [0.55, '#e0843e'], [1, '#a4521e']])}${rad(`${k}h`, 0.45, 0.35, 0.75, [[0, '#ffc07a'], [0.6, '#e88a42'], [1, '#a4521e']])}${rad(`${k}e`, 0.5, 0.5, 0.6, [[0, '#fff48a'], [0.6, '#e6d23a'], [1, '#a89a1a']])}${lin(`${k}c`, 0, 0, 0, 1, [[0, '#fff8ec'], [1, '#e6cfae']])}</defs>
+    ${shadow(4, 37, 92, 7)}
+    ${bone('a-tail s2', 56, 26, `
+      <path d="M56 26 C68 30 78 26 82 16" stroke="${fur}" stroke-width="11" fill="none" stroke-linecap="round"/>
+      <path d="M56 26 C68 30 78 26 82 16" stroke="#a4521e" stroke-width="11" fill="none" stroke-dasharray="3 6" opacity=".55"/>
+      ${bone('a-tail s3', 82, 16, `
+        <path d="M82 16 C86 6 84 -4 78 -8" stroke="${fur}" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M82 16 C86 6 84 -4 78 -8" stroke="#a4521e" stroke-width="9" fill="none" stroke-dasharray="3 5" opacity=".55"/>
+        ${bone('a-tail s1', 78, -8, '<path d="M78 -8 C74 -13 69 -12 67 -7" stroke="#e0843e" stroke-width="7.6" fill="none" stroke-linecap="round"/><path d="M70.6 -11 l-1 4" stroke="#a4521e" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>')}`)}`)}
+    ${bone('a-breathe', 0, 34, `
+      <path d="M-72 34 C-82 8 -60 -12 -30 -14 L30 -14 C64 -12 86 8 78 34Z" fill="${fur}"/>
+      <path d="M-73 32 C-82 8 -60 -12 -30 -14 M30 -14 C64 -12 86 8 79 32" stroke="#f8b068" stroke-width="3" fill="none" stroke-dasharray=".8 2.2" stroke-linecap="round"/>
+      <g stroke="#a4521e" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"><path d="M-62 4 Q-54 10 -56 22 M-52 -4 Q-44 4 -46 16 M58 4 Q52 12 54 24 M48 -4 Q42 4 44 16 M66 14 Q60 20 62 30"/></g>
+      <path d="M-66 10 C-58 -6 -40 -12 -24 -13" stroke="#ffd2a0" stroke-width="2" fill="none" opacity=".5" stroke-linecap="round"/>
+      <path d="M-28 34 C-32 14 -18 0 0 0 C18 0 32 14 28 34Z" fill="url(#${k}c)"/>
+      <path d="M-20 12 l3 3 l2 -4 l3 4 l2 -4 M8 14 l3 3 l2 -4 l3 4" stroke="#d8bfa0" stroke-width=".9" fill="none"/>
+      <g fill="url(#${k}c)"><ellipse cx="-22" cy="32" rx="14" ry="7.4"/><ellipse cx="22" cy="32" rx="14" ry="7.4"/></g>
+      <path d="M-28 34 v-3 M-22 35 v-3.4 M-16 34 v-3 M16 34 v-3 M22 35 v-3.4 M28 34 v-3" stroke="#b89a78" stroke-width="1" stroke-linecap="round"/>
+      ${bone('a-head slow', 0, -4, `
+        ${ear(-1, 'a-ear e2')}${ear(1, 'a-ear e1')}
+        <path d="M-42 -16 C-44 -38 -24 -50 0 -50 C24 -50 44 -38 42 -16 C46 -12 44 -6 40 -4 C34 4 18 8 0 8 C-18 8 -34 4 -40 -4 C-44 -6 -46 -12 -42 -16Z" fill="url(#${k}h)"/>
+        <path d="M-41 -20 C-42 -38 -24 -50 0 -50 C24 -50 42 -38 41 -20" stroke="#ffc07a" stroke-width="2.6" fill="none" stroke-dasharray=".8 2" stroke-linecap="round"/>
+        <path d="M-42 -14 l-6 2 l5 2 l-4 4 l6 0 M42 -14 l6 2 l-5 2 l4 4 l-6 0" fill="#e0843e" stroke="#e0843e" stroke-width="1"/>
+        <g stroke="#a4521e" stroke-width="3" stroke-linecap="round" fill="none" opacity=".85"><path d="M0 -49 V-38 M-9 -48 L-7 -39 M9 -48 L7 -39 M-40 -22 h9 M-41 -15 h8 M40 -22 h-9 M41 -15 h-8"/></g>
+        <path d="M-30 -42 Q-16 -50 0 -50" stroke="#ffe0b0" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>
+        <path d="M-16 -4 C-18 -14 -8 -18 0 -14 C8 -18 18 -14 16 -4 C12 4 -12 4 -16 -4Z" fill="url(#${k}c)"/>
+        ${catEye(-17, 'a-blink b5', !oneEye)}${catEye(17, 'a-blink b4', true)}
+        <path d="M-4 -12 L4 -12 L0 -7Z" fill="#d9706a"/><path d="M-2.4 -11.4 L-.6 -11.4" stroke="#fff" stroke-width=".8" opacity=".7"/>
+        <path d="M0 -7 V-4 M0 -4 Q-4 0 -8 -3 M0 -4 Q4 0 8 -3" stroke="#6a3418" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <g fill="#b89a78"><circle cx="-9" cy="-7" r=".7"/><circle cx="-6" cy="-5" r=".7"/><circle cx="9" cy="-7" r=".7"/><circle cx="6" cy="-5" r=".7"/></g>
+        ${whisk(-1, 'a-whisk')}${whisk(1, 'a-whisk w2')}`)}`)}`;
+}
+
+const ENEMIES = { kakerlake, kellerspinne, mausefalle, holzwurm, weinfliegen, 'alte-kellerspinne': alteKellerspinne, fassspinne, gans, mauz: () => `<g transform="translate(0 3) scale(.94)">${mauzRig()}</g>` };
 
 /** Gegner als Bild. Breite Wächter bekommen ein breiteres Bild. */
 export function enemy(id, width = 1) {
   const box = width === 3 ? '-96 -60 192 100' : width === 2 ? '-72 -56 144 92' : '-48 -46 96 78';
-  return svg(box, ENEMIES[id] || '<circle r="20" fill="#888"/>', `enemy-art w${width}`);
+  return svg(box, ENEMIES[id] ? ENEMIES[id]() : '<circle r="20" fill="#888"/>', `enemy-art w${width}`);
 }
 
+// ---------- Bausteine für Szenen (360 × 200) ----------
+
+/** Dunkler Rand um die Szene. */
+export const vignette = (k, o = 0.75) => `<defs>${rad(`${k}vg`, 0.5, 0.48, 0.72, [[0.55, '#0c0604', 0], [1, '#0c0604', o]])}</defs><rect width="360" height="200" fill="url(#${k}vg)"/>`;
+
+/** Warmer Lichthof einer Lichtquelle, flackert leicht. */
+export const lightPool = (k, x, y, r, color = '#ffc46a', o = 0.5, cls = 'a-glow slow') => `<defs>${rad(`${k}lp`, 0.5, 0.5, 0.5, [[0, color, o], [0.45, color, o * 0.35], [1, color, 0]])}</defs>${bone(cls, x, y, `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${k}lp)"/>`)}`;
+
+/** Bretterwand mit Maserung. */
+export function plankWall(k, y0, y1, { top = '#2a180c', bottom = '#5a3820', seed = 3, step = 30 } = {}) {
+  const r = rnd(seed);
+  let boards = '', grain = '';
+  for (let x = 0; x < 360; x += step) {
+    const w = step - 1.5;
+    boards += `<rect x="${x}" y="${y0}" width="${w}" height="${y1 - y0}" fill="#000" opacity="${f1(r() * 0.18)}"/>`;
+    const gx = f1(x + 6 + r() * (w - 12));
+    grain += `M${gx} ${y0} Q${f1(gx + (r() - 0.5) * 8)} ${f1((y0 + y1) / 2)} ${f1(gx + (r() - 0.5) * 4)} ${y1} `;
+    if (r() > 0.55) { const ky = f1(y0 + 20 + r() * (y1 - y0 - 40)); grain += `M${f1(x + w / 2 - 3)} ${ky} a3 5 0 1 0 6 0 a3 5 0 1 0 -6 0 `; }
+  }
+  return `<defs>${lin(`${k}pw`, 0, 0, 0, 1, [[0, top], [1, bottom]])}</defs>
+    <rect x="0" y="${y0}" width="360" height="${y1 - y0}" fill="url(#${k}pw)"/>${boards}
+    <path d="${grain}" stroke="#1a0e06" stroke-width=".7" fill="none" opacity=".45"/>
+    <path d="${Array.from({ length: Math.ceil(360 / step) }, (_, i) => `M${i * step - 0.8} ${y0} V${y1}`).join(' ')}" stroke="#140a04" stroke-width="1.6" opacity=".7"/>`;
+}
+
+/** Dielenboden mit Fluchtpunkt in der Mitte. */
+export function floorBoards(k, y0, { near = '#5a3820', far = '#2e1a0c', vx = 180 } = {}) {
+  const lines = [-260, -170, -100, -40, 20, 80, 140, 210, 300, 400, 520].map((x) => `M${f1(vx + (x - vx) * 0.25)} ${y0} L${x} 200`).join(' ');
+  return `<defs>${lin(`${k}fb`, 0, 0, 0, 1, [[0, far], [1, near]])}</defs>
+    <rect x="0" y="${y0}" width="360" height="${200 - y0}" fill="url(#${k}fb)"/>
+    <path d="${lines}" stroke="#1a0e06" stroke-width="1" opacity=".6"/>
+    <path d="M0 ${y0} H360" stroke="#1a0e06" stroke-width="2" opacity=".7"/>
+    <path d="M0 ${y0 + 0.5} H360" stroke="#000" stroke-width="6" opacity=".25"/>`;
+}
+
+/** Spinnennetz in einer Ecke, schwingt. corner: 'l' oder 'r'. */
+export function cornerWeb(x, y, s = 1, corner = 'l') {
+  const m = corner === 'l' ? 1 : -1;
+  const pts = [[0, 46], [16, 40], [30, 30], [40, 16], [46, 0]].map(([a, b]) => [a * s * m, b * s]);
+  let d = pts.map(([a, b]) => `M${x} ${y} l${f1(a)} ${f1(b)}`).join(' ');
+  for (const q of [0.3, 0.55, 0.8]) d += ` M${pts.map(([a, b]) => `${f1(x + a * q)} ${f1(y + b * q)}`).join(' Q')}`.replace(/Q/g, ' L');
+  return bone('a-web', x, y, `<path d="${d}" stroke="#e8e2d6" stroke-width=".6" fill="none" opacity=".35"/><path d="M${f1(x + 26 * s * m)} ${f1(y + 30 * s)} q${f1(-6 * s * m)} ${f1(10 * s)} ${f1(-2 * s * m)} ${f1(18 * s)}" stroke="#e8e2d6" stroke-width=".5" fill="none" opacity=".3"/>`);
+}
+
+/** Unscharfer, dunkler Vordergrund für Tiefe. Der einzige Filter einer Szene, nie animiert. */
+export const foreground = (k, body, sd = 2.2) => `<defs><filter id="${k}fg" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="${sd}"/></filter></defs><g filter="url(#${k}fg)">${body}</g>`;
+
+/** Wandregal mit Konsolen. */
+export const shelf = (x, y, w) => `<path d="M${x} ${y} h${w} v5 h-${w}Z" fill="#7a5228"/><path d="M${x} ${y} h${w}" stroke="#c49a5a" stroke-width="1" opacity=".7"/><path d="M${x} ${y + 5} h${w}" stroke="#000" stroke-width="3" opacity=".3"/><path d="M${x + 10} ${y + 5} l0 10 l8 -10Z M${x + w - 10} ${y + 5} l0 10 l-8 -10Z" fill="#5a3a1c"/>`;
+
+/** Glas mit Inhalt und Glanz. */
+export const jar = (x, y, w, h, fill = '#b5703a') => `<g><rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" rx="${f1(w * 0.25)}" fill="#cfe0e6" opacity=".25"/><rect x="${f1(x - w / 2 + 1.2)}" y="${f1(y - h * 0.65)}" width="${f1(w - 2.4)}" height="${f1(h * 0.65 - 1.2)}" rx="${f1(w * 0.2)}" fill="${fill}" opacity=".85"/><rect x="${f1(x - w / 2 - 0.6)}" y="${f1(y - h - 2.6)}" width="${f1(w + 1.2)}" height="3" rx="1" fill="#8a5a2e"/><path d="M${f1(x - w / 2 + 2)} ${f1(y - h + 3)} V${f1(y - 3)}" stroke="#fff" stroke-width="1.2" opacity=".45" stroke-linecap="round"/></g>`;
+
 /** Das Lager der Schenke als Bild für den Startbildschirm. */
-export function storeroom({ withPip = true } = {}) {
+export function storeroom({ withPip = true, gear = 'nadelfechter' } = {}) {
+  const k = uid('sr');
   return svg('0 0 360 200', `
-    <defs><radialGradient id="sr-glow" cx=".78" cy=".2" r=".7"><stop offset="0" stop-color="#ffd27a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
-    <rect width="360" height="200" fill="#4a2c16"/>
-    <g stroke="#2a170b" stroke-width="2" opacity=".5"><path d="M0 50h360M0 110h360"/><path d="M90 0v50M230 50v60M140 110v90"/></g>
-    <rect width="360" height="200" fill="url(#sr-glow)"/>
-    <g transform="translate(290 34)"><rect x="-5" y="0" width="10" height="26" rx="3" fill="#f3e3c0"/><path d="M0 -12 C5 -5 4 0 0 2 C-4 0 -5 -5 0 -12Z" fill="#ffcf4a"/></g>
-    <g fill="#8a5a2e" stroke="#5a3a1c" stroke-width="3"><rect x="20" y="96" width="70" height="88" rx="20"/><rect x="96" y="120" width="56" height="64" rx="16"/></g>
-    <path d="M20 120h70M20 160h70M96 140h56M96 166h56" stroke="#5a3a1c" stroke-width="3"/>
-    <g fill="#c9b08a" stroke="#8a7350" stroke-width="2"><path d="M250 184 C240 140 262 118 290 118 C318 118 336 140 326 184Z"/><path d="M200 184 C196 156 210 140 230 140 C250 140 262 156 256 184Z"/></g>
-    <path d="M276 122 q14 -10 28 0" stroke="#8a7350" stroke-width="3" fill="none"/>
-    <ellipse cx="180" cy="186" rx="60" ry="10" fill="#6b4a2c"/>
-    <path d="M140 184 q20 -14 40 -4 q20 -12 40 4" stroke="#c9b08a" stroke-width="3" fill="none"/>
-    ${withPip ? '' : '<!--'}<g transform="translate(180 168) scale(1.1)">
-      <path d="M14 10 C30 14 40 4 44 -6" stroke="#d99a8a" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <ellipse cx="2" cy="4" rx="18" ry="13" fill="#8c7076"/>
-      <path d="M-10 -2 C-18 -6 -26 -2 -30 4 C-24 8 -16 8 -10 6Z" fill="#a09488"/><circle cx="-30" cy="4" r="2.5" fill="#d99a8a"/>
-      <circle cx="-8" cy="-10" r="7" fill="#a09488"/><circle cx="-8" cy="-10" r="4" fill="#d99a8a"/><circle cx="-18" cy="-1" r="2" fill="#1a100a"/>
-    </g>${withPip ? '' : '-->'}`, 'scene');
+    <rect width="360" height="200" fill="#1e120a"/>
+    ${plankWall(k, 0, 168, { top: '#20130a', bottom: '#4e301a', seed: 11, step: 34 })}
+    <path d="M0 22 H360 V36 H0Z" fill="#3a2414"/><path d="M0 22 H360" stroke="#7a5228" stroke-width="1.2" opacity=".6"/><path d="M0 36 H360" stroke="#000" stroke-width="5" opacity=".3"/>
+    <path d="M150 36 V168 H164 V36Z" fill="#3a2414"/><path d="M151 36 V168" stroke="#7a5228" stroke-width="1" opacity=".5"/>
+    ${cornerWeb(0, 36, 1.1, 'l')}
+    ${shelf(222, 82, 130)}
+    ${jar(240, 82, 14, 20, '#d9a441')}${jar(258, 82, 12, 16, '#7a2a3a')}${jar(330, 82, 16, 22, '#8fbf5a')}
+    ${lightPool(k, 292, 50, 170, '#ffc46a', 0.5)}
+    ${candle(292, 82, 0.9, { halo: 50 })}
+    ${floorBoards(k, 166, { near: '#5e3c22', far: '#2e1a0c' })}
+    <ellipse cx="80" cy="172" rx="70" ry="8" fill="#000" opacity=".4"/>
+    ${barrel(66, 174, 84, 104)}
+    ${barrel(136, 178, 56, 66)}
+    <ellipse cx="294" cy="178" rx="64" ry="7" fill="#000" opacity=".35"/>
+    ${sack(316, 180, 54, 64)}${sack(262, 182, 46, 52, { tone: 1 })}
+    <path d="M232 184 q14 -6 30 -2 q-10 6 -30 2Z" fill="#efe2c4" opacity=".7"/>
+    <g fill="#e8c98a">${[[200, 186, 2.2], [214, 190, 1.6], [226, 184, 1.4], [120, 190, 1.8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+    <circle cx="238" cy="192" r="3.4" fill="#8fbf5a"/><circle cx="237" cy="191" r="1" fill="#e6ffc8" opacity=".7"/>
+    ${motes(14, 200, 30, 150, 120, 5)}
+    ${vignette(k)}
+    ${withPip ? `<g transform="translate(186 168) scale(1.05)">${pipRig(gear)}</g>
+    ${foreground(k, '<path d="M-10 200 L-10 150 Q20 140 56 156 L70 200Z" fill="#120a05"/><path d="M8 162 Q30 152 52 164" stroke="#5a3a1c" stroke-width="3" fill="none"/><path d="M330 200 C334 186 352 180 370 184 V200Z" fill="#120a05"/><g fill="#c9a060" opacity=".5"><path d="M300 196 l18 -6 M310 199 l20 -3"/></g>')}` : ''}`, 'scene');
 }
 
 const PIPS = {
