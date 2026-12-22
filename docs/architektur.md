@@ -1,0 +1,225 @@
+# Des Würfels Wege – Architektur
+
+Stand: 22.12.2026 · Status: M0 abgenommen am 22.12.2026, kein Code · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+
+„Des Würfels Wege“ ist eine Einzelspieler-App ohne Server für Würfel-Abenteuer in mehreren Geschichten. Die erste Geschichte heißt „Kleiner Wurf“. Es nutzt aus dem TrueGames CoreService nur die Client-Bibliothek mit `LocalRoom`, um einen Streifzug zu speichern und fortzusetzen. Regeln, Bildschirme und Inhalte stehen in [spiel.md](spiel.md). Die [Architektur von truegames-core](https://github.com/byoernn/truegames-core/blob/main/docs/architektur.md) beschreibt den Kern.
+
+## 1. Einführung und Ziele
+
+Ein rundenbasiertes Würfel-Abenteuer für eine Hand im Hochformat, voll offline.
+
+| Priorität | Ziel |
+| --- | --- |
+| 1 | Sicher ab 13, kein Tracking, keine Fremd-Hosts, keine Käufe |
+| 2 | Läuft voll offline als PWA, ohne Server und ohne Anmeldung |
+| 3 | Mit einer Hand im Hochformat spielbar, ab 360 × 640 CSS-Pixel |
+| 4 | Bestimmt: Startwert und Zugliste ergeben immer denselben Streifzug. Darauf beruhen Fortsetzen und täglicher Streifzug. |
+| 5 | Deutsch und Englisch ab Version 1 |
+
+## 2. Randbedingungen
+
+- Die Grundsätze von `truegames-core` gelten: ab 13, kein Tracking, keine Fremd-Hosts, Schriften lokal, Deutsch und Englisch.
+- Das Spiel bindet eine feste Kernversion per Git-Tag ein: `"truegames-core": "github:byoernn/truegames-core#v0.1.0"`. Es nutzt nur `src/shared` und `src/client`.
+- Kein Build-Schritt, ES-Module direkt im Browser, wie Käsekästchen (dort Entscheidung K6).
+- Katalog: eigener Host, Kuratierung nach `truegames-catalog/CONTRIBUTING.md`.
+- Unabhängig von der TrueGames-App. Das Spiel läuft im normalen Browser.
+
+## 3. Kontextabgrenzung
+
+| Nachbar | Schnittstelle |
+| --- | --- |
+| `truegames-core` | Plugin-API 1, Client-Bibliothek (`createCore`, `createRoom`, `restoreRoom`), Testkit |
+| TrueGames-App | Zeigt das Spiel in der WebView, liest `truegames.progress` |
+| `truegames-catalog` | Katalog-Eintrag |
+
+Nicht Teil des Spiels: Server, Anmeldung, Rangliste, Mehrspieler, Chat.
+
+## 4. Lösungsstrategie
+
+| Ziel | Lösung |
+| --- | --- |
+| Eine Quelle für die Regeln | Ein reines Regelmodul (`src/rules`) dient Oberfläche, Bot und Simulation. |
+| Offline und Fortsetzen | Ein Streifzug ist eine lokale Partie mit einem Sitz „Hier“ über `createRoom`. Der Schnappschuss (Startwert plus Zugliste) liegt nach jedem Zug im `localStorage`. |
+| Gleicher Tagesstreifzug für alle | Das Plugin leitet eigene Zufallsströme aus einem Haupt-Startwert ab, getrennt nach Weg, Kampf, Zug und Wurf. So hängen Würfe nicht von der Zahl der Züge ab. |
+| Inhalte ohne Code-Änderung | Kapitel, Gegner, Seiten, Fundstücke, Rollen als JSON mit Schema |
+| Balancing messbar | Bot und Simulation in Node, Grenzen als Test in der CI |
+
+## 5. Bausteinsicht
+
+| Baustein | Ordner | Aufgabe |
+| --- | --- | --- |
+| Regelmodul | `src/rules/` | Stand eines Streifzugs, Züge, Kampf, Absichten, Seiten, Weg, Punkte, Zufallsströme |
+| Inhalte | `src/content/<geschichte>/` | JSON-Daten und Schema, ein Ordner pro Geschichte, darin pro Kapitel |
+| Plugin | `src/plugin/` | Plugin für den Kern, verpackt das Regelmodul |
+| Bot | `src/bot/` | Einsteiger und Planer |
+| Oberfläche | `src/ui/` | Lager, Stadtkarte, Weg, Kampf, Ziehen, SVG-Grafik |
+| Texte | `src/i18n/` | `de.json`, `en.json` |
+| Simulation | `tools/sim.mjs` | Balancing-Läufe und Bericht |
+| Assets | `public/` | Schrift (WOFF2), Icons, Service Worker |
+
+### Plugin
+
+```js
+export default {
+  id: 'deswuerfelswege',
+  version: '1.0.0',            // Regelversion, steht im Schnappschuss
+  api: 1,
+  mode: 'turn',
+  players: { min: 1, max: 1 },
+
+  options(raw) { return { chapter, role, difficulty, practice, daily /* 'JJJJ-MM-TT' oder null */ } },
+  setup({ options, rng }) { return state },     // Haupt-Startwert: bei daily aus dem Datum, sonst aus rng
+  activeSeats(state) { return state.over ? [] : [0] },
+  move(state, 0, move) { return { state, events } | { error } },
+  undo(state, history) { return count },        // 0 bei daily; sonst letzter Würfel im Zug
+  removeSeat(state) { return { ...state, over: 'abandoned' } },
+  result(state) { return null | { ranking: [[0]], scores: { 0: points }, reason } },
+};
+```
+
+### Züge
+
+| Zug | Felder | Bedeutung |
+| --- | --- | --- |
+| `path` | `n` | Nächsten Knoten auf dem Weg wählen |
+| `place` | `d` (0–4), `f` (`atk`, `def`, `mov`, `trick`), `dir?`, `joker?` | Würfel ablegen |
+| `reroll` | – | Würfel in der Schale neu würfeln |
+| `trick` | `t`, `col?` | Kniff auslösen |
+| `end` | – | Zug beenden, Gegner handeln |
+| `pick` | `i` oder `skip` | Belohnung wählen |
+| `stick` | `die`, `face` | Gewählte Seite aufkleben |
+| `bench` | `op`, `args` | Werkbank-Aktion |
+| `event` | `i` | Wahl im Ereignis |
+
+Ein Streifzug hat etwa 300 bis 500 Züge. Der Schnappschuss bleibt damit unter 30 KB.
+
+### Zufallsströme
+
+```
+master   = daily ? sha256("daily:" + datum)[0..4] : rng() * 2^32
+weg      = stream(master, "map")
+kampf k  = stream(master, "fight", k)            // Gegner, Absichten
+wurf     = stream(master, "roll", k, zug, wurfNr) // Seitenindex je Würfel
+beute k  = stream(master, "loot", k)
+```
+
+`stream` ist ein Hash aus den Teilen, der einen `mulberry32`-Generator startet, wie `stepRng` im Kern. Der Kern übergibt weiterhin seinen Generator. Das Plugin nutzt ihn nur in `setup` für den Haupt-Startwert eines normalen Streifzugs (Entscheidung D3).
+
+## 6. Laufzeitsicht
+
+### 6.1 Ein Würfel wird abgelegt
+
+1. Der Finger lässt einen Würfel über einem Feld los.
+2. Die Oberfläche ruft `room.move(0, { k: 'place', d, f, dir })`.
+3. Das Regelmodul prüft und führt den Zug aus. Die Oberfläche animiert die Ereignisse.
+4. Das Spiel speichert den Schnappschuss im `localStorage`.
+
+### 6.2 Fortsetzen
+
+1. Beim Start liest das Spiel `dww.v1.run`.
+2. `core.restoreRoom(snapshot)` baut den Stand aus Startwert und Zugliste neu auf.
+3. Das Spiel zeigt den Bildschirm, der zum Stand passt.
+
+### 6.3 Streifzug endet
+
+1. `result` meldet das Ende.
+2. Das Spiel trägt Punkte, Andenken, Logbuch und Zahlen in `dww.v1.profile` und `dww.v1.stats` ein.
+3. Es schreibt `truegames.progress` neu und löscht `dww.v1.run`.
+
+## 7. Verteilungssicht
+
+- Nur statische Assets. Hosting als Worker mit Assets unter `deswuerfelswege.byoernn.workers.dev` (vorläufig), wie bei der Wichtel-App. Der Katalog braucht einen eigenen Host.
+- Kein Durable Object, keine Geheimnisse, keine Datenbank.
+- Achtung: Deploy und Cloudflare-Änderungen nur auf ausdrückliche Anweisung des Inhabers.
+
+## 8. Querschnittliche Konzepte
+
+- Sprachen: wie in `truegames-core`, Kapitel 8.2. Alle Texte in `de.json` und `en.json`.
+- Datenschutz: Das Spiel sendet nach dem ersten Laden keine Anfrage. Alle Daten bleiben im `localStorage`. Kein Datenschutzhinweis zu Servern nötig, nur zum Hosting (Cloudflare liefert die Dateien aus).
+- Ab 13: keine Namen anderer Personen, kein Austausch. Der Name der Figur bleibt auf dem Gerät und erscheint nur im eigenen Tagesbericht.
+- Touch und Barrierefreiheit: [spiel.md](spiel.md), Kapitel 10.
+- Speichern und Fortschritt für die TrueGames-App: [spiel.md](spiel.md), Kapitel 11.
+- Regelversionen: Der Schnappschuss nennt die Regelversion. Wenn ein Update die Regeln ändert, läuft ein alter Streifzug mit dem alten Regelmodul zu Ende, solange es im Spiel liegt. Sonst endet er mit dem Hinweis „Nach dem Update neu begonnen“.
+
+## 9. Architekturentscheidungen
+
+| Nr. | Datum | Entscheidung | Begründung | Verworfen |
+| --- | --- | --- | --- | --- |
+| D1 | 22.12.2026 | Keine Rangliste, kein Server, keine Anmeldung | Entscheidung des Inhabers | Tagesrangliste über einen neuen Kern-Baustein |
+| D2 | 22.12.2026 | Keine freispielbaren Inhalte | Entscheidung des Inhabers; Wiederkehr über Würfelaufbau, Kapitel, Schwierigkeit und täglichen Streifzug | Freischalten von Rollen und Seiten |
+| D3 | 22.12.2026 | Eigene Zufallsströme im Plugin, abgeleitet aus einem Haupt-Startwert | Gleicher Tag ergibt gleiche Würfe an gleicher Stelle, unabhängig von der Zahl der Züge | Generator des Kerns pro Zug |
+| D4 | 22.12.2026 | Ein Streifzug ist eine lokale Partie mit 1 Sitz über `LocalRoom` | Speichern, Fortsetzen und Rückgängig gibt es im Kern schon | Eigener Speicher und eigener Ablauf |
+| D5 | 22.12.2026 | DOM und SVG statt Canvas | Wenige Objekte, barrierefrei, Ziehen mit Pointer Events | Canvas 2D |
+| D7 | 22.12.2026 | App-Name „Des Würfels Wege“, erste Geschichte „Kleiner Wurf“ | Neutraler App-Name für weitere Geschichten mit demselben Spielprinzip | „Diceventure“ (Nähe zu „DiceVenture Dungeon“ auf Steam) |
+| D6 | 22.12.2026 | Kein Build-Schritt | Wie Käsekästchen; Regelmodul läuft unverändert in Browser und Node | Bundler |
+
+## 10. Qualitätsanforderungen
+
+| Szenario | Erwartung | Test |
+| --- | --- | --- |
+| Gleicher Startwert, gleiche Zugliste | Gleicher Stand | `node --test` |
+| Zwei Personen, gleicher Tag, verschieden viele Züge bis Kampf 3 | Gleiche Seitenindizes im ersten Wurf von Kampf 3 | `node --test` |
+| Seite schließen mitten im Kampf | Nach dem Neuladen gleicher Stand | Playwright |
+| Bedienung mit einer Hand | Alle Ziele in den unteren 60 %, mindestens 48 × 48 px, Würfel mindestens 56 px | Playwright auf 360 × 640 |
+| Balancing | Zielspannen aus [spiel.md](spiel.md), Kapitel 8 | `tools/sim.mjs` |
+| Offline | Start und täglicher Streifzug ohne Netz | Playwright |
+| Kein Netzverkehr | Nach dem ersten Laden keine Anfrage | Playwright-Netzwerkprüfung |
+
+## 11. Risiken und technische Schulden
+
+| Risiko | Folge | Gegenmaßnahme |
+| --- | --- | --- |
+| Name „Des Würfels Wege“ oder „Kleiner Wurf“ ist als Marke eingetragen | Umbenennen nach dem Start | Markenrecherche bei DPMA und EUIPO vor M1 |
+| Ziehen mit dem Daumen ist mühsam | Kernidee trägt nicht | M1 als Prototyp mit Testpersonen. Tippen als Alternative. |
+| Glück überwiegt Planung | Frust | Neu würfeln, Bewegung für niedrige Würfel, Absichten vorher sichtbar. Simulation misst den Abstand zwischen Einsteiger und Planer. |
+| Zu wenig Anreiz ohne Freischalten | Kurze Spieldauer | Würfelaufbau, 3 Kapitel, 4 Rollen, 11 Schwierigkeitsstufen, täglicher Streifzug, Andenken |
+| Grafikaufwand für viele Kapitel | Verzögerung | Version 1 mit 3 Kapiteln; weitere als Updates |
+
+## 12. Glossar
+
+Allgemeine Begriffe stehen im Glossar von `truegames-core`.
+
+| Begriff | Bedeutung |
+| --- | --- |
+| Geschichte | Eigene Welt mit Figur, Zuhause, Kapiteln und Inhalten; alle Geschichten nutzen dieselben Regeln |
+| Figur | Die Spielfigur einer Geschichte, in „Kleiner Wurf“ die Ratte Pip |
+| Lager | Zuhause der Figur im Lager der Schenke; Startbildschirm |
+| Stadtkarte | Übersicht der Kapitel im Lager |
+| Kapitel | Ort der Stadt mit eigenen Gegnern, 3 Abschnitten und einem Endwächter |
+| Streifzug | Ein Durchgang durch ein Kapitel bis zum Endwächter oder bis die Leben auf 0 fallen. Technisch eine lokale Partie mit 1 Sitz. |
+| Abschnitt | Teil eines Kapitels mit 4 Knoten und 1 Wächter |
+| Weg | Die Knoten eines Abschnitts mit Abzweigungen |
+| Knoten | Ein Ort auf dem Weg: Kampf, Elite-Kampf, Werkbank, Vorratsstelle, Ereignis, Wächter |
+| Kampf | Folge von Zügen gegen 1 bis 3 Gegner |
+| Zug | Würfeln, Würfel ablegen, einmal neu würfeln, Zug beenden. Danach handeln die Gegner. |
+| Würfel | Einer von 5 Würfeln mit je 6 Seiten |
+| Würfelsatz | Die 5 Würfel mit allen 30 Seiten |
+| Seite | Eine Fläche eines Würfels mit Augen und optional einer Seitenart |
+| Seitenart | Besondere Wirkung einer Seite, zum Beispiel Gift, Doppelt, Spiegel |
+| Augen | Zahlwert einer Seite, 0 bis 6 |
+| Würfelschale | Bereich mit den Würfeln, die noch nicht abgelegt sind |
+| Aktionsfeld | Angriff, Deckung, Bewegung oder Kniff |
+| Neu würfeln | Einmal pro Zug alle Würfel in der Schale neu würfeln |
+| Spalte | Eine von 3 Positionen in der Arena |
+| Absicht | Was ein Gegner im nächsten Gegnerzug tut, vorher sichtbar |
+| Muster | Regel, nach der ein Gegner seine Absichten wählt |
+| Leben | Lebenspunkte der Figur und der Gegner |
+| Deckung | Fängt Schaden ab, verfällt nach dem Gegnerzug |
+| Gift | Schaden am Ende des Gegnerzugs, sinkt danach um 1 |
+| Beutel | Gesammelte Augen auf dem Feld Kniff, höchstens 20 |
+| Kniff | Fähigkeit einer Rolle mit festen Kosten in Augen; ersetzt „Zauber“ |
+| Rolle | Ausrüstung der Figur mit Leben, Start-Würfelsatz, Eigenschaft und 3 Kniffen |
+| Fundstück | Dauerhafter Vorteil für einen Streifzug |
+| Wächter | Starker Gegner am Ende eines Abschnitts |
+| Endwächter | Wächter am Ende des dritten Abschnitts eines Kapitels |
+| Elite-Kampf | Kampf gegen eine stärkere Variante mit Fundstück als Belohnung |
+| Werkbank | Knoten zum Verbessern, Abschleifen oder Tauschen von Seiten |
+| Schwierigkeit | Stufe 0 bis 10, vor jedem Streifzug frei wählbar |
+| Täglicher Streifzug | Streifzug mit Startwert aus dem Datum, auf allen Geräten gleich |
+| Übung | Streifzug mit Rückgängig, zählt für nichts |
+| Tagesbericht | Kurzer Text mit Ergebnis des täglichen Streifzugs zum Teilen |
+| Andenken | Schmuck im Lager für einen besiegten Wächter, ohne Spielvorteil |
+| Haupt-Startwert | 32-Bit-Zahl, aus der das Plugin alle Zufallsströme ableitet |
+| Zufallsstrom | Generator für einen Zweck, zum Beispiel Würfe in Kampf 3, Zug 2 |
+| Logbuch | Sammlung aller begegneten Gegner, Seiten und Fundstücke |
+| Bot | Programm, das mit den Regeln des Spiels spielt, für Simulation und Tests |
