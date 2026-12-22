@@ -2,7 +2,7 @@
 
 Prüfung nach `truegames-catalog/CONTRIBUTING.md`. Die Dateien in diesem Ordner gehören in den Katalog: `eintrag.json` nach `entries/deswuerfelswege.json`, die Bilder nach `assets/deswuerfelswege/`. Den PR an den Katalog stellt nur der Inhaber oder eine Session mit seiner Anweisung.
 
-Vor dem PR offen: Hosting unter `web.url`, Datum in `iapCheckedAt` und `addedAt`, Durchspielen auf einem echten Android-Gerät.
+Hosting läuft seit 22.12.2026 unter `web.url` (offline geprüft). Vor dem PR offen: Datum in `iapCheckedAt` und `addedAt`, Durchspielen auf einem echten Android-Gerät.
 
 ## Aufnahmekriterien
 

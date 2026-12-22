@@ -167,7 +167,7 @@ Die Inhalte laden als JSON-Module (`import … with { type: 'json' }`). Der Brow
 
 ## 7. Verteilungssicht
 
-- Nur statische Assets. Hosting als Worker mit Assets unter `deswuerfelswege.byoernn.workers.dev` (vorläufig), wie bei der Wichtel-App. Der Katalog braucht einen eigenen Host.
+- Nur statische Dateien. Hosting seit 22.12.2026 als Worker `deswuerfelswege` unter https://deswuerfelswege.byoernn.workers.dev/. Die Dateien sind als Daten-Module in den Worker eingebettet. Einzelheiten und Deploy in [betrieb.md](betrieb.md).
 - Kein Durable Object, keine Geheimnisse, keine Datenbank.
 - Achtung: Deploy und Cloudflare-Änderungen nur auf ausdrückliche Anweisung des Inhabers.
 

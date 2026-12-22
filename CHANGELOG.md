@@ -8,6 +8,7 @@
 - Katalog-Unterlagen in `docs/katalog/`: Eintrag, Icon, Cover, Bildschirmfotos, Checkliste.
 - Fehler behoben: „Los geht's“ im Aufbruch ignorierte Kapitel, Rolle und Schwierigkeit.
 - Alte Testbilder aus dem Repo entfernt.
+- Hosting auf Cloudflare Workers (`npm run deploy`, `docs/betrieb.md`).
 
 ## 0.5.0 (unveröffentlicht)
 

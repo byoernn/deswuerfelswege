@@ -1,0 +1,10 @@
+// Hosting auf Cloudflare Workers: ein Worker mit eingebetteten Dateien (kein Speicher, keine Daten).
+// Deploy: npm run deploy (baut dist/ und dist-worker/, lädt hoch). Konto-ID aus CLOUDFLARE_ACCOUNT_ID.
+{
+  "name": "deswuerfelswege",
+  "main": "dist-worker/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "rules": [{ "type": "Data", "globs": ["**/*.bin"], "fallthrough": false }]
+}

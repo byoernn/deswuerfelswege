@@ -30,11 +30,11 @@ Stand: 22.12.2026
 - [ ] Unterschied zwischen den Rollen in Kapitel 2 und 3 über 15 Prozentpunkte: Der Huscher leidet unter Gift, Wechseln und breiten Wächtern (spiel.md, Stand M4).
 - [ ] Werte in M4, die der Inhaber prüfen kann: Liste in spiel.md, Stand M4, „Vorschläge zur Entscheidung“.
 - [ ] Festlegungen in M6 prüfen (USK 6, Dauer, Kategorien, Host): spiel.md, Stand M6.
-- [ ] Katalog-Eintrag: Hosting, dann PR an `truegames-catalog` mit `docs/katalog/` (nur auf Anweisung).
+- [x] Hosting unter https://deswuerfelswege.byoernn.workers.dev/ (22.12.2026, siehe betrieb.md).
+- [ ] Katalog-Eintrag: PR an `truegames-catalog` mit `docs/katalog/` (nur auf Anweisung).
 - [ ] Festlegungen in M5 prüfen: Liste in spiel.md, Stand M5, „Vorschläge zur Entscheidung“.
 - [ ] Klänge auf echten Geräten anhören (Lautstärke, Wirkung).
 - [ ] Diagnosemodus: kommt gemeinsam aus `truegames-core` (docs/diagnose.md). Kein eigener Bau.
-- [ ] Hosting für den Test: Deploy auf Cloudflare nur auf Anweisung des Inhabers. Bis dahin lokal mit `npm start`.
 
 - [ ] Markenrecherche für „Des Würfels Wege“ und „Kleiner Wurf“ bei DPMA und EUIPO (Klassen 9 und 41) durch den Inhaber.
 - [ ] Ideen-Dokument: Abschnitt D und Tabelle „Wer was braucht“ anpassen (keine Rangliste mehr). Nur nach Freigabe des Inhabers.

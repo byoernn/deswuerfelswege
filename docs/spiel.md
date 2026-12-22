@@ -624,7 +624,8 @@ Wahlquote der Seitenarten beim Planer: Fegen 72 %, Doppelt 65 %, Anker 47 %, Gif
 | Andenken | Spinnfaden (Fassspinne), Gänsefeder (Gans), Katzenhaar (Mauz) im Regal des Lagers |
 | Geschichte | Geschichtskarten mit Bild und Text: Beginn des Kapitels, jeder Abschnitt, jeder Wächter. Szenenbilder für Lager, Küche, Schankraum und die 5 Ereignisse; Pip mit dem Zubehör jeder Rolle. Im Kampf liegt die Szene des Abschnitts blass hinter der Arena. Das Ende zeigt Pip im Nest. Die Texte stehen in `src/i18n` unter `story.*`. |
 | Gegner | Leben und Schaden pro Abschnitt: Lager ×1,1, Küche ×1,5, Schankraum ×2,0 |
-| Fehlt noch | Hosting und Katalog-Eintrag (nur auf Anweisung des Inhabers) |
+| Hosting | Seit 22.12.2026 unter https://deswuerfelswege.byoernn.workers.dev/ (Version 0.6.0), siehe `betrieb.md` |
+| Fehlt noch | Katalog-Eintrag (nur auf Anweisung des Inhabers) |
 
 Simulation mit 2.000 Streifzügen je Rolle, Kapitel 1 (`node tools/sim.mjs 2000 planer schenke alle 0`):
 
@@ -729,7 +730,7 @@ Simulation mit 600 Streifzügen je Rolle und Kapitel, Planer, Schwierigkeit 0:
 
 1. Altersfreigabe USK 6 (eigene Einstufung), Hinweis unter „Info“.
 2. Spieldauer im Katalog `durationMin: 15`, Kategorien `strategie` und `abenteuer`.
-3. Host `deswuerfelswege.byoernn.workers.dev` (wie Käsekästchen). Deploy nur auf Anweisung.
+3. Host `deswuerfelswege.byoernn.workers.dev` (wie Käsekästchen), seit 22.12.2026 online.
 4. Englischer Titel bleibt „Des Würfels Wege“.
 
 Danach als Updates: Jahrmarkt, Uhrturm, Schloss, Schatzkammer, weitere Rollen und Seitenarten. Danach weitere Geschichten in anderen Welten in derselben App.

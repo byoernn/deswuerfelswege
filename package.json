@@ -10,7 +10,9 @@
     "start": "node tools/serve.mjs",
     "e2e": "node test/e2e/smoke.mjs",
     "sim": "node tools/sim.mjs",
-    "assets": "node tools/assets.mjs"
+    "assets": "node tools/assets.mjs",
+    "build": "node tools/build.mjs",
+    "deploy": "node tools/build.mjs && npx wrangler@4 deploy"
   },
   "engines": {
     "node": ">=20"
