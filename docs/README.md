@@ -20,7 +20,7 @@ Stand: 22.12.2026
 - Weitere Vorschläge angenommen: Schreibweise „Des Würfels Wege“ (Logo „DesWürfelsWege“), „Kniff“ statt „Zauber“, täglicher Streifzug ohne Rangliste, Rückgängig im normalen Streifzug, erzeugte Klänge ohne Musik.
 - M0 ist damit abgenommen.
 - Repo `byoernn/deswuerfelswege` privat angelegt (22.12.2026). Der Inhaber schaltet es öffentlich.
-- M1 Kampf-Prototyp, M2 Kapitel 1, M3 Inhalte, M4 Kapitel 2 und 3 und M5 täglicher Streifzug, Ton, Anleitung und Info gebaut (22.12.2026).
+- M1 Kampf-Prototyp, M2 Kapitel 1, M3 Inhalte, M4 Kapitel 2 und 3 und M5 täglicher Streifzug, Ton, Anleitung und Info, M6 katalogreif gebaut (22.12.2026).
 
 ## Offene Punkte
 
@@ -29,6 +29,8 @@ Stand: 22.12.2026
 - [ ] Werte in M3, die der Inhaber prüfen kann: Liste in spiel.md, Stand M3, „Vorschläge zur Entscheidung“.
 - [ ] Unterschied zwischen den Rollen in Kapitel 2 und 3 über 15 Prozentpunkte: Der Huscher leidet unter Gift, Wechseln und breiten Wächtern (spiel.md, Stand M4).
 - [ ] Werte in M4, die der Inhaber prüfen kann: Liste in spiel.md, Stand M4, „Vorschläge zur Entscheidung“.
+- [ ] Festlegungen in M6 prüfen (USK 6, Dauer, Kategorien, Host): spiel.md, Stand M6.
+- [ ] Katalog-Eintrag: Hosting, dann PR an `truegames-catalog` mit `docs/katalog/` (nur auf Anweisung).
 - [ ] Festlegungen in M5 prüfen: Liste in spiel.md, Stand M5, „Vorschläge zur Entscheidung“.
 - [ ] Klänge auf echten Geräten anhören (Lautstärke, Wirkung).
 - [ ] Diagnosemodus: kommt gemeinsam aus `truegames-core` (docs/diagnose.md). Kein eigener Bau.
@@ -39,5 +41,3 @@ Stand: 22.12.2026
 
 Später zu prüfen:
 
-- [ ] USK-Einstufung (Vorschlag USK 6) und Hinweis im Spiel.
-- [ ] Format `truegames.progress` v1: Dateien im Repo `truegames-catalog` noch nicht gepusht.

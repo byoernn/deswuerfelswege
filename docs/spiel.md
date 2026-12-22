@@ -467,8 +467,8 @@ Ein laufender Streifzug ist ein Schnappschuss: Optionen, Startwert, Zugliste. Da
 | Schlüssel | Inhalt |
 | --- | --- |
 | `dww.v1.run` | Laufender Streifzug (Schnappschuss) |
-| `dww.v1.profile` | Name der Figur, Andenken, Logbuch, beste Punkte und höchste geschaffte Schwierigkeit pro Kapitel |
-| `dww.v1.stats` | Zahlen und Zeitpunkte der Erfolge |
+| `dww.v1.profile` | Streifzüge, Siege, Siege pro Rolle, tägliche Siege, Andenken, Logbuch, beste Punkte und höchste geschaffte Schwierigkeit pro Kapitel, Zeitpunkte der Erfolge (`achieved`) |
+| `dww.v1.tips` | Hinweise der Anleitung: an oder aus, gesehene Hinweise |
 | `dww.v1.daily` | Letzter Tag, erster Versuch gespielt, Tagesbericht |
 | `dww.v1.settings` | Ton, Vibration, Linkshänder, Geschwindigkeit |
 | `dww.v1.lang` | Gewählte Sprache |
@@ -478,26 +478,27 @@ Ein laufender Streifzug ist ein Schnappschuss: Optionen, Startwert, Zugliste. Da
 
 ### Fortschritt für die TrueGames-App (`truegames.progress` v1)
 
-Das Spiel schreibt `localStorage['truegames.progress']` im Format v1 nach den Regeln im Repo `truegames-catalog`. Die Dateien `docs/progress.md`, `schema/progress.v1.schema.json` und `tools/check-progress.mjs` sind dort noch nicht gepusht (offener Punkt in `truegames-core`). Vorschlag:
+Das Spiel schreibt `localStorage['truegames.progress']` im Format v1 nach `truegames-catalog/docs/progress.md`. Es schreibt die Datei bei jeder Änderung des Profils ganz neu. Alle 18 Erfolge stehen von Anfang an in der Liste, gesperrte mit `unlockedAt: null`. Die Erfolge stehen in `src/content/kleiner-wurf/achievements.json`, die Titel in `src/i18n/*.json` (`achievement.*`, `stat.*`). Eine echte Datei aus dem Spiel besteht `npm run check-progress` des Katalogs.
 
-| Erfolg (`id`) | Deutsch | Englisch |
-| --- | --- | --- |
-| `schenke` | Verjage Mauz, die Schankkatze | Chase off Mauz the tavern cat |
-| `laden` | Überliste den Wachhund | Outwit the guard dog |
-| `kanal` | Vertreibe die alte Kröte | Drive off the old toad |
-| `alle_rollen` | Schaffe ein Kapitel mit jeder Rolle | Clear a chapter with every role |
-| `stufe_5` | Schaffe ein Kapitel auf Schwierigkeit 5 | Clear a chapter on difficulty 5 |
-| `stufe_10` | Schaffe ein Kapitel auf Schwierigkeit 10 | Clear a chapter on difficulty 10 |
-| `tag_1` | Beende einen täglichen Streifzug | Finish a daily run |
-| `tag_7` | Beende 7 tägliche Streifzüge | Finish 7 daily runs |
-| `logbuch` | Fülle das Logbuch vollständig | Complete the logbook |
-| `ohne_kratzer` | Besiege einen Wächter ohne Schaden | Defeat a guardian without a scratch |
-
-| Zahl (`stats`) | Bezeichnung de / en |
+| Erfolg (`id`) | Bedingung |
 | --- | --- |
-| `streifzuege` | Streifzüge / Runs |
-| `geschafft` | Geschaffte Kapitel / Chapters cleared |
-| `hoechste_stufe` | Höchste Schwierigkeit / Highest difficulty |
+| `schenke`, `kraemerladen`, `kanalisation` | Kapitel geschafft |
+| `sieg_nadelfechter`, `sieg_knopftraeger`, `sieg_huscher`, `sieg_kraeuterkundler` | Ein Kapitel mit der Rolle geschafft |
+| `alle_rollen` | Mit allen 4 Rollen gewonnen |
+| `stufe_3`, `stufe_6`, `stufe_10` | Ein Kapitel auf dieser Schwierigkeit geschafft |
+| `erstes_andenken`, `alle_andenken` | 1 oder alle 9 Andenken |
+| `tagessieg`, `tagessieg_7` | 1 oder 7 tägliche Streifzüge im ersten Versuch gewonnen |
+| `alle_gegner`, `alle_fundstuecke` | Logbuch: alle Gegner, alle Fundstücke |
+| `streifzuege_50` | 50 Streifzüge |
+
+| Wert (`stats`) | Bedeutung |
+| --- | --- |
+| `bestScore` | Beste Punkte über alle Kapitel |
+| `runs` | Streifzüge ohne Übungen |
+| `won` | Geschaffte Kapitel |
+| `hardest` | Höchste geschaffte Schwierigkeit |
+| `keepsakes` | Andenken im Regal |
+| `dailyWon` | Tägliche Siege |
 | `tage` | Tägliche Streifzüge / Daily runs |
 | `beste_punkte` | Beste Punkte / Best score |
 
@@ -578,7 +579,7 @@ test/         Regeln, Inhalte, Plugin, Simulation, E2E
 4. **M3** Inhalte: 4 Rollen, 12 Seitenarten, etwa 30 Fundstücke, Ereignisse, Schwierigkeit 0 bis 10, Logbuch, Andenken. Balancing in den Zielspannen. Gebaut am 22.12.2026, Stand siehe unten.
 5. **M4** Kapitel 2 und 3: Krämerladen und Kanalisation mit Gegnern und Wächtern. Stadtkarte. Gebaut am 22.12.2026, Stand siehe unten.
 6. **M5** Täglicher Streifzug, Aussehen, Ton, Anleitung, Barrierefreiheit, Texte auf Deutsch und Englisch. Gebaut am 22.12.2026, Stand siehe unten.
-7. **M6** Katalogreif (Version 1): PWA offline, Datenschutzhinweis, `truegames.progress`, Screenshots, Kuratierungs-Checkliste.
+7. **M6** Katalogreif (Version 1): PWA offline, Datenschutzhinweis, `truegames.progress`, Screenshots, Kuratierungs-Checkliste. Gebaut am 22.12.2026, Stand siehe unten.
 
 ### Stand M2 (22.12.2026)
 
@@ -623,7 +624,7 @@ Wahlquote der Seitenarten beim Planer: Fegen 72 %, Doppelt 65 %, Anker 47 %, Gif
 | Andenken | Spinnfaden (Fassspinne), Gänsefeder (Gans), Katzenhaar (Mauz) im Regal des Lagers |
 | Geschichte | Geschichtskarten mit Bild und Text: Beginn des Kapitels, jeder Abschnitt, jeder Wächter. Szenenbilder für Lager, Küche, Schankraum und die 5 Ereignisse; Pip mit dem Zubehör jeder Rolle. Im Kampf liegt die Szene des Abschnitts blass hinter der Arena. Das Ende zeigt Pip im Nest. Die Texte stehen in `src/i18n` unter `story.*`. |
 | Gegner | Leben und Schaden pro Abschnitt: Lager ×1,1, Küche ×1,5, Schankraum ×2,0 |
-| Fehlt noch | PWA offline, `truegames.progress`, Screenshots, Kuratierung (M6) |
+| Fehlt noch | Hosting und Katalog-Eintrag (nur auf Anweisung des Inhabers) |
 
 Simulation mit 2.000 Streifzügen je Rolle, Kapitel 1 (`node tools/sim.mjs 2000 planer schenke alle 0`):
 
@@ -712,5 +713,23 @@ Simulation mit 600 Streifzügen je Rolle und Kapitel, Planer, Schwierigkeit 0:
 4. Symbole im Tagesbericht: ⚔️ Kampf, 💀 starker Gegner, 🔨 Werkbank, 🧀 Vorratsstelle, ❔ Ereignis, 👑 Wächter, 🏆 geschafft, 🩹 verloren, 🏳️ aufgegeben.
 5. Hinweise sind für neue Spieler an und lassen sich mit „Keine Hinweise mehr“ abschalten.
 6. Die Altersangabe auf der Info-Seite folgt mit dem Katalog-Eintrag (Vorschlag USK 6).
+
+### Stand M6 (22.12.2026)
+
+| Teil | Stand M6 |
+| --- | --- |
+| Offline | Service Worker `public/sw.js` speichert beim ersten Start alle 56 Dateien der App und liefert sie danach aus dem Speicher. Jede Version hat einen eigenen Speicher. Die Liste erzeugt `npm run assets`; ein Test prüft sie. |
+| Installierbar | `manifest.webmanifest` mit Name, Hochformat und Symbolen (SVG, 192, 512, maskable) |
+| Fortschritt | `truegames.progress` v1 mit 18 Erfolgen und 6 Werten, besteht die Prüfung des Katalogs |
+| Altershinweis | Info zeigt „USK 6 (eigene Einstufung)“ mit kurzer Beschreibung der Inhalte |
+| Katalog | Entwurf des Eintrags, Icon, Cover, 4 Bildschirmfotos und abgehakte Checkliste in `docs/katalog/` |
+| Fehler behoben | Der Knopf „Los geht's“ im Aufbruch übergab das Klick-Ereignis als Option. Seit M5 startete dadurch jeder normale Streifzug in der Schenke mit Nadelfechter auf Stufe 0. Der e2e-Test prüft jetzt die Wahl. |
+
+**Vorschläge zur Entscheidung (M6):**
+
+1. Altersfreigabe USK 6 (eigene Einstufung), Hinweis unter „Info“.
+2. Spieldauer im Katalog `durationMin: 15`, Kategorien `strategie` und `abenteuer`.
+3. Host `deswuerfelswege.byoernn.workers.dev` (wie Käsekästchen). Deploy nur auf Anweisung.
+4. Englischer Titel bleibt „Des Würfels Wege“.
 
 Danach als Updates: Jahrmarkt, Uhrturm, Schloss, Schatzkammer, weitere Rollen und Seitenarten. Danach weitere Geschichten in anderen Welten in derselben App.

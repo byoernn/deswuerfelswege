@@ -863,3 +863,106 @@ export function cityMap() {
     ${vignette(k, 0.5).replace('width="360" height="200"', 'width="360" height="300"')}
   </svg>`;
 }
+
+// ---------- Katalog-Cover ----------
+
+/** Holzwürfel in Schrägansicht: Vorderseite, Deckel und rechte Seite. (x, y) unten Mitte, s: Kantenlänge, a: Drehung. */
+function bigDie(k, x, y, s, a = 0) {
+  const h = s / 2, d = s * 0.32;
+  const dot = (cx, cy, r) => `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="#2a170b"/><circle cx="${f1(cx - r * 0.3)}" cy="${f1(cy - r * 0.35)}" r="${f1(r * 0.3)}" fill="#fff" opacity=".3"/>`;
+  const front = [[-0.27, -0.27], [0.27, -0.27], [0, 0], [-0.27, 0.27], [0.27, 0.27]].map(([u, v]) => dot(u * s, -h + v * s, s * 0.09)).join('');
+  const top = [[-0.2, 0.5], [0.2, 0.5]].map(([u, v]) => `<ellipse cx="${f1(u * s + d * v)}" cy="${f1(-s - d * v * 0.9)}" rx="${f1(s * 0.07)}" ry="${f1(s * 0.035)}" fill="#2a170b"/>`).join('');
+  const side = `<ellipse cx="${f1(h + d * 0.5)}" cy="${f1(-h - d * 0.45)}" rx="${f1(s * 0.035)}" ry="${f1(s * 0.08)}" fill="#2a170b"/>`;
+  return `<defs>${lin(`${k}df`, 0, 0, 1, 1, [[0, '#f6d8a0'], [0.6, '#e2b070'], [1, '#b07a40']])}${lin(`${k}dt`, 0, 0, 1, 0, [[0, '#fff0c8'], [1, '#e8c088']])}${lin(`${k}ds`, 0, 0, 1, 0, [[0, '#b07a40'], [1, '#7a4a22']])}</defs>
+    ${shadow(x + d * 0.5, y + 1, s * 0.75, s * 0.12, 0.6)}
+    <g transform="translate(${x} ${y}) rotate(${a})">
+      ${ink(`M${-h} ${-s} L${f1(-h + d)} ${f1(-s - d * 0.9)} L${f1(h + d)} ${f1(-s - d * 0.9)} L${h} ${-s}Z`, `url(#${k}dt)`, { w: 0.9, c: '#1a0e06' })}
+      ${ink(`M${h} 0 L${h} ${-s} L${f1(h + d)} ${f1(-s - d * 0.9)} L${f1(h + d)} ${f1(-d * 0.9)}Z`, `url(#${k}ds)`, { w: 0.9, c: '#1a0e06' })}
+      ${ink(`M${-h + 3} 0 Q${-h} 0 ${-h} -3 L${-h} ${3 - s} Q${-h} ${-s} ${-h + 3} ${-s} L${h - 3} ${-s} Q${h} ${-s} ${h} ${3 - s} L${h} -3 Q${h} 0 ${h - 3} 0Z`, `url(#${k}df)`, { w: 0.9, c: '#1a0e06' })}
+      <path d="M${f1(-h + 3)} ${f1(-s * 0.18)} Q${f1(-h + s * 0.2)} ${f1(-s * 0.3)} ${f1(-h + 4)} ${f1(-s * 0.55)} M${f1(h - 4)} ${f1(-s * 0.7)} Q${f1(h - s * 0.2)} ${f1(-s * 0.55)} ${f1(h - 3)} ${f1(-s * 0.4)}" stroke="#a8743e" stroke-width=".8" fill="none" opacity=".55"/>
+      ${gl(`M${f1(-h + 3)} ${f1(-s + 1.6)} H${f1(h - 4)}`, 1.4, 0.6, '#fff4d8')}
+      ${front}${top}${side}
+    </g>`;
+}
+
+/** Wimpelkette quer über die Gasse, die Wimpel schaukeln. */
+function bunting(x0, y0, x1, y1, sag, colors) {
+  const n = colors.length, pt = (t) => [x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + sag * 4 * t * (1 - t)];
+  let out = `<path d="M${x0} ${y0} Q${f1((x0 + x1) / 2)} ${f1((y0 + y1) / 2 + sag * 2)} ${x1} ${y1}" stroke="#2a1a10" stroke-width=".8" fill="none"/>`;
+  colors.forEach((c, i) => {
+    const [x, y] = pt((i + 0.5) / n).map(f1);
+    out += bone(`a-pennant${i % 2 ? ' n2' : ''}`, x, y, ink(`M${f1(x - 4)} ${y} L${f1(x + 4)} ${y} L${x} ${f1(y + 9)}Z`, c, { w: 0.4, c: '#2a1208', dx: 0.3, dy: 0.4 }));
+  });
+  return out;
+}
+
+/** Bild für den Katalog, 16:9: Pip zieht mit dem Würfel durch die Gasse, in der Seitengasse lauert ein Wächter. Kein Text. */
+export function cover() {
+  const k = uid('cv');
+  const path = 'M-4 196 C40 190 70 186 110 188 S190 182 230 176 C262 172 284 168 304 164';
+  return `<svg class="cover-art" viewBox="0 0 360 202.5" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>${lin(`${k}sky`, 0, 0, 0, 1, [[0, '#1e2448'], [0.45, '#7a4466'], [0.8, '#e08a52'], [1, '#f6c070']])}${rad(`${k}win`, 0.5, 0.5, 0.6, [[0, '#fff0b0'], [1, '#e89a3a']])}${lin(`${k}al`, 0, 0, 0, 1, [[0, '#0c0810'], [1, '#22161a']])}${rad(`${k}ey`, 0.5, 0.5, 0.5, [[0, '#fff9a0'], [0.6, '#d8e040'], [1, '#7a9a10']])}${rad(`${k}eg`, 0.5, 0.5, 0.5, [[0, '#e8f070', 0.45], [1, '#e8f070', 0]])}${lin(`${k}aw`, 0, 0, 0, 1, [[0, '#d8483a'], [1, '#9a2a20']])}</defs>
+    <rect width="360" height="203" fill="url(#${k}sky)"/>
+    ${twinkle(30, 12, 1.8, 'a-twinkle')}${twinkle(96, 6, 1.4, 'a-twinkle t2')}${twinkle(214, 10, 1.6, 'a-twinkle t3')}${twinkle(330, 6, 1.4, 'a-twinkle')}
+    <circle cx="282" cy="22" r="10" fill="#fff4d0" opacity=".9"/><circle cx="286" cy="19" r="9" fill="#5a3a5a" opacity=".35"/>
+    ${bone('a-cloud', 70, 34, '<path d="M50 38 q4 -8 14 -6 q6 -8 16 -2 q10 -2 10 6 q-20 4 -40 2Z" fill="#c87a8a" opacity=".5"/>')}${bone('a-cloud c2', 240, 40, '<path d="M220 44 q5 -7 14 -5 q8 -7 18 0 q8 0 8 6 q-20 3 -40 -1Z" fill="#c87a8a" opacity=".45"/>')}
+    <path d="M0 70 L14 52 L30 52 L42 66 L52 44 L70 44 L80 60 V70 M100 70 L120 40 L140 70 M196 66 L206 30 V20 H214 V30 L222 66 M226 70 L250 46 L276 46 L298 70 M300 70 L320 50 L346 50 L360 64 V70Z" fill="#3e2a42"/>
+    <path d="M0 70 H360 V100 H0Z" fill="#3e2a42"/>
+    <g fill="#ffd27a" opacity=".85">${[[20, 62], [60, 56], [118, 58], [244, 60], [262, 60], [330, 62]].map(([x, y]) => `<rect x="${x}" y="${y}" width="4" height="5"/>`).join('')}</g>
+    
+
+
+    ${ink('M-4 152 V40 L58 14 L124 40 V152Z', '#e2ccaa', { w: 1, c: '#1a0e06' })}${tex(k, 'plaster', -4, 14, 128, 138, 0.28)}
+    <path d="M-4 40 H124 M-4 96 H124 M20 40 V152 M60 22 V152 M100 40 V152 M-4 96 L20 40 M100 40 L124 96 M20 96 L60 40 M60 40 L100 96" stroke="#5a3a22" stroke-width="2.2" fill="none"/>
+    ${ink('M-8 42 L58 10 L128 42 L124 46 L58 16 L-4 46Z', '#7a3a24', { w: 0.8, c: '#1a0806' })}
+    ${ink('M28 52 H52 V84 H28Z', `url(#${k}win)`, { w: 1, c: '#140a04' })}<path d="M40 52 V84 M28 68 H52" stroke="#3a2410" stroke-width="1.6"/>
+    ${ink('M68 52 H92 V84 H68Z', `url(#${k}win)`, { w: 1, c: '#140a04' })}<path d="M80 52 V84 M68 68 H92" stroke="#3a2410" stroke-width="1.6"/>
+    ${ink('M30 152 V116 Q42 104 54 116 V152Z', '#4a2a16', { w: 1, c: '#140a04' })}<path d="M36 114 V152 M42 110 V152 M48 114 V152" stroke="#2a160a" stroke-width=".8"/><circle cx="50" cy="134" r="1.4" fill="#d8a848"/>
+    ${lightPool(`${k}l1`, 60, 70, 60, '#ffc46a', 0.35)}
+    <path d="M124 52 H146 V56" stroke="#2a1a10" stroke-width="2" fill="none"/><path d="M124 58 L136 52" stroke="#2a1a10" stroke-width="1.4"/>
+    ${bone('a-pend', 140, 56, `<path d="M136 56 v4 M144 56 v4" stroke="#2a1a10" stroke-width=".8"/>${ink('M130 60 H150 V76 H130Z', '#c89a5a', { w: 0.8, c: '#2a1a0a' })}<path d="M135 63 h7 v9 h-7Z M142 65 q4 0 4 3 q0 3 -4 3" fill="#f0e0c0" stroke="#6a3a1a" stroke-width="1"/><path d="M135 63 q3.5 -3 7 0" fill="#fff" stroke="#6a3a1a" stroke-width=".8"/>`)}
+
+
+    <path d="M124 152 V44 H176 V152Z" fill="url(#${k}al)"/>
+    <path d="M128 152 V60 H172 V152" stroke="#3a2a30" stroke-width="1" fill="none" opacity=".6"/>
+    <path d="M128 150 C126 116 134 92 150 90 C166 92 174 116 172 150Z M136 96 L131 74 L147 88Z M164 96 L169 74 L153 88Z" fill="#06040a" opacity=".92"/><path d="M134 140 C132 118 138 100 150 98" stroke="#3a3040" stroke-width="1" fill="none" opacity=".7"/>
+    ${bone('a-glowpulse', 150, 104, `<ellipse cx="150" cy="104" rx="22" ry="12" fill="url(#${k}eg)" opacity="1"/>`)}
+    ${bone('a-blink', 150, 104, `<path d="M138 104 Q142.5 98 147 104 Q142.5 107.6 138 104Z M153 104 Q157.5 98 162 104 Q157.5 107.6 153 104Z" fill="url(#${k}ey)"/><path d="M142.5 100.6 v6.6 M157.5 100.6 v6.6" stroke="#140804" stroke-width="1.4"/>`)}
+    <path d="M140 114 q-8 -1 -14 1 M140 116 q-8 1 -13 4 M160 114 q8 -1 14 1 M160 116 q8 1 13 4" stroke="#8a7a80" stroke-width=".5" fill="none" opacity=".6"/>
+
+
+    ${bricks(k, 176, 30, 362, 152, { seed: 63, h: 11, w: 24, tones: ['#8a5a44', '#7a4a3a', '#9a6a4e', '#6a4232'], mortar: '#2a1a14' })}
+    ${ink('M172 26 H364 V34 H172Z', '#6a4a3a', { w: 0.8, c: '#1a0e06' })}
+    ${ink('M232 86 H340 V140 H232Z', `url(#${k}win)`, { w: 1.2, c: '#140a04' })}
+    <g>${[[244, 132, '#c0392b'], [262, 132, '#3a7a5a'], [282, 132, '#2a6ab0'], [302, 132, '#e8b030'], [322, 132, '#8a3a7a']].map(([x, y, c]) => `${ink(`M${x - 6} ${y} V${y - 14} Q${x - 6} ${y - 18} ${x - 3} ${y - 18} H${x + 3} Q${x + 6} ${y - 18} ${x + 6} ${y - 14} V${y}Z`, c, { w: 0.6, c: '#1a0e06' })}<rect x="${x - 4}" y="${y - 21}" width="8" height="3" fill="#a8743e" stroke="#1a0e06" stroke-width=".5"/>${gl(`M${x - 4} ${y - 14} v10`, 1.2, 0.5)}`).join('')}</g>
+    <path d="M232 112 H340" stroke="#5a3a22" stroke-width="2.4"/><path d="M286 86 V140" stroke="#3a2410" stroke-width="2"/>
+    <g>${[[244, 108, '#e8c050'], [256, 108, '#c0392b'], [298, 108, '#e8d8b8'], [314, 108, '#7fb069'], [328, 108, '#e8c050']].map(([x, y, c]) => `<circle cx="${x}" cy="${y - 4}" r="4" fill="${c}" stroke="#1a0e06" stroke-width=".6"/><circle cx="${x - 1}" cy="${y - 5}" r="1" fill="#1a0e06" opacity=".5"/>`).join('')}</g>
+    ${lightPool(`${k}l2`, 286, 120, 70, '#ffc46a', 0.35)}
+    ${ink('M226 70 H346 L352 84 H220Z', `url(#${k}aw)`, { w: 0.9, c: '#2a0806' })}
+    <path d="${[232, 252, 272, 292, 312, 332].map((x) => `M${x} 70 L${x - 1} 84`).join(' ')}" stroke="#f6ead6" stroke-width="7" opacity=".9"/>
+    ${bone('a-sway s2', 286, 84, `<path d="${[226, 238, 250, 262, 274, 286, 298, 310, 322, 334, 346].map((x) => `M${x - 6} 84 Q${x} 92 ${x + 6} 84`).join(' ')}" fill="#c0392b" stroke="#2a0806" stroke-width=".6"/>`)}
+    ${ink('M188 92 H220 V152 H188Z', '#3a6a5a', { w: 1, c: '#0a1a14' })}<path d="M192 96 H216 V120 H192Z" fill="#ffd27a" opacity=".8"/><path d="M204 96 V120" stroke="#2a4a3a" stroke-width="1.4"/><circle cx="214" cy="132" r="1.4" fill="#d8a848"/>
+
+
+    <path d="M178 152 V48" stroke="#1a1410" stroke-width="3"/><path d="M178 152 V48" stroke="#4a4038" stroke-width="1.4"/>
+    ${lightPool(`${k}l3`, 178, 48, 46, '#ffd88a', 0.45, 'a-glow')}
+    ${ink('M171 38 L185 38 L183 54 L173 54Z', '#ffe8a0', { w: 0.9, c: '#1a1410' })}<path d="M169 38 L178 30 L187 38Z" fill="#2a2420" stroke="#1a1410" stroke-width=".8"/><path d="M178 38 V54" stroke="#1a1410" stroke-width=".8"/>
+    ${bunting(-4, 20, 176, 30, 10, ['#c0392b', '#e8b030', '#2a6ab0', '#7fb069', '#c0392b', '#e8b030', '#2a6ab0', '#e8d8b8'])}
+    ${bunting(178, 30, 364, 22, 8, ['#e8b030', '#c0392b', '#7fb069', '#2a6ab0', '#e8b030', '#c0392b', '#7fb069'])}
+
+
+    <rect y="190" width="360" height="13" fill="#1e1c1a"/>${cobbles(k, 150)}
+    <path d="M-2 151 H362" stroke="#8a8078" stroke-width="2.4"/><path d="M-2 150 H362" stroke="#d8d0c0" stroke-width=".6" opacity=".4"/>
+    <g>${ink('M286 160 H322 Q328 164 322 168 H286 Q280 164 286 160Z', '#6a6a60', { w: 0.8, c: '#141410' })}<ellipse cx="304" cy="164" rx="14" ry="2.6" fill="#141614"/><path d="${[294, 299, 304, 309, 314].map((x) => `M${x} 161.8 V166.2`).join(' ')}" stroke="#6a6a60" stroke-width="1.4"/></g>
+    ${bone('a-shimmer', 304, 164, '<path d="M298 164 h10" stroke="#c8e8f0" stroke-width=".7" opacity=".5"/>')}
+    <path d="${path}" stroke="#3a2410" stroke-width="2.6" fill="none" stroke-dasharray="5 5" stroke-linecap="round"/><path d="${path}" stroke="#f2b544" stroke-width="1.5" fill="none" stroke-dasharray="5 5" stroke-linecap="round" transform="translate(-.4 -.6)"/>
+    ${lightPool(`${k}l4`, 120, 184, 80, '#ffc46a', 0.3)}
+    ${pipAt(88, 192, 1.6, 'nadelfechter', { flip: true })}
+    <path d="M168 174 q-10 -2 -18 2 M170 180 q-12 0 -20 4 M166 168 q-8 -3 -14 -1" stroke="#f6ead6" stroke-width="1" fill="none" opacity=".55" stroke-linecap="round"/>
+    ${bigDie(k, 190, 190, 30, 12)}
+    ${bone('a-smoke', 176, 188, '<circle cx="176" cy="188" r="3" fill="#d8ccb8" opacity=".5"/>')}
+    ${motes(8, 40, 60, 280, 110, 33, '#ffd8b0')}
+    ${vignette(k, 0.55).replace('height="200"', 'height="203"')}
+    ${foreground(k, '<path d="M-8 206 C0 186 26 184 46 194 L52 206Z" fill="#120c08"/><path d="M318 206 C326 186 350 180 370 186 V206Z" fill="#120c08"/><path d="M20 196 q2 -8 4 -10 M26 196 q0 -6 3 -9 M330 194 q1 -6 4 -8" stroke="#2a3a1a" stroke-width="1.6" fill="none" stroke-linecap="round"/>')}
+  </svg>`;
+}

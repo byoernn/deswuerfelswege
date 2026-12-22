@@ -32,9 +32,12 @@ try {
   await page.click('button:has-text("Schwerer")');
   assert.match(await page.textContent('.hardlist'), /10 % mehr Leben/);
   await page.click('button:has-text("Leichter")');
-  await page.click('.rolecard:has-text("Nadelfechter")');
+  await page.click('.rolecard:has-text("Kräuterkundler")');
   await page.click('button:has-text("Los geht")');
   await page.waitForSelector('.map-screen');
+  // Die Wahl im Aufbruch kommt im Streifzug an (kein Klick-Ereignis als Option).
+  const opts = await page.evaluate(() => JSON.parse(localStorage.getItem('dww.v1.run')).options);
+  assert.deepEqual([opts.chapter, opts.role, opts.difficulty, opts.daily], ['schenke', 'kraeuterkundler', 0, null]);
   // Zwei Geschichtskarten: Kapitelbeginn und Lager.
   for (let i = 0; i < 2; i++) await page.click('.story button:has-text("Weiter")');
   assert.equal(await page.$('.story'), null);
@@ -121,6 +124,19 @@ try {
   assert.ok(await page.evaluate(() => document.body.classList.contains('lefty')));
   const infoSize = await page.evaluate(() => document.documentElement.scrollWidth);
   assert.equal(infoSize, 360);
+
+  // Offline: Nach dem ersten Start lädt das Spiel ohne Netz (Service Worker).
+  await page.goto(base);
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  await page.context().setOffline(true);
+  await page.goto(`${base}#/tag`);
+  await page.waitForSelector('.daily');
+  await page.goto(`${base}#/karte`);
+  await page.waitForSelector('.city');
+  await page.context().setOffline(false);
+  assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem('truegames.progress')).v === 1));
 
   assert.deepEqual(errors, []);
   assert.deepEqual(foreign, []);

@@ -12,6 +12,7 @@ import { pip, enemy as enemyArt, die as dieArt, icon, storeroom } from './art.js
 import * as scenes from './scenes.js';
 const { sectionScene, eventScene, portrait, backdrop, endScene } = scenes;
 import { store } from './store.js';
+import { stampAchievements, writeProgress } from './progress.js';
 import { play, unlock, setSoundEnabled } from './sound.js';
 import { dailySeed, dailyPlan, todayUTC } from '../rules/daily.js';
 
@@ -267,10 +268,18 @@ function recordResult() {
   p.runs += 1;
   if (s.phase === 'won') {
     p.won += 1;
+    p.roleWins = { ...p.roleWins, [s.role]: (p.roleWins?.[s.role] || 0) + 1 };
     p.hardest[s.chapter] = Math.max(p.hardest[s.chapter] ?? -1, s.difficulty);
   }
   p.best[s.chapter] = Math.max(p.best[s.chapter] || 0, s.score);
+  saveProfile(p);
+}
+
+/** Profil sichern, neue Erfolge stempeln, Kopie für die TrueGames-App schreiben. */
+function saveProfile(p) {
+  stampAchievements(p, STORY);
   store.set('profile', p);
+  writeProgress(p, STORY);
 }
 
 /** Logbuch und Andenken: was Pip in diesem Zug begegnet ist. */
@@ -291,7 +300,7 @@ function track(s, events) {
       if (k) { p.keepsakes[k] = (p.keepsakes[k] || 0) + 1; changed = true; }
     }
   }
-  if (changed) store.set('profile', p);
+  if (changed) saveProfile(p);
 }
 
 function attach(r) {
@@ -540,7 +549,7 @@ function renderSetout() {
     h('button', { class: 'btn', 'aria-pressed': setout.practice ? 'true' : 'false', onclick: () => update({ practice: !setout.practice }) },
       t('setout.practice', { state: t(setout.practice ? 'setout.on' : 'setout.off') })),
     h('p', { class: 'tag' }, t('setout.practice.desc')),
-    h('button', { class: 'btn primary', onclick: startRun }, t('setout.go')),
+    h('button', { class: 'btn primary', onclick: () => startRun() }, t('setout.go')),
     h('a', { class: 'btn', href: '#/' }, t('setout.back'))));
 }
 
@@ -625,6 +634,11 @@ function recordDaily(s) {
   const total = s.map.rows.length * chapterOf(s).sections.length;
   rec.result = { phase: s.phase, score: s.score, nodes: s.nodes, total, route: s.route || [] };
   store.set('daily', rec);
+  if (s.phase === 'won') {
+    const p = profile();
+    p.dailyWon = (p.dailyWon || 0) + 1;
+    saveProfile(p);
+  }
 }
 
 function dateText(date) {
@@ -1361,5 +1375,8 @@ window.addEventListener('hashchange', render);
 for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, unlock, { once: true, capture: true });
 document.addEventListener('click', (ev) => { if (ev.target.closest?.('a.btn, .page button.btn')) play('click'); });
 applySettings();
+saveProfile(profile());
+// Offline-Betrieb: Service Worker nur über https oder auf localhost (Browser-Regel).
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 await loadLang(pickLang(store.get('lang', null), navigator.languages || []));
 render();

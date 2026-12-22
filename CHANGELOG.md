@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.6.0 (unveröffentlicht)
+
+- M6: Offline als PWA (Service Worker, Manifest, App-Icon mit Pip).
+- Fortschritt für die TrueGames-App (`truegames.progress` v1) mit 18 Erfolgen und 6 Werten.
+- Altershinweis unter Info (USK 6, eigene Einstufung).
+- Katalog-Unterlagen in `docs/katalog/`: Eintrag, Icon, Cover, Bildschirmfotos, Checkliste.
+- Fehler behoben: „Los geht's“ im Aufbruch ignorierte Kapitel, Rolle und Schwierigkeit.
+- Alte Testbilder aus dem Repo entfernt.
+
 ## 0.5.0 (unveröffentlicht)
 
 - M5: Täglicher Streifzug `#/tag` mit Startwert aus dem Datum, Regel des Tages, Start-Fundstück, Schwierigkeit 2 und Tagesbericht zum Teilen.

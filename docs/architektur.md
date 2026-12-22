@@ -1,6 +1,6 @@
 # Des Würfels Wege – Architektur
 
-Stand: 22.12.2026 · Status: M5 täglicher Streifzug, Ton, Anleitung und Einstellungen gebaut am 22.12.2026 · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: M6 katalogreif (offline, Fortschritt, Katalog-Unterlagen) gebaut am 22.12.2026 · Gliederung: arc42 · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 „Des Würfels Wege“ ist eine Einzelspieler-App ohne Server für Würfel-Abenteuer in mehreren Geschichten. Die erste Geschichte heißt „Kleiner Wurf“. Es nutzt aus dem TrueGames CoreService nur die Client-Bibliothek mit `LocalRoom`, um einen Streifzug zu speichern und fortzusetzen. Regeln, Bildschirme und Inhalte stehen in [spiel.md](spiel.md). Die [Architektur von truegames-core](https://github.com/byoernn/truegames-core/blob/main/docs/architektur.md) beschreibt den Kern.
 
@@ -106,7 +106,7 @@ beute k  = stream(master, "loot", k)
 
 `stream` ist ein Hash aus den Teilen, der einen `mulberry32`-Generator startet, wie `stepRng` im Kern. Der Kern übergibt weiterhin seinen Generator. Das Plugin nutzt ihn nur in `setup` für den Haupt-Startwert eines normalen Streifzugs (Entscheidung D3).
 
-### Stand M5 im Code
+### Stand M6 im Code
 
 | Datei | Inhalt |
 | --- | --- |
@@ -120,7 +120,9 @@ beute k  = stream(master, "loot", k)
 | `src/plugin/index.js` | Plugin `deswuerfelswege` (API 1), 2 KI-Stufen, Rückgängig nur für `place` und `trick` im laufenden Zug |
 | `src/bot/` | `common.js` (Weg, Belohnung, Werkbank), `einsteiger.js` (Stufe 1), `planer.js` (Stufe 2) |
 | `src/ui/` | `app.js` (Lager, Aufbruch, Logbuch, Anleitung, Weg, Kampf, Belohnung, Werkbank, Ereignis, Ende, Ziehen, Joker-Wahl, Tastatur), `art.js` (SVG-Figuren mit Gelenken: `bone()` setzt den Drehpunkt, CSS in `styles.css` dreht; nur `transform` und `opacity`), `scenes.js` (Szenenbilder 360 × 200: Abschnitte, Ereignisse, Pip in jeder Rolle), `store.js` (mit `dump` und `clear` für Sichern und Löschen), `sound.js` (Klänge mit der Web Audio API, ohne Audiodateien) |
-| `tools/serve.mjs`, `tools/sim.mjs` | Entwicklungs-Server, Simulation mit Bericht |
+| `src/ui/progress.js` | Erfolge stempeln, `truegames.progress` v1 bauen und schreiben |
+| `public/sw.js`, `public/manifest.webmanifest` | Service Worker (Offline), Manifest |
+| `tools/serve.mjs`, `tools/sim.mjs`, `tools/assets.mjs` | Entwicklungs-Server, Simulation mit Bericht, Liste der Dateien für den Service Worker |
 
 Der Stand hat eine **Phase**: `map` (Weg), `fight` (Kampf), `reward` (Belohnung), `bench` (Werkbank), `event` (Ereignis), `won`, `lost` oder `abandoned`. Jede Phase erlaubt nur ihre Züge, sonst kommt der Fehlercode `bad_phase`. Die Oberfläche zeigt den Bildschirm zur Phase. Die Route folgt mit `history.replaceState`: `#/zug/weg`, `#/zug/kampf`, `#/zug/knoten`, `#/zug/ende`.
 
@@ -160,7 +162,7 @@ Die Inhalte laden als JSON-Module (`import … with { type: 'json' }`). Der Brow
 ### 6.3 Streifzug endet
 
 1. `result` meldet das Ende.
-2. Das Spiel trägt Punkte, Andenken, Logbuch und Zahlen in `dww.v1.profile` und `dww.v1.stats` ein.
+2. Das Spiel trägt Punkte, Andenken, Logbuch und Zahlen in `dww.v1.profile` ein und stempelt neue Erfolge.
 3. Es schreibt `truegames.progress` neu und löscht `dww.v1.run`.
 
 ## 7. Verteilungssicht
@@ -254,6 +256,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`.
 | Schwierigkeit | Stufe 0 bis 10, vor jedem Streifzug frei wählbar |
 | Täglicher Streifzug | Streifzug mit Startwert aus dem Datum, auf allen Geräten gleich |
 | Übung | Streifzug mit Rückgängig, zählt für nichts |
+| Erfolg | Ziel im Spiel, das die TrueGames-App aus `truegames.progress` anzeigt; einmal erreicht, bleibt es erreicht |
 | Regel des Tages | Vorteil im täglichen Streifzug, für alle gleich; wirkt wie ein Fundstück |
 | Tagesbericht | Text zum Teilen am Ende des ersten täglichen Versuchs: Datum, Kapitel, Knoten, Punkte, Symbolzeile |
 | Hinweis | Kurzer Text der Anleitung, der einmal an passender Stelle im Streifzug erscheint |

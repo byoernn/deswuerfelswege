@@ -1,0 +1,20 @@
+[
+  { "id": "schenke", "type": "chapterWon", "chapter": "schenke" },
+  { "id": "kraemerladen", "type": "chapterWon", "chapter": "kraemerladen" },
+  { "id": "kanalisation", "type": "chapterWon", "chapter": "kanalisation" },
+  { "id": "sieg_nadelfechter", "type": "roleWon", "role": "nadelfechter" },
+  { "id": "sieg_knopftraeger", "type": "roleWon", "role": "knopftraeger" },
+  { "id": "sieg_huscher", "type": "roleWon", "role": "huscher" },
+  { "id": "sieg_kraeuterkundler", "type": "roleWon", "role": "kraeuterkundler" },
+  { "id": "alle_rollen", "type": "allRolesWon" },
+  { "id": "stufe_3", "type": "difficultyWon", "n": 3 },
+  { "id": "stufe_6", "type": "difficultyWon", "n": 6 },
+  { "id": "stufe_10", "type": "difficultyWon", "n": 10 },
+  { "id": "erstes_andenken", "type": "keepsakes", "n": 1 },
+  { "id": "alle_andenken", "type": "keepsakes", "n": 9 },
+  { "id": "tagessieg", "type": "dailyWon", "n": 1 },
+  { "id": "tagessieg_7", "type": "dailyWon", "n": 7 },
+  { "id": "alle_gegner", "type": "seenEnemies" },
+  { "id": "alle_fundstuecke", "type": "seenRelics" },
+  { "id": "streifzuege_50", "type": "runs", "n": 50 }
+]

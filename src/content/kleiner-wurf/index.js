@@ -8,5 +8,6 @@ import relics from './relics.json' with { type: 'json' };
 import events from './events.json' with { type: 'json' };
 import difficulty from './difficulty.json' with { type: 'json' };
 import dailies from './dailies.json' with { type: 'json' };
+import achievements from './achievements.json' with { type: 'json' };
 
-export default { story, enemies, chapters, roles, faces, relics, events, difficulty, dailies };
+export default { story, enemies, chapters, roles, faces, relics, events, difficulty, dailies, achievements };
