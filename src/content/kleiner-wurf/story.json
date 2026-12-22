@@ -1,0 +1,13 @@
+{
+  "id": "kleiner-wurf",
+  "dice": 5,
+  "faces": 6,
+  "columns": 3,
+  "rerolls": 1,
+  "pouchMax": 20,
+  "moveFar": 5,
+  "startColumn": 1,
+  "healAfterFight": 0.3,
+  "score": { "fight": 100, "won": 500, "life": 10 },
+  "practice": ["f1", "f2", "f3", "f4"]
+}

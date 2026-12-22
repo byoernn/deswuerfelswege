@@ -23,6 +23,9 @@ Stand: 22.12.2026
 
 ## Offene Punkte
 
+- [ ] M1 testen: 3 bis 5 Personen spielen den Übungs-Streifzug auf dem Handy. Fragen in spiel.md, Kapitel 15. Danach entscheidet der Inhaber über M2.
+- [ ] Hosting für den Test: Deploy auf Cloudflare nur auf Anweisung des Inhabers. Bis dahin lokal mit `npm start`.
+
 - [ ] Markenrecherche für „Des Würfels Wege“ und „Kleiner Wurf“ bei DPMA und EUIPO (Klassen 9 und 41) durch den Inhaber.
 - [ ] Ideen-Dokument: Abschnitt D und Tabelle „Wer was braucht“ anpassen (keine Rangliste mehr). Nur nach Freigabe des Inhabers.
 

@@ -1,0 +1,6 @@
+[
+  { "id": "f1", "enemies": [{ "id": "kakerlake", "col": 1 }] },
+  { "id": "f2", "enemies": [{ "id": "kellerspinne", "col": 0 }, { "id": "kakerlake", "col": 2 }] },
+  { "id": "f3", "enemies": [{ "id": "mausefalle", "col": 0 }, { "id": "holzwurm", "col": 1 }] },
+  { "id": "f4", "enemies": [{ "id": "kellerspinne", "col": 0 }, { "id": "holzwurm", "col": 1 }, { "id": "kakerlake", "col": 2 }] }
+]

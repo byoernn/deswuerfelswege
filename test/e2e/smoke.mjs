@@ -1,0 +1,84 @@
+// End-to-End-Test auf 360 × 640 mit Touch-Emulation: Start, Würfel tippen und ziehen,
+// Zug beenden mit Halten, Fortsetzen nach Neuladen, keine Anfragen an fremde Hosts.
+// Startet den Entwicklungs-Server selbst. Aufruf: npm run e2e
+import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import assert from 'node:assert/strict';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
+const PORT = 8093;
+const server = spawn(process.execPath, ['tools/serve.mjs'], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' });
+const base = `http://localhost:${PORT}/`;
+
+try {
+  await new Promise((r) => setTimeout(r, 500));
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, hasTouch: true, isMobile: true, locale: 'de-DE' });
+  const page = await ctx.newPage();
+  const errors = [];
+  const foreign = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('request', (r) => { if (!r.url().startsWith(base)) foreign.push(r.url()); });
+
+  await page.goto(base);
+  await page.click('button:has-text("Übungs-Streifzug")');
+  await page.waitForSelector('.fight');
+
+  // Kein waagrechtes oder senkrechtes Scrollen im Kampf.
+  const size = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
+  assert.deepEqual(size, [360, 640], `Seitengröße ${size}`);
+
+  // Tippen: Würfel 1, dann Kniff.
+  await page.click('.die[data-die="0"]');
+  await page.click('.field.f-trick');
+  assert.equal(await page.locator('.die.used').count(), 1);
+
+  // Zurück nimmt den Würfel zurück.
+  await page.click('.tool:has-text("Zurück")');
+  assert.equal(await page.locator('.die.used').count(), 0);
+
+  // Ziehen: Würfel 2 auf Deckung.
+  const from = await page.locator('.die[data-die="1"]').boundingBox();
+  const to = await page.locator('.field.f-def').boundingBox();
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 30, from.y - 30, { steps: 4 });
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 6 });
+  assert.match(await page.textContent('#msg'), /Deckung 0 →/);
+  await page.mouse.up();
+  assert.equal(await page.locator('.die.used').count(), 1);
+  assert.notEqual(await page.textContent('.stat.guard b'), '0');
+
+  // Kurz tippen auf „Zug beenden“ reicht nicht, solange Würfel in der Schale liegen.
+  await page.click('.end');
+  assert.match(await page.textContent('#msg'), /gedrückt halten/);
+  const end = await page.locator('.end').boundingBox();
+  await page.mouse.move(end.x + 20, end.y + 20);
+  await page.mouse.down();
+  await page.waitForTimeout(550);
+  await page.mouse.up();
+  await page.waitForFunction(() => document.querySelector('.stat.where')?.textContent.includes('Zug 2'));
+
+  // Neu laden: der Streifzug geht weiter.
+  await page.reload();
+  await page.waitForSelector('.fight');
+  assert.match(await page.textContent('.stat.where'), /Zug 2/);
+  await page.goto(base);
+  await page.click('button:has-text("Weiter")');
+  await page.waitForSelector('.fight');
+  assert.match(await page.textContent('.stat.where'), /Zug 2/);
+
+  // Tastatur: 1 wählt, K legt in den Beutel.
+  await page.keyboard.press('1');
+  await page.keyboard.press('k');
+  assert.equal(await page.locator('.die.used').count(), 1);
+
+  assert.deepEqual(errors, []);
+  assert.deepEqual(foreign, []);
+  await browser.close();
+  console.log('e2e ok');
+} finally {
+  server.kill();
+}

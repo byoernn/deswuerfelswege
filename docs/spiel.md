@@ -1,6 +1,6 @@
 # Des Würfels Wege: Kleiner Wurf – Spielbeschreibung
 
-Stand: 22.12.2026 · Status: abgenommen (M0) am 22.12.2026, Markenrecherche offen · Schreibregeln: [schreibregeln.md](schreibregeln.md)
+Stand: 22.12.2026 · Status: abgenommen (M0) am 22.12.2026; M1 Kampf-Prototyp gebaut; Markenrecherche offen · Schreibregeln: [schreibregeln.md](schreibregeln.md)
 
 „Des Würfels Wege“ ist eine App für rundenbasierte Würfel-Abenteuer. Die erste Geschichte heißt „Kleiner Wurf“. Sie ist ein Würfel-Abenteuer für eine Hand im Hochformat. Du spielst ein kleines Tier, das im Lager einer Schenke wohnt und auf Streifzüge durch eine mittelalterliche Stadt geht. In jedem Zug würfelst du fünf Würfel und ziehst jeden mit dem Daumen auf ein Aktionsfeld. Gegner zeigen vorher, was sie vorhaben. Ein Streifzug dauert 10 bis 15 Minuten.
 
@@ -163,7 +163,7 @@ Ein Kampf ist gewonnen, wenn kein Gegner mehr steht.
 | --- | --- | --- | --- |
 | Angriff | Nähnadel | Schaden in Höhe der Augen am Gegner in deiner Spalte. Ohne Gegner in der Spalte nimmt das Feld keinen Würfel an. | hohe Würfel |
 | Deckung | Fingerhut | Deckung in Höhe der Augen. Deckung fängt Schaden ab und verfällt am Ende des Gegnerzugs. | hohe Würfel |
-| Bewegung | Pfoten | Die Figur huscht 1 Spalte nach links oder rechts. Ab 5 Augen darf sie 2 Spalten weit. Das Feld ist geteilt: linke Hälfte nach links, rechte Hälfte nach rechts. | niedrige Würfel |
+| Bewegung | Pfoten | Die Figur huscht 1 Spalte nach links oder rechts. Ab 5 Augen darf sie 2 Spalten weit. Das Feld hat 3 Ziele, eins pro Spalte. Das Ziel in der Spalte der Figur ist gesperrt. | niedrige Würfel |
 | Kniff | Beutel | Die Augen füllen den Beutel. Ist er voll genug, tippst du einen Kniff der Rolle an. Der Inhalt bleibt bis zum Kampfende, höchstens 20. | alle Würfel, vor allem Reste |
 
 „Kniff“ ersetzt den „Zauber“ aus dem Ideen-Dokument. Die Figur zaubert nicht, sie nutzt Tricks und Fundsachen: Pfeffer werfen, einen Krümel als Köder legen, eine Kerze umstoßen.
@@ -375,7 +375,8 @@ Das Spiel ist eine Seite mit Hash-Routen, wie Käsekästchen.
 │  ⚀  ⚁  ⚃  ⚅  ⚅   [Neu 1×]   │  Würfelschale
 ├──────────────────────────────┤
 │  ANGRIFF     │  DECKUNG      │  Aktionsfelder in der Daumenzone
-│  ◀ BEWEGUNG ▶│  KNIFF ▓▓▓░ 9 │  (je mind. 72 × 72 px)
+│ ANGRIFF │ DECKUNG │ KNIFF ▓░ 9 │  (je mind. 72 × 60 px)
+│ ◀ links │   Pip   │  rechts ▶  │  Bewegung: 3 Ziele
 │     [ Zug beenden  ⟶ ]       │
 └──────────────────────────────┘
 ```
@@ -514,7 +515,11 @@ test/         Regeln, Inhalte, Plugin, Simulation, E2E
 ## 15. Meilensteine
 
 1. **M0** Design abgenommen, offene Punkte entschieden. Erledigt am 22.12.2026; die Markenrecherche durch den Inhaber steht noch aus.
-2. **M1** Kampf-Prototyp: Regelmodul Kampf, 5 Würfel, 4 Felder, 3 Spalten, 4 Gegner der Schenke, Rolle Nadelfechter, einfache Grafik. Frage: Machen Ziehen und Planen mit einer Hand Spaß? Test mit 3 bis 5 Personen.
+2. **M1** Kampf-Prototyp (gebaut am 22.12.2026, Test mit Personen steht aus): Regelmodul Kampf, 5 Würfel, 4 Felder, 3 Spalten, 4 Gegner der Schenke, Rolle Nadelfechter, einfache Grafik. Frage: Machen Ziehen und Planen mit einer Hand Spaß? Test mit 3 bis 5 Personen.
+   - Stand: Übungs-Streifzug mit 4 Kämpfen im Lager der Schenke (Kakerlake, Kellerspinne, Mausefalle, Holzwurm). Nach jedem Kampf heilt die Figur 30 %.
+   - Unter jeder Spalte zeigt die Arena die **Gefahr**: den Schaden aller Absichten, wenn die Figur dort steht.
+   - Bot „Einsteiger“ (2.000 Läufe): gewinnt 96 %, 4,6 Züge pro Kampf, im Schnitt 13 von 32 Leben am Ende. Werte vorläufig, Balancing in M2 und M3.
+   - Fragen für den Test: Ist Ziehen oder Tippen angenehmer? Liest man die Absichten und die Gefahr auf einen Blick? Ist der Beutel zu langsam?
 3. **M2** Kapitel 1 komplett: Lager als Startbildschirm, Weg, 3 Abschnitte, Belohnungen, Aufkleben, Werkbank, Wächter, Speichern und Fortsetzen. Bot und Simulation.
 4. **M3** Inhalte: 4 Rollen, 12 Seitenarten, etwa 30 Fundstücke, Ereignisse, Schwierigkeit 0 bis 10, Logbuch, Andenken. Balancing in den Zielspannen.
 5. **M4** Kapitel 2 und 3: Krämerladen und Kanalisation mit Gegnern und Wächtern. Stadtkarte.

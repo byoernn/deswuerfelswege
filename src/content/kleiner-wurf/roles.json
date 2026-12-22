@@ -1,0 +1,12 @@
+[
+  {
+    "id": "nadelfechter",
+    "hp": 32,
+    "dice": [[1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6]],
+    "tricks": [
+      { "id": "nadelstich", "cost": 7, "effect": { "type": "damage", "n": 8, "target": "column" } },
+      { "id": "brotkrume", "cost": 10, "effect": { "type": "heal", "n": 8 } },
+      { "id": "ausfall", "cost": 14, "effect": { "type": "mult", "n": 3 } }
+    ]
+  }
+]
