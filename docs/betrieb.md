@@ -21,7 +21,7 @@ Stand: 22.12.2026 · Gliederung: kurz, ergänzt `architektur.md` Kapitel 7 · Sc
 
 ## Diagnose
 
-- Route `POST /api/v1/diag` im Worker: nur `application/json` bis 64 KB, `service.name` immer `deswuerfelswege`.
+- Route `POST /api/v1/diag` im Worker über `handleDiag()` aus `truegames-core` (ab 0.6.1): nur `application/json` bis 64 KB, `service.name` immer `deswuerfelswege`.
 - Weitergabe per Service Binding `DIAG` an den Worker `truegames-diag` (Entrypoint `DiagService`). Ohne Binding antwortet die Route mit `404 diag_disabled`, und das Spiel bietet nur den Datei-Export an.
 - `truegames-diag` nimmt nur Spiele aus seiner Liste `SERVICES` an (`truegames-core/diag/wrangler.toml`). Dort muss `deswuerfelswege` stehen.
 - Geheimnis `TG_SALT`: Salz für den Hash der IP-Adresse (Ratenbegrenzung im Collector). Es liegt nur als Worker-Secret vor (`wrangler secret put TG_SALT`), nie im Repo.
@@ -32,10 +32,16 @@ Stand: 22.12.2026 · Gliederung: kurz, ergänzt `architektur.md` Kapitel 7 · Sc
 Nur auf ausdrückliche Anweisung des Inhabers.
 
 1. `npm test` und `npm run e2e` müssen grün sein.
-2. Bei geänderten Dateien: `npm run assets` und Version erhöhen (`package.json`, `src/plugin/index.js`, `public/sw.js`).
+2. Bei geänderten Dateien: `npm run assets` und Version erhöhen (`version.txt`, `package.json`, `src/plugin/index.js`, `public/sw.js`, Abschnitt in `CHANGELOG.md`). `npm run release:check` prüft das.
 3. `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID` setzen. In der Cloud-Umgebung „TrueGames“ setzt der Proxy den Schlüssel für `api.cloudflare.com` ein; als Wert reicht ein Platzhalter.
 4. `npm run deploy`.
 5. Prüfen: Startseite, `sw.js`, eine Schrift, `manifest.webmanifest` liefern 200; eine unbekannte Adresse liefert 404.
+
+## Versionen
+
+- Schema nach `truegames-core/docs/versionen.md`. Die Version steht in `version.txt`.
+- Nach dem Push auf `main` legt die Action `.github/workflows/release.yml` den Tag `vX.Y.Z` und das GitHub-Release an. Niemand legt Tags von Hand an.
+- Die Versionen 0.6.0 bis 0.7.0 haben keinen Tag. Der erste Tag ist `v0.7.1`.
 
 ## Grenzen (Free-Plan)
 

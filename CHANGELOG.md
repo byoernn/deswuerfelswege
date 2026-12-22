@@ -1,16 +1,21 @@
 # Änderungen
 
-## 0.7.0
+## 0.7.1 – 22.12.2026
+
+- Diagnose-Route im Worker über `handleDiag()` aus `truegames-core` 0.6.1 statt eigenem Nachbau.
+- Versions-Schema nach `truegames-core/docs/versionen.md`: `version.txt`, `npm run release:check`, Action legt Tag und Release an.
+
+## 0.7.0 – 22.12.2026
 
 - Diagnose nach `truegames-core/docs/diagnose.md`: Schalter auf der Info-Seite und `?diag=1`, Band mit Lauf-ID, Datei speichern, Übergabe an die TrueGames-App, Datenschutztext.
 - Worker: Route `POST /api/v1/diag` mit Service Binding an `truegames-diag`.
 - Kern auf `truegames-core` 0.6.0.
 
-## 0.6.1
+## 0.6.1 – 22.12.2026
 
 - Huscher: Jede Bewegung schüttelt 1 Gift ab. Der Wirbel trifft breite Gegner pro besuchter Spalte.
 
-## 0.6.0 (unveröffentlicht)
+## 0.6.0 – 22.12.2026
 
 - M6: Offline als PWA (Service Worker, Manifest, App-Icon mit Pip).
 - Fortschritt für die TrueGames-App (`truegames.progress` v1) mit 18 Erfolgen und 6 Werten.

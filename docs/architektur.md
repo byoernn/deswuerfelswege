@@ -19,7 +19,7 @@ Ein rundenbasiertes Würfel-Abenteuer für eine Hand im Hochformat, voll offline
 ## 2. Randbedingungen
 
 - Die Grundsätze von `truegames-core` gelten: ab 13, kein Tracking, keine Fremd-Hosts, Schriften lokal, Deutsch und Englisch.
-- Das Spiel bindet eine feste Kernversion per Git-Tag ein: `"truegames-core": "github:byoernn/truegames-core#v0.6.0"`. Es nutzt nur `src/shared` und `src/client` (`LocalRoom`, `createDiag`).
+- Das Spiel bindet eine feste Kernversion per Git-Tag ein: `"truegames-core": "github:byoernn/truegames-core#v0.6.1"`. Es nutzt `src/shared`, `src/client` (`LocalRoom`, `createDiag`) und im Worker `handleDiag` aus `src/server/worker.js`.
 - Kein Build-Schritt, ES-Module direkt im Browser, wie Käsekästchen (dort Entscheidung K6).
 - Katalog: eigener Host, Kuratierung nach `truegames-catalog/CONTRIBUTING.md`.
 - Unabhängig von der TrueGames-App. Das Spiel läuft im normalen Browser.
@@ -168,7 +168,7 @@ Die Inhalte laden als JSON-Module (`import … with { type: 'json' }`). Der Brow
 ## 7. Verteilungssicht
 
 - Nur statische Dateien. Hosting seit 22.12.2026 als Worker `deswuerfelswege` unter https://deswuerfelswege.byoernn.workers.dev/. Die Dateien sind als Daten-Module in den Worker eingebettet. Einzelheiten und Deploy in [betrieb.md](betrieb.md).
-- Seit 0.7.0 hat der Worker eine Route `POST /api/v1/diag`. Sie leitet Diagnose-Einträge per Service Binding `DIAG` an `truegames-diag` weiter und setzt `service.name` immer auf `deswuerfelswege` (`truegames-core/docs/diagnose.md`, Kapitel 6.1).
+- Seit 0.7.0 hat der Worker eine Route `POST /api/v1/diag`. Sie ruft `handleDiag()` aus dem Kern auf und leitet Diagnose-Einträge per Service Binding `DIAG` an `truegames-diag` weiter und setzt `service.name` immer auf `deswuerfelswege` (`truegames-core/docs/diagnose.md`, Kapitel 6.1).
 - Kein Durable Object, keine Geheimnisse, keine Datenbank.
 - Achtung: Deploy und Cloudflare-Änderungen nur auf ausdrückliche Anweisung des Inhabers.
 
