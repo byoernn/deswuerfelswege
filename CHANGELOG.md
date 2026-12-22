@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.4 – 22.12.2026
+
+- Kampf im Querformat auf dem Handy: Kampfbild links, Würfel und Felder rechts. Vorher lag das Kampfbild außerhalb des Bildschirms.
+
 ## 0.7.3 – 22.12.2026
 
 - Hinweise bei Beute, Werkbank und Ereignis stehen am Seitenanfang und schieben den Inhalt nach unten. Sie verdecken keine Angebote und Reiter mehr.

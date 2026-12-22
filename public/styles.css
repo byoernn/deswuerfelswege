@@ -532,3 +532,25 @@ body.diag-on { --diag-h: 44px; }
 .diag-band button { flex: none; min-height: 32px; padding: 0 8px; white-space: nowrap; border-radius: 16px; border: 2px solid var(--bg); background: transparent; color: var(--bg); font: inherit; font-weight: 700; }
 body.diag-on .fight { height: calc(100dvh - var(--diag-h)); }
 body.diag-on .run { min-height: calc(100dvh - var(--diag-h)); }
+
+/* ---------- Kampf im Querformat (Handy quer, niedrige Höhe) ----------
+   Links: Kopfzeile, Kampfbild, Meldung. Rechts: Würfel, Felder, Kniffe, Zug beenden. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .fight {
+    max-width: 960px; display: grid; gap: 4px 10px;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto 1fr auto auto auto;
+    grid-template-areas: "top tray" "arena fields" "arena fields" "arena tricks" "msg end";
+    padding: max(4px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  .fight > .top { grid-area: top; }
+  .fight > .arena { grid-area: arena; min-height: 0; }
+  .fight > .msg { grid-area: msg; min-height: 0; }
+  .fight > .tray { grid-area: tray; padding: 4px; }
+  .fight > .fields { grid-area: fields; align-content: center; }
+  .fight > .tricks { grid-area: tricks; }
+  .fight > .end { grid-area: end; min-height: 44px; }
+  .fight .field { min-height: 52px; }
+  .fight .f-mov { min-height: 44px; }
+  .fight .trick { min-height: 36px; }
+}
