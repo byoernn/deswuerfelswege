@@ -508,11 +508,15 @@ label.btn { cursor: pointer; display: flex; align-items: center; justify-content
 .lefty .tray { flex-direction: row-reverse; }
 
 /* Hinweise der Anleitung: Karte unten, über den Feldern. */
-.tip { position: fixed; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); z-index: 30; max-width: 520px; margin: 0 auto; background: #2e1f14; border: 2px solid var(--gold); border-radius: var(--radius); padding: 10px 12px; box-shadow: 0 6px 24px rgba(0, 0, 0, .55); }
+.tip { position: fixed; left: 8px; right: 8px; z-index: 30; max-width: 520px; margin: 0 auto; background: #2e1f14; border: 2px solid var(--gold); border-radius: var(--radius); padding: 10px 12px; box-shadow: 0 6px 24px rgba(0, 0, 0, .55); }
+.tip.tip-bottom { bottom: calc(8px + env(safe-area-inset-bottom)); }
+.tip.tip-top { top: calc(8px + env(safe-area-inset-top) + var(--diag-h)); }
 .tip p { margin: 0 0 8px; line-height: 1.4; }
 .tip .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (prefers-reduced-motion: no-preference) { .tip { animation: tipin .25s ease-out; } }
 @keyframes tipin { from { transform: translateY(16px); opacity: 0; } }
+.tip.tip-top { animation-name: tipdown; }
+@keyframes tipdown { from { transform: translateY(-16px); opacity: 0; } }
 .facelist { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 6px; line-height: 1.35; text-align: left; }
 
 /* ---------- Diagnose-Band (truegames-core/docs/diagnose.md 5.2) ---------- */

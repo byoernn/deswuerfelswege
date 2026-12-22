@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.2 – 22.12.2026
+
+- Hinweise stehen oben und verdecken nicht mehr die Knoten, Felder und Knöpfe, die sie erklären. Nur der Hinweis zu den Gegnern steht unten.
+
 ## 0.7.1 – 22.12.2026
 
 - Diagnose-Route im Worker über `handleDiag()` aus `truegames-core` 0.6.1 statt eigenem Nachbau.

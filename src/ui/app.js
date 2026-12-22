@@ -188,6 +188,9 @@ function renderRun() {
 // ---------- Hinweise (Anleitung) ----------
 
 const TIPS_DEFAULT = { on: true, seen: [] };
+// Hinweise, die unten stehen: Sie erklären etwas oben im Bild. Alle anderen stehen oben und lassen
+// die Knoten, Felder und Knöpfe frei, die sie erklären.
+const TIPS_BOTTOM = new Set(['intent']);
 
 function tips() {
   return { ...TIPS_DEFAULT, ...store.get('tips', {}) };
@@ -221,7 +224,7 @@ function tipBox(s) {
     renderRun();
   };
   const off = () => { store.set('tips', { ...tips(), on: false }); renderRun(); };
-  return h('div', { class: 'tip', role: 'note', 'aria-label': t('tip.title') },
+  return h('div', { class: `tip ${TIPS_BOTTOM.has(id) ? 'tip-bottom' : 'tip-top'}`, role: 'note', 'aria-label': t('tip.title') },
     h('p', {}, h('b', {}, t(`tip.${id}.title`)), ' ', t(`tip.${id}`)),
     h('div', { class: 'row' },
       h('button', { class: 'btn small primary', onclick: done }, t('tip.ok')),
