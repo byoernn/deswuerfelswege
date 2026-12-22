@@ -27,7 +27,7 @@ Stand: 22.12.2026
 - [ ] Testen: 3 bis 5 Personen spielen Kapitel 1 auf dem Handy. Fragen in spiel.md, Kapitel 15 (M1).
 - [ ] Einsteiger mit Huscher gewinnt 50 % (Ziel 20 bis 40 %), mit Nadelfechter 19 %. Nach dem Test mit Personen neu bewerten (spiel.md, Stand M4).
 - [ ] Werte in M3, die der Inhaber prüfen kann: Liste in spiel.md, Stand M3, „Vorschläge zur Entscheidung“.
-- [ ] Unterschied zwischen den Rollen in Kapitel 2 und 3 über 15 Prozentpunkte: Der Huscher leidet unter Gift, Wechseln und breiten Wächtern (spiel.md, Stand M4).
+- [ ] Unterschied zwischen den Rollen in Kapitel 2 über 15 Prozentpunkte: Der Huscher (45 %) scheitert an Bello mit 3 Spalten. Kapitel 3 ist seit dem Gift-Abschütteln im Ziel (47,5 %). Nach dem Test mit Personen entscheiden (spiel.md, Stand M6).
 - [ ] Werte in M4, die der Inhaber prüfen kann: Liste in spiel.md, Stand M4, „Vorschläge zur Entscheidung“.
 - [ ] Festlegungen in M6 prüfen (USK 6, Dauer, Kategorien, Host): spiel.md, Stand M6.
 - [x] Hosting unter https://deswuerfelswege.byoernn.workers.dev/ (22.12.2026, siehe betrieb.md).

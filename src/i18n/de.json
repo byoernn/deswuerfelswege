@@ -204,7 +204,7 @@
   "role.kraeuterkundler": "Kräuterkundler",
   "trait.none": "Keine. Gut zum Lernen.",
   "trait.keepBlock": "Ein Viertel der Deckung bleibt am Zugende.",
-  "trait.moveBlock": "Jede Bewegung gibt {n} Deckung.",
+  "trait.moveBlock": "Jede Bewegung gibt {n} Deckung und schüttelt 1 Gift ab.",
   "trait.poisonSlow": "Gift sinkt nur in jedem zweiten Zug.",
   "trick.rempeln": "Rempeln",
   "trick.rempeln.desc": "Schaden in Höhe der Deckung am Gegner in Pips Spalte",
@@ -215,7 +215,7 @@
   "trick.pfefferkorn": "Pfefferkorn",
   "trick.pfefferkorn.desc": "Alle Angriffe der Gegner −2 in diesem Zug",
   "trick.wirbel": "Wirbel",
-  "trick.wirbel.desc": "5 Schaden an jedem Gegner in den Spalten, die Pip in diesem Zug besucht hat",
+  "trick.wirbel.desc": "5 Schaden für jede Spalte, die Pip in diesem Zug besucht hat, an jedem Gegner dort. Ein breiter Gegner nimmt den Schaden pro Spalte.",
   "trick.schattensprung": "Schattensprung",
   "trick.schattensprung.desc": "Der nächste Angriff auf Pip geht daneben",
   "trick.brennnessel": "Brennnessel",
@@ -657,5 +657,6 @@
   "stat.won": "Kapitel geschafft",
   "stat.hardest": "Höchste geschaffte Stufe",
   "stat.keepsakes": "Andenken",
-  "stat.dailyWon": "Tägliche Siege"
+  "stat.dailyWon": "Tägliche Siege",
+  "log.cure": "Pip schüttelt {n} Gift ab"
 }

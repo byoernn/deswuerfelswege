@@ -415,6 +415,7 @@ function logLine(e) {
     case 'stick': return t('log.stick', { name });
     case 'steal': return t('log.steal', { name, n: e.n });
     case 'venom': return t('log.venom', { name, n: e.n });
+    case 'cure': return t('log.cure', { n: e.n });
     default: return null;
   }
 }

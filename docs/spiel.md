@@ -310,7 +310,7 @@ Eine Rolle ist die Ausrüstung, mit der die Figur losgeht. Sie bestimmt Leben, S
 | --- | --- | --- | --- | --- |
 | Nadelfechter | 32 | 5 Würfel mit Zahlseiten 1–6 | Keine. Gut zum Lernen. | Nadelstich (7): 8 Schaden in einer wählbaren Spalte · Brotkrume (10): 8 Leben · Ausfall (14): nächster Angriff ×3 |
 | Knopfträger | 34 | 5 Würfel; auf 2 davon sind die Seiten 1 und 2 Anker mit 3 Augen | 25 % der Deckung bleiben am Zugende | Rempeln (8): Schaden in Höhe der Deckung · Topfdeckel (12): 10 Deckung für 2 Züge · Köder (6): Zielen-Absichten treffen die Mitte |
-| Huscher | 26 | 5 Würfel; auf 2 davon ist die Seite 1 ein Sprung | Jede Bewegung gibt 2 Deckung | Pfefferkorn (6): alle Absichten −2 in diesem Zug · Wirbel (9): 5 Schaden in jeder Spalte, die du in diesem Zug besucht hast · Schattensprung (12): der nächste Angriff auf die Figur geht daneben |
+| Huscher | 26 | 5 Würfel; auf 2 davon ist die Seite 1 ein Sprung | Jede Bewegung gibt 2 Deckung und senkt Gift auf der Figur um 1 | Pfefferkorn (6): alle Absichten −2 in diesem Zug · Wirbel (9): 5 Schaden pro besuchter Spalte an jedem Gegner dort; ein breiter Gegner nimmt ihn pro belegter besuchter Spalte · Schattensprung (12): der nächste Angriff auf die Figur geht daneben |
 | Kräuterkundler | 30 | 5 Würfel; auf 2 davon sind die Seiten 2 und 3 Gift mit 2 und 3 Augen | Gift sinkt nur jeden zweiten Zug | Brennnessel (8): 3 Gift auf alle · Kamille (6): 6 Leben, Kleben entfernen · Bittertee (13): Gift auf allen Gegnern verdoppeln |
 
 ### Schwierigkeit
@@ -724,6 +724,7 @@ Simulation mit 600 Streifzügen je Rolle und Kapitel, Planer, Schwierigkeit 0:
 | Fortschritt | `truegames.progress` v1 mit 18 Erfolgen und 6 Werten, besteht die Prüfung des Katalogs |
 | Altershinweis | Info zeigt „USK 6 (eigene Einstufung)“ mit kurzer Beschreibung der Inhalte |
 | Katalog | Entwurf des Eintrags, Icon, Cover, 4 Bildschirmfotos und abgehakte Checkliste in `docs/katalog/` |
+| Huscher (nach M6) | Bewegung senkt Gift auf der Figur um 1. Der Wirbel trifft breite Gegner pro besuchter Spalte. Planer, Huscher: Kanalisation 36,8 % → 47,5 %, Krämerladen 45 % (unverändert, Bello mit 3 Spalten), Schenke 76 %, Einsteiger Schenke 50 %. |
 | Fehler behoben | Der Knopf „Los geht's“ im Aufbruch übergab das Klick-Ereignis als Option. Seit M5 startete dadurch jeder normale Streifzug in der Schenke mit Nadelfechter auf Stufe 0. Der e2e-Test prüft jetzt die Wahl. |
 
 **Vorschläge zur Entscheidung (M6):**

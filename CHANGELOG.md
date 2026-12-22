@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.6.1 (unveröffentlicht)
+
+- Huscher: Jede Bewegung schüttelt 1 Gift ab. Der Wirbel trifft breite Gegner pro besuchter Spalte.
+
 ## 0.6.0 (unveröffentlicht)
 
 - M6: Offline als PWA (Service Worker, Manifest, App-Icon mit Pip).

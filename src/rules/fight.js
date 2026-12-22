@@ -212,6 +212,11 @@ export function whirlTargets(f) {
   return f.enemies.filter((e) => f.visited.some((col) => col >= e.col && col < e.col + e.w));
 }
 
+/** Wie viele besuchte Spalten ein Gegner belegt: so oft trifft ihn der Wirbel. */
+export function whirlHits(f, e) {
+  return f.visited.filter((col) => col >= e.col && col < e.col + e.w).length;
+}
+
 /** Kann der Kniff `t` jetzt ausgelöst werden? */
 export function trickError(c, s, m) {
   const f = s.fight;
@@ -267,6 +272,13 @@ export function place(c, s, m, events) {
     const extra = (trait(c, s, 'moveBlock')?.n || 0) + relic(c, s, 'moveBlock') + (f.moved ? 0 : relic(c, s, 'firstMoveBlock'));
     f.moved = true;
     if (extra) addBlock(f, extra, events);
+    // Huscher: Bewegung schüttelt Gift auf der Figur ab (Feld `cure` der Eigenschaft).
+    const cure = trait(c, s, 'moveBlock')?.cure || 0;
+    if (cure && f.venom > 0) {
+      const n = Math.min(cure, f.venom);
+      f.venom -= n;
+      events.push({ e: 'cure', n });
+    }
   } else {
     for (let t = 0; t < times; t++) {
       if (m.f === 'atk') attack(c, s, d, n, events);
@@ -302,7 +314,7 @@ export function trick(c, s, m, events) {
     case 'guard': addBlock(f, fx.n, events, true); break;
     case 'lure': f.lure = fx.col; break;
     case 'pepper': f.pepper += fx.n; break;
-    case 'whirl': for (const e of whirlTargets(f)) hitEnemy(c, s, e, fx.n, events, 'trick'); break;
+    case 'whirl': for (const e of whirlTargets(f)) hitEnemy(c, s, e, fx.n * whirlHits(f, e), events, 'trick'); break;
     case 'shadow': f.dodge = true; break;
     case 'nettle': for (const e of f.enemies) poisonEnemy(e, fx.n, events); break;
     case 'chamomile':

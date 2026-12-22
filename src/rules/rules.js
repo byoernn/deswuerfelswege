@@ -4,14 +4,14 @@
 import { STORIES } from '../content/index.js';
 import { stream, pick } from './random.js';
 import {
-  RuleError, fail, roleOf, enemyDef, face, startFight, place, trick, reroll, endTurn, heal, pips, trickCost, whirlTargets,
+  RuleError, fail, roleOf, enemyDef, face, startFight, place, trick, reroll, endTurn, heal, pips, trickCost, whirlTargets, whirlHits,
   placeError, trickError, reachable, enemyAt, threat, threatAt, FIELDS, INTENTS, ATTACKS, EFFECTS, TRAITS,
 } from './fight.js';
 import { makeMap, nextChoices, NODE_TYPES } from './map.js';
 import { relic, hard, trait, RELIC_TYPES, HARD_TYPES } from './mods.js';
 
 export {
-  RuleError, placeError, trickError, reachable, enemyAt, enemyDef, threat, threatAt, nextChoices, pips, trickCost, whirlTargets,
+  RuleError, placeError, trickError, reachable, enemyAt, enemyDef, threat, threatAt, nextChoices, pips, trickCost, whirlTargets, whirlHits,
   relic, hard, trait, RELIC_TYPES, HARD_TYPES, FIELDS, INTENTS, ATTACKS, EFFECTS, TRAITS, NODE_TYPES,
 };
 export const PHASES = ['map', 'fight', 'reward', 'bench', 'event', 'won', 'lost', 'abandoned'];

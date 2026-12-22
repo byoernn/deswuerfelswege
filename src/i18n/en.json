@@ -204,7 +204,7 @@
   "role.kraeuterkundler": "Herbalist",
   "trait.none": "None. Good for learning.",
   "trait.keepBlock": "A quarter of the guard stays at the end of the turn.",
-  "trait.moveBlock": "Every move gives {n} guard.",
+  "trait.moveBlock": "Every move gives {n} guard and shakes off 1 poison.",
   "trait.poisonSlow": "Poison only drops every second turn.",
   "trick.rempeln": "Shove",
   "trick.rempeln.desc": "Damage equal to your guard to the enemy in Pip's column",
@@ -215,7 +215,7 @@
   "trick.pfefferkorn": "Peppercorn",
   "trick.pfefferkorn.desc": "All enemy attacks −2 this turn",
   "trick.wirbel": "Whirl",
-  "trick.wirbel.desc": "5 damage to every enemy in the columns Pip visited this turn",
+  "trick.wirbel.desc": "5 damage per column Pip visited this turn, to every enemy there. A wide enemy takes it once per column.",
   "trick.schattensprung": "Shadow leap",
   "trick.schattensprung.desc": "The next attack on Pip misses",
   "trick.brennnessel": "Nettle",
@@ -657,5 +657,6 @@
   "stat.won": "Chapters cleared",
   "stat.hardest": "Highest level cleared",
   "stat.keepsakes": "Keepsakes",
-  "stat.dailyWon": "Daily wins"
+  "stat.dailyWon": "Daily wins",
+  "log.cure": "Pip shakes off {n} poison"
 }

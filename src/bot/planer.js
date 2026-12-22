@@ -3,7 +3,7 @@
 // Zustandslos: Jeder Aufruf plant neu und liefert den ersten Zug des besten Plans.
 // Spiegel, Kette und Fundstücke schätzt er grob; nach jedem Zug plant er mit den echten Werten neu.
 import {
-  contentOf, enemyAt, enemyDef, threat, threatAt, reachable, roleTricks, trickError, pips, relic, trait, whirlTargets,
+  contentOf, enemyAt, enemyDef, threat, threatAt, reachable, roleTricks, trickError, pips, relic, trait, whirlTargets, whirlHits,
 } from '../rules/rules.js';
 import { simplePath, simpleReward, simpleBench, simpleEvent } from './common.js';
 
@@ -59,7 +59,8 @@ function chooseTrick(c, state) {
       }
       case 'whirl': {
         const targets = ok(m) ? whirlTargets(f) : [];
-        if (targets.some((e) => e.hp + e.block <= fx.n) || targets.length >= 2 || (targets.length && full)) return m;
+        const hits = targets.reduce((sum, e) => sum + whirlHits(f, e), 0);
+        if (targets.some((e) => e.hp + e.block <= fx.n * whirlHits(f, e)) || hits >= 2 || (targets.length && full)) return m;
         break;
       }
       case 'shadow':
