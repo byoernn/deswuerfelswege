@@ -27,7 +27,7 @@
   },
   {
     "id": "huscher",
-    "hp": 26,
+    "hp": 28,
     "trait": { "type": "moveBlock", "n": 2, "cure": 1 },
     "dice": [
       [{ "k": "jump", "p": 3 }, 2, 3, 4, 5, 6],

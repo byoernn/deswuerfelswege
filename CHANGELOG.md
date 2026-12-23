@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.10 – 23.12.2026
+
+- Huscher: 28 statt 26 Leben. Bellos stärkster Angriff wirft ihn nicht mehr aus vollem Leben mit einem Treffer.
+
 ## 0.7.9 – 23.12.2026
 
 - Englisch: Die Geschichte heißt „Little Roll“. Der Name der App bleibt „Des Würfels Wege“.
