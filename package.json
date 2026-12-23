@@ -1,6 +1,6 @@
 {
   "name": "deswuerfelswege",
-  "version": "0.7.8",
+  "version": "0.7.9",
   "private": true,
   "type": "module",
   "description": "Des Würfels Wege: Würfel-Abenteuer für eine Hand. Erste Geschichte: Kleiner Wurf",

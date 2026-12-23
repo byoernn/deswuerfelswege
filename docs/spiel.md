@@ -75,7 +75,7 @@ Entscheidung des Inhabers vom 22.12.2026: Die App heißt **„Des Würfels Wege�
 
 - Schreibweise: „Des Würfels Wege“ mit Leerzeichen im Titel. Die Form ohne Leerzeichen („DesWürfelsWege“) dient als Logo.
 - Technische Namen ohne Umlaute und Leerzeichen: Repo und `id` `deswuerfelswege`, Präfix im `localStorage` `dww`.
-- Englisch: Der Name bleibt deutsch. Untertitel im Katalog: „A dice adventure“.
+- Englisch: Der Name bleibt deutsch. Die Geschichte heißt auf Englisch „Little Roll“ (Entscheidung des Inhabers vom 23.12.2026, nach Websuche: „Paths of the Die“ frei, „Dicewayfarer“ und „DicePath“ ähnlich). Untertitel im Katalog: „A dice adventure“.
 - Websuche vom 22.12.2026: Kein Spiel und keine App mit dem Namen „Des Würfels Wege“ gefunden. Ebenso nichts zu „Kleiner Wurf“.
 - Vor der Veröffentlichung muss der Inhaber beide Namen im DPMAregister und bei der EUIPO in den Klassen 9 und 41 prüfen (prüfen).
 

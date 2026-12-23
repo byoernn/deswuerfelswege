@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.9 – 23.12.2026
+
+- Englisch: Die Geschichte heißt „Little Roll“. Der Name der App bleibt „Des Würfels Wege“.
+
 ## 0.7.8 – 23.12.2026
 
 - Fehler behoben: Beim Huscher war die Zeile der Kniffe auf schmalen Handys breiter als der Bildschirm („Schattensprung“ brach nicht um). Die Kniffe haben jetzt gleich breite Spalten, lange Namen brechen an weichen Trennzeichen um.

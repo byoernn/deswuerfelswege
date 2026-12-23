@@ -1,6 +1,6 @@
 {
   "app.title": "Des Würfels Wege",
-  "app.story": "Kleiner Wurf",
+  "app.story": "Little Roll",
   "app.tagline": "Five dice, one paw, a whole town.",
   "app.proto": "Preview: 3 chapters, 4 roles, daily run",
   "start.intro": "Pip lives in the storeroom of the tavern \"The Crooked Jug\". A foray leads through the tavern, the general store or the sewers, each time up to a big guardian.",
@@ -551,7 +551,7 @@
   "daily.shareBtn": "Share",
   "daily.copied": "Text copied.",
   "daily.practiceNote": "That was practice. The daily report shows your first attempt.",
-  "daily.share": "Des Würfels Wege · Kleiner Wurf · {date} · {chapter} · {nodes}/{total} · {score} points",
+  "daily.share": "Des Würfels Wege · Little Roll · {date} · {chapter} · {nodes}/{total} · {score} points",
   "daily.sym.fight": "⚔️",
   "daily.sym.elite": "💀",
   "daily.sym.bench": "🔨",
