@@ -25,7 +25,7 @@ Stand: 22.12.2026
 
 ## Offene Punkte
 
-- [ ] Testen: 3 bis 5 Personen spielen Kapitel 1 auf dem Handy. Fragen in spiel.md, Kapitel 15 (M1).
+- [ ] Testen: 3 bis 5 Personen spielen Kapitel 1 auf dem Handy. Leitfaden und Bogen: `test-mit-personen.md`.
 - [ ] Balance: Huscher im Krämerladen bei 53 % (andere Rollen 67–73 %), Einsteiger in der Schenke bei 56 % (andere 20–24 %). Knopfträger in der Schenke bei 87 % (Ziel bis 85 %). Ausfall setzt der Planer fast nie ein. Nach Tests mit Personen erneut prüfen (spiel.md, 0.7.11).
 - [x] Hosting unter https://deswuerfelswege.byoernn.workers.dev/ (22.12.2026, siehe betrieb.md).
 - [x] Katalog-Eintrag: PR #6 an `truegames-catalog`, gemergt am 23.12.2026.
