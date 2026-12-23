@@ -11,3 +11,4 @@
 - Werte für Gegner, Seiten und Rollen stehen nur in JSON-Dateien, nie im Code (`src/content/<geschichte>/*.json`). Im Code steht kein sichtbarer Text: alles über `src/i18n/*.json`.
 - Tests: `npm test` und `npm run e2e` müssen vor jedem Commit grün sein. Nach Änderungen an Gegnern oder Rollen `npm run sim` laufen lassen.
 - Neue Version: `version.txt`, `package.json`, `src/plugin/index.js`, `public/sw.js` und `CHANGELOG.md` anheben, `npm run release:check`. Die Action legt den Tag an. Keine Tags von Hand.
+- Nach Änderungen an Oberfläche oder Texten: `npm run fuzz` (einige Minuten, `-- --quick` für eine Kurzfassung).

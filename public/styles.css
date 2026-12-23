@@ -184,7 +184,10 @@ body.in-fight { overflow: hidden; overscroll-behavior: none; }
 .pouch small { font-weight: 400; font-size: .75rem; }
 .pouch .bar { width: 100%; }
 
-.tricks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.tricks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+/* Lange Namen brechen an weichen Trennzeichen aus de.json um (Schatten-sprung), statt die Zeile zu sprengen. */
+.trick b { min-width: 0; hyphens: manual; line-height: 1.1; }
+.trick .cost { flex: none; }
 .trick { min-height: 44px; border-radius: 10px; border: 1px solid var(--trick); background: transparent; color: #e8cdf5; display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 4px 8px; font-size: .8rem; opacity: .62; text-align: left; }
 .trick.ready { opacity: 1; background: var(--trick-bg); }
 .trick.active { box-shadow: 0 0 0 3px var(--gold); }

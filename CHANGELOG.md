@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.7.8 – 23.12.2026
+
+- Fehler behoben: Beim Huscher war die Zeile der Kniffe auf schmalen Handys breiter als der Bildschirm („Schattensprung“ brach nicht um). Die Kniffe haben jetzt gleich breite Spalten, lange Namen brechen an weichen Trennzeichen um.
+- Neues Werkzeug `npm run fuzz`: Der Bot spielt alle Kapitel mit allen Rollen; ein Browser prüft rund 450 Spielstände auf Deutsch, Englisch und im Querformat auf Fehler und Überlauf.
+
 ## 0.7.7 – 23.12.2026
 
 - Schnellerer erster Start: `index.html` kündigt alle 31 JS-Module der Startseite mit `modulepreload` an. `npm run assets` erzeugt die Liste, ein Test prüft sie. Gemessen mit 150 ms Verzögerung: Median 1717 statt 1842 ms.

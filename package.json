@@ -1,6 +1,6 @@
 {
   "name": "deswuerfelswege",
-  "version": "0.7.7",
+  "version": "0.7.8",
   "private": true,
   "type": "module",
   "description": "Des Würfels Wege: Würfel-Abenteuer für eine Hand. Erste Geschichte: Kleiner Wurf",
@@ -13,6 +13,7 @@
     "assets": "node tools/assets.mjs",
     "build": "node tools/build.mjs",
     "release:check": "node tools/check-version.mjs",
+    "fuzz": "node tools/fuzz.mjs",
     "deploy": "node tools/build.mjs && npx wrangler@4 deploy"
   },
   "engines": {
