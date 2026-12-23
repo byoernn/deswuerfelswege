@@ -3,6 +3,7 @@
 // Der Bildschirm im Streifzug folgt der Phase des Stands: Weg, Kampf, Beute, Werkbank, Ereignis, Ende.
 import { t, setCatalog, pickLang, currentLang } from '../i18n/i18n.js';
 import { createCore, createDiag } from '../../vendor/truegames-core/client/index.js';
+import { saveFile, openFile } from '../../vendor/truegames-core/client/files.js';
 import plugin from '../plugin/index.js';
 import {
   contentOf, chapterOf, placeError, trickError, enemyAt, threatAt, roleTricks, nextChoices, pips, trickCost, eventOptionError,
@@ -12,6 +13,7 @@ import { pip, enemy as enemyArt, die as dieArt, icon, storeroom } from './art.js
 import * as scenes from './scenes.js';
 const { sectionScene, eventScene, portrait, backdrop, endScene } = scenes;
 import { store } from './store.js';
+import { BACKUP_KIND, BACKUP_VERSION, cleanProfile, cleanSettings, cleanTips, cleanSetout, cleanDaily, looksLikeRun, parseBackup } from './savegame.js';
 import { stampAchievements, writeProgress } from './progress.js';
 import { play, unlock, setSoundEnabled } from './sound.js';
 import { dailySeed, dailyPlan, todayUTC } from '../rules/daily.js';
@@ -27,15 +29,13 @@ const NODE_ICON = { fight: 'fight', elite: 'elite', bench: 'hammer', supply: 'br
 const NODE_LIST = ['fight', 'elite', 'bench', 'supply', 'event', 'guardian'];
 const ROUTE = { map: '#/zug/weg', fight: '#/zug/kampf', reward: '#/zug/knoten', bench: '#/zug/knoten', event: '#/zug/knoten', won: '#/zug/ende', lost: '#/zug/ende', abandoned: '#/zug/ende' };
 const STORY = STORIES[DEFAULT_STORY];
-const EMPTY_PROFILE = { best: {}, hardest: {}, runs: 0, won: 0, keepsakes: {}, seen: { enemies: {}, faces: {}, relics: {} } };
 
-let settings = { vibrate: true, sound: true, lefty: false, fast: false, ...store.get('settings', {}) };
+let settings = cleanSettings(store.get('settings', null));
 setSoundEnabled(settings.sound);
 let room = null;
 // Zustand der Oberfläche, nicht des Spiels.
 const ui = { sel: null, targeting: null, msg: '', prev: null, menu: false, showSet: false, pickFace: null, benchOp: 'up', benchSel: [], joker: null, stories: [] };
-let setout = { role: STORY.roles[0].id, chapter: STORY.chapters[0].id, difficulty: 0, practice: false, ...store.get('setout', {}) };
-if (!STORY.chapters.some((ch) => ch.id === setout.chapter)) setout.chapter = STORY.chapters[0].id;
+let setout = cleanSetout(store.get('setout', null), STORY);
 
 // ---------- Hilfen ----------
 
@@ -132,8 +132,7 @@ function faceTile(f, attrs = {}) {
 }
 
 function profile() {
-  const p = store.get('profile', {});
-  return { ...EMPTY_PROFILE, ...p, seen: { ...EMPTY_PROFILE.seen, ...(p.seen || {}) } };
+  return cleanProfile(store.get('profile', null));
 }
 
 // ---------- Sprache und Routen ----------
@@ -159,7 +158,10 @@ function renderRoute() {
   const route = location.hash || '#/';
   renderDiagBand();
   document.body.classList.toggle('in-fight', route === '#/zug/kampf');
-  if (route !== ui.route) window.scrollTo(0, 0);
+  if (route !== ui.route) {
+    window.scrollTo(0, 0);
+    ui.importAsk = null;
+  }
   ui.route = route;
   if (route === '#/anleitung') return renderRules();
   if (route === '#/aufbruch') return renderSetout();
@@ -210,7 +212,6 @@ function renderRun() {
 
 // ---------- Hinweise (Anleitung) ----------
 
-const TIPS_DEFAULT = { on: true, seen: [] };
 // Hinweise, die unten stehen: Sie erklären etwas oben im Bild. Alle anderen stehen oben und lassen
 // die Knoten, Felder und Knöpfe frei, die sie erklären.
 const TIPS_BOTTOM = new Set(['intent']);
@@ -218,7 +219,7 @@ const TIPS_BOTTOM = new Set(['intent']);
 const TIPS_INLINE = new Set(['reward', 'bench', 'event']);
 
 function tips() {
-  return { ...TIPS_DEFAULT, ...store.get('tips', {}) };
+  return cleanTips(store.get('tips', null));
 }
 
 /** Nächster Hinweis zum Stand, oder null. Jeder Hinweis erscheint einmal. */
@@ -368,16 +369,47 @@ async function startRun(daily = null) {
   go('#/zug/weg');
 }
 
-function restore() {
-  const snap = store.get('run', null);
-  if (!snap) return false;
+/** Baut den Streifzug aus dem Schnappschuss auf. Passt er nicht zu dieser Version, liefert sie null. */
+function tryRestore(snap) {
   try {
-    attach(core.restoreRoom(snap));
-    return true;
+    return looksLikeRun(snap) ? core.restoreRoom(snap) : null;
   } catch {
-    store.remove('run');
-    return false;
+    return null;
   }
+}
+
+function canRestore(snap) {
+  const r = tryRestore(snap);
+  r?.close();
+  return !!r;
+}
+
+/** Gespeicherter Streifzug: 'none', 'ok' oder 'lost' (nicht fortsetzbar, zum Beispiel nach einer Regeländerung). */
+let runCheck = { key: null, state: 'none' };
+function runState() {
+  const snap = store.get('run', null);
+  if (snap === null) return 'none';
+  if (room && !room.result) return 'ok';
+  const key = `${snap.seed}:${snap.seq}`;
+  if (runCheck.key !== key) {
+    runCheck = { key, state: canRestore(snap) ? 'ok' : 'lost' };
+    if (runCheck.state === 'lost') diag.log('WARN', 'run.restore_failed', 'run.restore_failed');
+  }
+  return runCheck.state;
+}
+
+/** Der Schnappschuss bleibt liegen, wenn er nicht passt. Das Lager erklärt es dann (lostRunBox). */
+function restore() {
+  const r = tryRestore(store.get('run', null));
+  if (r) attach(r);
+  return !!r;
+}
+
+function lostRunBox() {
+  return h('div', { class: 'report lostrun', role: 'group', 'aria-labelledby': 'lostrun-title' },
+    h('h2', { id: 'lostrun-title' }, t('start.lost.title')),
+    h('p', {}, t('start.lost.text')),
+    h('button', { class: 'btn small', onclick: () => { store.remove('run'); render(); } }, t('start.lost.ok')));
 }
 
 function act(move) {
@@ -492,13 +524,15 @@ function shelf(p) {
 }
 
 function renderStart() {
-  const saved = store.get('run', null);
+  const run = runState();
+  const saved = run === 'ok';
   const p = profile();
   app.replaceChildren(h('div', { class: 'start' },
     h('div', { class: 'scene-wrap' }, raw(storeroom())),
     h('h1', {}, t('app.title')),
     h('p', { class: 'story' }, t('app.story')),
     h('p', { class: 'tag' }, t('app.tagline')),
+    run === 'lost' ? lostRunBox() : null,
     h('p', { class: 'intro' }, t('start.intro')),
     p.runs ? h('p', { class: 'best' }, t('start.best', { n: Math.max(0, ...Object.values(p.best)) }), h('br', {}), t('start.runs', { n: p.runs, won: p.won })) : null,
     shelf(p),
@@ -639,10 +673,8 @@ function renderRules() {
 
 // ---------- Täglicher Streifzug ----------
 
-const BACKUP_KIND = 'deswuerfelswege-backup';
-
 function dailyRecord(date) {
-  const rec = store.get('daily', null);
+  const rec = cleanDaily(store.get('daily', null));
   return rec && rec.date === date ? rec : { date, tries: 0, result: null };
 }
 
@@ -711,7 +743,7 @@ function renderDaily() {
   const plan = dailyPlan(STORY, dailySeed(date));
   const rec = dailyRecord(date);
   const rule = STORY.dailies.rules.find((r) => r.id === plan.rule);
-  const running = savedDaily() === date;
+  const running = savedDaily() === date && runState() === 'ok';
   const now = new Date();
   const left = Math.ceil((Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1) - now) / 3600000);
   const row = (label, value, desc) => h('li', {}, h('b', {}, label), ' ', value, desc ? h('span', { class: 'tag' }, ` · ${desc}`) : null);
@@ -741,33 +773,65 @@ function toggle(key, label) {
     t(label), ': ', t(on ? 'info.on' : 'info.off'));
 }
 
-function exportSave() {
-  const data = { kind: BACKUP_KIND, v: 1, data: store.dump() };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
-  const a = h('a', { href: url, download: `deswuerfelswege-${todayUTC()}.json` });
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+function infoMsg(key) {
+  const el = document.getElementById('infomsg');
+  if (el) el.textContent = key ? t(key) : '';
 }
 
-async function importSave(file) {
-  const msg = document.getElementById('infomsg');
-  try {
-    const obj = JSON.parse(await file.text());
-    if (obj?.kind !== BACKUP_KIND || obj.v !== 1 || typeof obj.data !== 'object') throw new Error('kind');
-    store.clear();
-    for (const [k, v] of Object.entries(obj.data)) if (/^[a-z]+$/i.test(k)) store.set(k, v);
-    location.hash = '#/';
-    location.reload();
-  } catch {
-    if (msg) msg.textContent = t('info.importBad');
+async function exportSave() {
+  const data = JSON.stringify({ kind: BACKUP_KIND, v: BACKUP_VERSION, data: store.dump() });
+  infoMsg(null);
+  // In der TrueGames-App übergibt der Kern die Datei an die App, im Browser lädt er sie herunter.
+  const result = await saveFile({ name: `deswuerfelswege-${todayUTC()}.json`, mime: 'application/json', data });
+  if (result !== 'cancelled') infoMsg({ saved: 'info.export.saved', shared: 'info.export.saved', sent: 'info.export.saved', download: 'info.export.download' }[result] || 'info.export.failed');
+}
+
+/** Datei wählen und prüfen. Gespeichert wird erst nach der Antwort auf die Nachfrage. */
+async function importSave() {
+  infoMsg(null);
+  const file = await openFile({ accept: 'application/json,.json' });
+  if (!file || ui.route !== '#/info') return;
+  const res = parseBackup(file.data, { story: STORY, canRestore });
+  if (res.error) return infoMsg(res.error === 'newer' ? 'info.importNewer' : 'info.importBad');
+  askReplace({ from: 'file', data: res.data, runLost: res.runLost });
+}
+
+function askReplace(ask) {
+  ui.importAsk = ask;
+  render();
+  app.querySelector('.importask h3')?.focus({ preventScroll: true });
+  app.querySelector('.importask')?.scrollIntoView({ block: 'center' });
+}
+
+function replaceSave() {
+  const { data } = ui.importAsk;
+  ui.importAsk = null;
+  if (!store.replace(data)) {
+    render();
+    return infoMsg('info.importFull');
   }
+  location.hash = '#/';
+  location.reload();
+}
+
+/** Nachfrage vor dem Ersetzen: beide Stände in Zahlen. */
+function importAskBox() {
+  const { from, data, runLost } = ui.importAsk;
+  const line = (key, p, run) => h('p', {}, h('b', {}, t(key)), ' ', t('start.runs', { n: p.runs, won: p.won }), run ? ` · ${t('info.replace.run')}` : null);
+  return h('div', { class: 'report importask', role: 'group', 'aria-labelledby': 'importask-title' },
+    h('h3', { id: 'importask-title', tabindex: '-1' }, t('info.replace.title')),
+    line('info.replace.now', profile(), runState() === 'ok'),
+    line(from === 'file' ? 'info.replace.file' : 'info.replace.previous', cleanProfile(data.profile), !!data.run),
+    runLost ? h('p', {}, t('info.replace.runLost')) : null,
+    h('p', { class: 'tag' }, t('info.replace.keep')),
+    h('div', { class: 'row' },
+      h('button', { class: 'btn small danger', onclick: replaceSave }, t('info.replace.yes')),
+      h('button', { class: 'btn small', onclick: () => { ui.importAsk = null; render(); } }, t('info.replace.no'))));
 }
 
 function renderInfo() {
   const sel = (code, label) => h('button', { class: `btn small${currentLang() === code ? ' on' : ''}`, 'aria-pressed': String(currentLang() === code), onclick: () => setLang(code) }, label);
-  const file = h('input', { type: 'file', accept: 'application/json,.json', class: 'sr-only', id: 'importfile', onchange: (ev) => ev.target.files[0] && importSave(ev.target.files[0]) });
+  const previous = store.previous();
   app.replaceChildren(h('div', { class: 'page info' },
     h('h1', {}, t('info.title')),
     h('h2', {}, t('info.lang')),
@@ -780,7 +844,9 @@ function renderInfo() {
     h('p', {}, t('info.save.text')),
     h('div', { class: 'row' },
       h('button', { class: 'btn small', onclick: exportSave }, t('info.export')),
-      h('label', { class: 'btn small', for: 'importfile' }, t('info.import')), file),
+      h('button', { class: 'btn small', onclick: importSave }, t('info.import')),
+      previous ? h('button', { class: 'btn small', onclick: () => askReplace({ from: 'previous', data: previous }) }, t('info.previous')) : null),
+    ui.importAsk ? importAskBox() : null,
     h('p', { class: 'tag', id: 'infomsg', 'aria-live': 'polite' }),
     h('h2', {}, t('info.privacy')),
     h('p', {}, t('info.privacy.text')),

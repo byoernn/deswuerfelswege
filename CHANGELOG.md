@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.7.13 – 23.12.2026
+
+- Fehler behoben: Eine beschädigte Sicherung löschte den ganzen Spielstand. Das Spiel prüft die Datei jetzt vollständig, bevor es etwas ändert, und fragt vor dem Ersetzen nach.
+- Rückfallkopie: Nach dem Einspielen lässt sich der vorherige Stand unter Info zurückholen.
+- „Als Datei sichern“ und „Datei laden“ nutzen `saveFile` und `openFile` aus dem Kern. So klappt das Sichern auch in der TrueGames-App.
+- Ein Streifzug, der nicht zur Version passt, verschwindet nicht mehr still. Das Lager erklärt es.
+- Fehler behoben: Das Spiel startete nicht, wenn im Speicher `null` oder ein falscher Typ stand.
+- Hinweistexte berichtigt: Absichten (kein Pfeil), Neu würfeln (pro Zug), Bewegen (Zielen trifft überall), Sprung (zählt seine Augen).
+- Kern `truegames-core` 0.8.1 statt 0.6.1.
+
 ## 0.7.12 – 23.12.2026
 
 - Seite hat eine Beschreibung für Suchmaschinen und geteilte Links. Lighthouse (Handy): Leistung 98, Barrierefreiheit 100, bewährte Verfahren 100, SEO 91 → 100.

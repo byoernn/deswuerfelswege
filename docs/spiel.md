@@ -172,7 +172,7 @@ So hat jede Augenzahl einen Nutzen: Einsen und Zweien bewegen oder füllen den B
 
 ### Absichten der Gegner
 
-Jeder Gegner zeigt über sich ein Symbol mit Zahl und einen Pfeil auf die Zielspalte. Die Absicht steht fest, bevor du würfelst. Das Spiel zeigt sie nie nur über Farbe.
+Jeder Gegner zeigt über sich ein Symbol mit Zahl. Zwischen Gegnern und Figur steht je Spalte die Summe des Schadens, der dort droht. Die Absicht steht fest, bevor du würfelst. Das Spiel zeigt sie nie nur über Farbe.
 
 | Absicht | Symbol | Wirkung |
 | --- | --- | --- |
@@ -218,7 +218,7 @@ Jede Seite hat eine Augenzahl von 0 bis 6 und optional eine Art. Eine Seite ohne
 | Funke | Auf Kniff zählen die Augen doppelt. | gewöhnlich |
 | Fegen | Auf Angriff trifft der Würfel alle Spalten mit der Hälfte der Augen, aufgerundet. | selten |
 | Anker | Auf Deckung bleibt diese Deckung einen Zug länger. | gewöhnlich |
-| Sprung | Auf Bewegung erreicht die Figur jede Spalte. Sonst zählt er 3. | gewöhnlich |
+| Sprung | Auf Bewegung erreicht die Figur jede Spalte. Auf anderen Feldern zählt er seine Augen. | gewöhnlich |
 | Flicken | Auf Deckung heilt er Leben in Höhe der Augen statt Deckung zu geben. | selten |
 | Kette | Jeder weitere Würfel in diesem Zug zählt 1 Auge mehr. | besonders |
 | Echo | Nach dem Ablegen kommt der Würfel einmal neu gewürfelt in die Schale zurück. | besonders |
@@ -421,7 +421,7 @@ Das Spiel ist eine Seite mit Hash-Routen, wie Käsekästchen.
 ```
 ┌──────────────────────────────┐
 │ ♥ 24/32  Deckung 6      ⚙   │  Kopfzeile
-│  [Zielen 3]  [Schlag 9]  [ ] │  Absichten mit Pfeil auf die Zielspalte
+│  [Zielen 3]  [Schlag 9]  [ ] │  Absichten; darunter Schaden je Spalte
 │   Spinne     Katze           │  Arena, 3 Spalten (ca. 40 % der Höhe)
 │   █░ 5       ███░ 14         │
 │   ▲ Pip                      │
@@ -472,9 +472,17 @@ Ein laufender Streifzug ist ein Schnappschuss: Optionen, Startwert, Zugliste. Da
 | `dww.v1.daily` | Letzter Tag, erster Versuch gespielt, Tagesbericht |
 | `dww.v1.settings` | Ton, Vibration, Linkshänder, Geschwindigkeit |
 | `dww.v1.lang` | Gewählte Sprache |
+| `dww.v1.previous` | Rückfallkopie: alle Werte vor dem letzten Einspielen |
 | `truegames.progress` | Fortschritt für die TrueGames-App |
 
-**Spielstand sichern:** Unter Info lädst du das Profil als JSON-Datei herunter und spielst es auf einem anderen Gerät wieder ein. Das läuft ohne Server.
+**Spielstand sichern:** Unter Info sicherst du den Spielstand als JSON-Datei und spielst ihn auf einem anderen Gerät wieder ein. Das läuft ohne Server.
+
+1. Das Spiel prüft die Datei vollständig. Ist sie beschädigt, ändert es nichts und meldet das.
+2. Es zeigt beide Stände in Zahlen und fragt nach.
+3. Es legt den jetzigen Stand als Rückfallkopie ab und ersetzt ihn dann. Reicht der Speicher nicht, bleibt der alte Stand.
+4. „Vorherigen Stand zurückholen“ tauscht den Stand mit der Rückfallkopie.
+
+**Nicht fortsetzbarer Streifzug:** Ändert eine neue Version die Regeln, passt eine alte Zugliste manchmal nicht mehr. Das Lager erklärt es und löscht den Streifzug erst nach „Verstanden“. Das Profil bleibt.
 
 ### Fortschritt für die TrueGames-App (`truegames.progress` v1)
 

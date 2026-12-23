@@ -9,7 +9,7 @@ Status: M6 (katalogreif, offline): 3 Kapitel (Schenke, Krämerladen, Kanalisatio
 ## Starten
 
 ```sh
-npm install        # holt truegames-core v0.1.0 von GitHub
+npm install        # holt truegames-core v0.8.1 von GitHub
 npm start          # http://localhost:8080/ (Handy-Ansicht im Browser: 360 × 640)
 npm test           # Regeln, Inhalte, Plugin (Testkit des Kerns), Texte, grobes Balancing
 npm run e2e        # Playwright auf 360 × 640 mit Touch

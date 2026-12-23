@@ -19,7 +19,7 @@ Ein rundenbasiertes Würfel-Abenteuer für eine Hand im Hochformat, voll offline
 ## 2. Randbedingungen
 
 - Die Grundsätze von `truegames-core` gelten: ab 13, kein Tracking, keine Fremd-Hosts, Schriften lokal, Deutsch und Englisch.
-- Das Spiel bindet eine feste Kernversion per Git-Tag ein: `"truegames-core": "github:byoernn/truegames-core#v0.6.1"`. Es nutzt `src/shared`, `src/client` (`LocalRoom`, `createDiag`) und im Worker `handleDiag` aus `src/server/worker.js`.
+- Das Spiel bindet eine feste Kernversion per Git-Tag ein: `"truegames-core": "github:byoernn/truegames-core#v0.8.1"`. Es nutzt `src/shared`, `src/client` (`LocalRoom`, `createDiag`, `saveFile`, `openFile`) und im Worker `handleDiag` aus `src/server/worker.js`.
 - Kein Build-Schritt, ES-Module direkt im Browser, wie Käsekästchen (dort Entscheidung K6).
 - Katalog: eigener Host, Kuratierung nach `truegames-catalog/CONTRIBUTING.md`.
 - Unabhängig von der TrueGames-App. Das Spiel läuft im normalen Browser.
@@ -119,7 +119,7 @@ beute k  = stream(master, "loot", k)
 | `src/content/index.js` | Verzeichnis der Geschichten; `kleiner-wurf/*.json` mit `story`, `chapters`, `enemies`, `faces`, `roles`, `relics`, `events`, `difficulty`, `dailies` |
 | `src/plugin/index.js` | Plugin `deswuerfelswege` (API 1), 2 KI-Stufen, Rückgängig nur für `place` und `trick` im laufenden Zug |
 | `src/bot/` | `common.js` (Weg, Belohnung, Werkbank), `einsteiger.js` (Stufe 1), `planer.js` (Stufe 2) |
-| `src/ui/` | `app.js` (Lager, Aufbruch, Logbuch, Anleitung, Weg, Kampf, Belohnung, Werkbank, Ereignis, Ende, Ziehen, Joker-Wahl, Tastatur), `art.js` (SVG-Figuren mit Gelenken: `bone()` setzt den Drehpunkt, CSS in `styles.css` dreht; nur `transform` und `opacity`), `scenes.js` (Szenenbilder 360 × 200: Abschnitte, Ereignisse, Pip in jeder Rolle), `store.js` (mit `dump` und `clear` für Sichern und Löschen), `sound.js` (Klänge mit der Web Audio API, ohne Audiodateien) |
+| `src/ui/` | `app.js` (Lager, Aufbruch, Logbuch, Anleitung, Weg, Kampf, Belohnung, Werkbank, Ereignis, Ende, Ziehen, Joker-Wahl, Tastatur), `art.js` (SVG-Figuren mit Gelenken: `bone()` setzt den Drehpunkt, CSS in `styles.css` dreht; nur `transform` und `opacity`), `scenes.js` (Szenenbilder 360 × 200: Abschnitte, Ereignisse, Pip in jeder Rolle), `store.js` (mit `dump`, `replace` und `clear` für Sichern, Einspielen und Löschen), `savegame.js` (prüft gespeicherte Werte und Sicherungen, ohne DOM), `sound.js` (Klänge mit der Web Audio API, ohne Audiodateien) |
 | `src/ui/progress.js` | Erfolge stempeln, `truegames.progress` v1 bauen und schreiben |
 | `public/sw.js`, `public/manifest.webmanifest` | Service Worker (Offline), Manifest |
 | `tools/serve.mjs`, `tools/sim.mjs`, `tools/assets.mjs` | Entwicklungs-Server, Simulation mit Bericht, Liste der Dateien für den Service Worker |
@@ -134,7 +134,7 @@ Neue Absichten in M4: `summon` (Rufen, Feld `id` im Muster), `swap`, `stick` (Li
 
 Täglicher Streifzug (M5): Das Gerät rechnet Datum (UTC) und Startwert und übergibt `{ daily: { date, seed } }`. `options` leitet daraus Kapitel, Rolle, Regel des Tages und Start-Fundstück ab (Strom `daily`), Schwierigkeit 2. `setup` nutzt den Startwert statt des Generators des Kerns. Die Regel des Tages ist ein Datensatz in `dailies.json` mit einer Art aus `RELIC_TYPES`; `relic()` zählt sie wie ein Fundstück. Der Stand führt `route`, die Knotentypen in der Reihenfolge des Streifzugs, für die Symbolzeile im Tagesbericht. Den ersten Versuch hält `dww.v1.daily` fest.
 
-Einstellungen (M5) liegen in `dww.v1.settings`: `sound`, `vibrate`, `lefty`, `fast`. Hinweise der Anleitung liegen in `dww.v1.tips` (`on`, `seen`). „Spielstand sichern“ schreibt alle Schlüssel `dww.v1.*` in eine JSON-Datei mit `kind: "deswuerfelswege-backup"`, `v: 1`. Schriften liegen lokal unter `public/fonts/` (WOFF2, OFL).
+Einstellungen (M5) liegen in `dww.v1.settings`: `sound`, `vibrate`, `lefty`, `fast`. Hinweise der Anleitung liegen in `dww.v1.tips` (`on`, `seen`). „Spielstand sichern“ schreibt alle Schlüssel `dww.v1.*` außer der Rückfallkopie `previous` in eine JSON-Datei mit `kind: "deswuerfelswege-backup"`, `v: 1`. Beim Einspielen prüft `parseBackup` die ganze Datei, bevor `store.replace` etwas schreibt. Schriften liegen lokal unter `public/fonts/` (WOFF2, OFL).
 
 Neue Zufallsströme in M3: `start` (leere Seiten der Schwierigkeit), `relic` (Fundstück nach Kampf `k`), `event` (Ereignis an einem Knoten), `eventfx` (Zufall in der Wirkung einer Wahl), `echo` (Neuwurf eines Echo-Würfels).
 
@@ -158,6 +158,7 @@ Die Inhalte laden als JSON-Module (`import … with { type: 'json' }`). Der Brow
 1. Beim Start liest das Spiel `dww.v1.run`.
 2. `core.restoreRoom(snapshot)` baut den Stand aus Startwert und Zugliste neu auf.
 3. Das Spiel zeigt den Bildschirm, der zum Stand passt.
+4. Schlägt Schritt 2 fehl, bleibt der Schnappschuss liegen. Das Lager erklärt es und löscht ihn erst nach der Bestätigung. Läuft die Diagnose, schreibt sie `run.restore_failed` ohne weitere Angaben.
 
 ### 6.3 Streifzug endet
 
@@ -263,6 +264,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`.
 | Erfolg | Ziel im Spiel, das die TrueGames-App aus `truegames.progress` anzeigt; einmal erreicht, bleibt es erreicht |
 | Regel des Tages | Vorteil im täglichen Streifzug, für alle gleich; wirkt wie ein Fundstück |
 | Tagesbericht | Text zum Teilen am Ende des ersten täglichen Versuchs: Datum, Kapitel, Knoten, Punkte, Symbolzeile |
+| Rückfallkopie | Der Spielstand vor dem letzten Einspielen, auf dem Gerät aufgehoben |
 | Hinweis | Kurzer Text der Anleitung, der einmal an passender Stelle im Streifzug erscheint |
 | Geführter Übungs-Streifzug | Übung in der Schenke mit Nadelfechter, alle Hinweise neu; Start aus der Anleitung |
 | Aufbruch | Bildschirm vor dem Streifzug: Rolle, Schwierigkeit, Übung |

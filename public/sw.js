@@ -1,7 +1,7 @@
 // Service Worker: Das Spiel läuft nach dem ersten Start ohne Netz.
 // Beim Installieren speichert er alle Dateien der App. Danach liefert er sie aus dem Speicher.
 // Eine neue Version (VERSION) legt einen neuen Speicher an und löscht den alten.
-const VERSION = '0.7.12';
+const VERSION = '0.7.13';
 const CACHE = `dww-${VERSION}`;
 // <assets>
 const ASSETS = [
@@ -49,6 +49,7 @@ const ASSETS = [
   "./src/ui/app.js",
   "./src/ui/art.js",
   "./src/ui/progress.js",
+  "./src/ui/savegame.js",
   "./src/ui/scenes.js",
   "./src/ui/sound.js",
   "./src/ui/store.js",
@@ -58,6 +59,7 @@ const ASSETS = [
   "./vendor/truegames-core/client/auth.js",
   "./vendor/truegames-core/client/diag.js",
   "./vendor/truegames-core/client/emitter.js",
+  "./vendor/truegames-core/client/files.js",
   "./vendor/truegames-core/client/index.js",
   "./vendor/truegames-core/client/local-room.js",
   "./vendor/truegames-core/client/remote-room.js",

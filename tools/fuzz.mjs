@@ -11,6 +11,7 @@ import { STORIES, DEFAULT_STORY } from '../src/content/index.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const quick = process.argv.includes('--quick');
 const PORT = 8095;
+const PARTS = 3;
 const STORY = STORIES[DEFAULT_STORY];
 
 function samples() {
@@ -46,6 +47,7 @@ async function check(browser, all, { locale, viewport }) {
     await page.goto(`${base}#/`);
     await page.goto(`${base}#/zug/weg`);
     await page.reload();
+    await page.waitForFunction(() => document.querySelector('#app h1')); // auch bei ausgelasteter CPU erst prüfen, wenn das Bild steht
     await page.waitForTimeout(200);
     for (let i = 0; i < 4; i++) {
       const w = page.locator('.story button.primary');
@@ -87,13 +89,16 @@ try {
     { name: 'en 360×640', locale: 'en-US', viewport: { width: 360, height: 640 } },
     { name: 'de 740×360', locale: 'de-DE', viewport: { width: 740, height: 360 } },
   ];
-  for (const run of quick ? runs.slice(0, 1) : runs) {
-    const bad = await check(browser, all, run);
+  // Ansichten und Teile sind unabhängig und laufen gleichzeitig, jeder Teil in eigenem Kontext.
+  await Promise.all((quick ? runs.slice(0, 1) : runs).map(async (run) => {
+    const parts = await Promise.all(Array.from({ length: PARTS }, (_, k) => check(browser, all.filter((_x, i) => i % PARTS === k), run)));
+    const bad = {};
+    for (const part of parts) for (const [k, v] of Object.entries(part)) (bad[k] ||= []).push(...v);
     const n = Object.keys(bad).length;
     console.log(`${run.name}: ${all.length} Stände, ${n ? `${n} Arten von Problemen` : 'ok'}`);
     for (const [k, v] of Object.entries(bad)) console.log(`  ${v.length}× ${k}  ← ${v.slice(0, 3).join(', ')}`);
     if (n) failed = true;
-  }
+  }));
   await browser.close();
 } finally {
   server.kill();

@@ -2,7 +2,7 @@
 
 - Antworte auf Deutsch.
 - Doku nach arc42 auf Deutsch, Schreibregeln in `truegames-core/docs/schreibregeln.md`. Spiel: `docs/spiel.md`. Architektur: `docs/architektur.md`. Neue Fachbegriffe zuerst ins Glossar (`docs/architektur.md`, Kapitel 12).
-- Das Spiel nutzt aus `byoernn/truegames-core` (v0.6.1) nur die Client-Bibliothek (`LocalRoom`, `createDiag`) und das Testkit. Kein Spiel-Server, keine Anmeldung, keine Rangliste. Der Worker hat nur die Route `/api/v1/diag` (`handleDiag` aus dem Kern).
+- Das Spiel nutzt aus `byoernn/truegames-core` (v0.8.1) nur die Client-Bibliothek (`LocalRoom`, `createDiag`, `saveFile`, `openFile`) und das Testkit. Kein Spiel-Server, keine Anmeldung, keine Rangliste. Der Worker hat nur die Route `/api/v1/diag` (`handleDiag` aus dem Kern).
 - Diagnose: nie Spielstände, Eingaben oder Namen an `diag.log()` geben.
 - Keine freispielbaren Inhalte: alle Rollen, Seiten, Fundstücke und Kapitel sind von Anfang an da.
 - Committen, pushen und Cloudflare ändern nur auf ausdrückliche Anweisung des Inhabers. Geheimnisse nie ins Repo.
