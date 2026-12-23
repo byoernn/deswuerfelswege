@@ -33,7 +33,7 @@ Stand: 22.12.2026
 - [x] Diagnosemodus aus `truegames-core` eingebaut (0.7.0, siehe betrieb.md).
 
 - [ ] Markenrecherche für „Des Würfels Wege“ und „Kleiner Wurf“ bei DPMA und EUIPO (Klassen 9 und 41) durch den Inhaber.
-- [ ] Ideen-Dokument: Abschnitt D und Tabelle „Wer was braucht“ anpassen (keine Rangliste mehr). Nur nach Freigabe des Inhabers.
+- [x] Ideen-Dokument ohne Rangliste angepasst (Freigabe des Inhabers, umgesetzt von der Eltern-Session am 23.12.2026).
 
 Später zu prüfen:
 
