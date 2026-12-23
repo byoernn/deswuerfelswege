@@ -308,10 +308,10 @@ Eine Rolle ist die Ausrüstung, mit der die Figur losgeht. Sie bestimmt Leben, S
 
 | Rolle | Leben | Start-Würfelsatz | Eigenschaft | Kniffe (Kosten) |
 | --- | --- | --- | --- | --- |
-| Nadelfechter | 32 | 5 Würfel mit Zahlseiten 1–6 | Keine. Gut zum Lernen. | Nadelstich (7): 8 Schaden in einer wählbaren Spalte · Brotkrume (10): 8 Leben · Ausfall (14): nächster Angriff ×3 |
-| Knopfträger | 34 | 5 Würfel; auf 2 davon sind die Seiten 1 und 2 Anker mit 3 Augen | 25 % der Deckung bleiben am Zugende | Rempeln (8): Schaden in Höhe der Deckung · Topfdeckel (12): 10 Deckung für 2 Züge · Köder (6): Zielen-Absichten treffen die Mitte |
-| Huscher | 28 | 5 Würfel; auf 2 davon ist die Seite 1 ein Sprung | Jede Bewegung gibt 2 Deckung und senkt Gift auf der Figur um 1 | Pfefferkorn (6): alle Absichten −2 in diesem Zug · Wirbel (9): 5 Schaden pro besuchter Spalte an jedem Gegner dort; ein breiter Gegner nimmt ihn pro belegter besuchter Spalte · Schattensprung (12): der nächste Angriff auf die Figur geht daneben |
-| Kräuterkundler | 30 | 5 Würfel; auf 2 davon sind die Seiten 2 und 3 Gift mit 2 und 3 Augen | Gift sinkt nur jeden zweiten Zug | Brennnessel (8): 3 Gift auf alle · Kamille (6): 6 Leben, Kleben entfernen · Bittertee (13): Gift auf allen Gegnern verdoppeln |
+| Nadelfechter | 32 | 5 Würfel mit Zahlseiten 1–6 | Keine. Gut zum Lernen. | Nadelstich (7): 8 Schaden in einer wählbaren Spalte · Brotkrume (10): 8 Leben · Ausfall (10): nächster Angriff ×3 |
+| Knopfträger | 34 | 5 Würfel; auf 2 davon sind die Seiten 1 und 2 Anker mit 3 Augen | 25 % der Deckung bleiben am Zugende | Rempeln (8): Schaden in Höhe der Deckung · Topfdeckel (9): 10 Deckung für 2 Züge · Köder (4): Zielen-Absichten treffen die Mitte |
+| Huscher | 28 | 5 Würfel; auf 2 davon ist die Seite 1 ein Sprung | Jede Bewegung gibt 2 Deckung und senkt Gift auf der Figur um 1 | Pfefferkorn (5): alle Absichten −3 in diesem Zug · Wirbel (7): 5 Schaden pro besuchter Spalte an jedem Gegner dort; ein breiter Gegner nimmt ihn pro belegter besuchter Spalte · Schattensprung (9): der nächste Angriff auf die Figur geht daneben |
+| Kräuterkundler | 30 | 5 Würfel; auf 2 davon sind die Seiten 2 und 3 Gift mit 2 und 3 Augen | Gift sinkt nur jeden zweiten Zug | Brennnessel (7): 3 Gift auf alle · Kamille (7): 6 Leben, Kleben entfernen · Bittertee (6): Gift auf allen Gegnern verdoppeln |
 
 ### Schwierigkeit
 
@@ -724,6 +724,7 @@ Simulation mit 600 Streifzügen je Rolle und Kapitel, Planer, Schwierigkeit 0:
 | Fortschritt | `truegames.progress` v1 mit 18 Erfolgen und 6 Werten, besteht die Prüfung des Katalogs |
 | Altershinweis | Info zeigt „USK 6 (eigene Einstufung)“ mit kurzer Beschreibung der Inhalte |
 | Katalog | Entwurf des Eintrags, Icon, Cover, 4 Bildschirmfotos und abgehakte Checkliste in `docs/katalog/` |
+| Kniffe überarbeitet (0.7.11) | Auftrag des Inhabers vom 23.12.2026. Test: je Rolle ohne Kniffe, mit allen und mit je einem Kniff (300 Streifzüge, Krämerladen und Kanalisation). Ergebnis: Ausfall, Bittertee, Köder, Pfefferkorn und Schattensprung brachten fast nichts, Kamille und Brotkrume sehr viel. Der Planer wählt Kniffe jetzt nach Nutzen: Er spielt jeden Kniff im Kopf durch und vergleicht den besten Plan danach mit dem Plan ohne Kniff. Neue Kosten: Ausfall 14 → 10, Topfdeckel 12 → 9, Köder 6 → 4, Pfefferkorn 6 → 5 (Wirkung −2 → −3), Wirbel 9 → 7, Schattensprung 12 → 9, Brennnessel 8 → 7, Kamille 6 → 7, Bittertee 13 → 6. Planer, Stufe 0 (Nadelfechter / Knopfträger / Huscher / Kräuterkundler): Schenke 80 / 87 / 78 / 81 %, Krämerladen 67 / 73 / 53 / 72 %, Kanalisation 62 / 58 / 58 / 65 %. Stufe 10, Schenke: 9 bis 11 %. Einsteiger, Schenke: 20 / 24 / 56 / 23 %. Offen: Ausfall setzt der Planer weiter fast nie ein, weil er den Beutel nicht ansparen kann. Das zeigen erst Tests mit Personen. |
 | Huscher 28 Leben (0.7.10) | Entscheidung des Inhabers vom 23.12.2026. Grund: Bellos Angriff (26) warf den Huscher mit 26 Leben aus vollem Leben mit einem Treffer. Planer: Krämerladen 45 → 52 %, Kanalisation 47 → 55 %, Schenke 76 → 78 %; Einsteiger in der Schenke 50 → 54 %. |
 | Huscher (nach M6) | Bewegung senkt Gift auf der Figur um 1. Der Wirbel trifft breite Gegner pro besuchter Spalte. Planer, Huscher: Kanalisation 36,8 % → 47,5 %, Krämerladen 45 % (unverändert, Bello mit 3 Spalten), Schenke 76 %, Einsteiger Schenke 50 %. |
 | Fehler behoben | Der Knopf „Los geht's“ im Aufbruch übergab das Klick-Ereignis als Option. Seit M5 startete dadurch jeder normale Streifzug in der Schenke mit Nadelfechter auf Stufe 0. Der e2e-Test prüft jetzt die Wahl. |

@@ -126,7 +126,7 @@ beute k  = stream(master, "loot", k)
 
 Der Stand hat eine **Phase**: `map` (Weg), `fight` (Kampf), `reward` (Belohnung), `bench` (Werkbank), `event` (Ereignis), `won`, `lost` oder `abandoned`. Jede Phase erlaubt nur ihre Züge, sonst kommt der Fehlercode `bad_phase`. Die Oberfläche zeigt den Bildschirm zur Phase. Die Route folgt mit `history.replaceState`: `#/zug/weg`, `#/zug/kampf`, `#/zug/knoten`, `#/zug/ende`.
 
-Der **Planer** prüft für jede Zielspalte jede Verteilung der übrigen Würfel auf Angriff, Deckung und Kniff (höchstens 3⁴ Fälle). Er bewertet den Stand nach dem Gegnerzug: Schaden an Gegnern, besiegte Gegner, verlorene Leben, Gift, Beutel. Seine Gewichte stehen im Code, weil sie zum Bot gehören und nicht zum Spiel.
+Der **Planer** prüft für jede Zielspalte jede Verteilung der übrigen Würfel auf Angriff, Deckung und Kniff (höchstens 3⁴ Fälle). Er bewertet den Stand nach dem Gegnerzug: Schaden an Gegnern, besiegte Gegner, verlorene Leben, Gift, Beutel. Seine Gewichte stehen im Code, weil sie zum Bot gehören und nicht zum Spiel. Kniffe wählt er nach Nutzen: Er spielt jeden möglichen Kniff im Kopf durch, plant danach die Würfel neu und vergleicht mit dem Plan ohne Kniff. Den Beutel spart er nicht an.
 
 Fundstücke und Erschwernisse sind Daten mit einer Art (`type`) und einem Wert (`n`). Der Code kennt nur die Arten (`RELIC_TYPES`, `HARD_TYPES` in `mods.js`). Neue Fundstücke einer bekannten Art brauchen keinen Code. Dasselbe gilt für Kniffe (`EFFECTS`), Eigenschaften (`TRAITS`) und Wirkungen in Ereignissen (`EVENT_EFFECTS`).
 

@@ -27,7 +27,7 @@ Stand: 22.12.2026
 - [ ] Testen: 3 bis 5 Personen spielen Kapitel 1 auf dem Handy. Fragen in spiel.md, Kapitel 15 (M1).
 - [ ] Einsteiger mit Huscher gewinnt 50 % (Ziel 20 bis 40 %), mit Nadelfechter 19 %. Nach dem Test mit Personen neu bewerten (spiel.md, Stand M4).
 - [ ] Werte in M3, die der Inhaber prüfen kann: Liste in spiel.md, Stand M3, „Vorschläge zur Entscheidung“.
-- [ ] Huscher im Krämerladen bei 52 % (andere Rollen 70–78 %), Einsteiger in der Schenke bei 54 %. Seit 0.7.10 mit 28 Leben. Nach Tests mit Personen erneut prüfen (spiel.md).
+- [ ] Huscher im Krämerladen bei 53 % (andere Rollen 67–73 %), Einsteiger in der Schenke bei 56 % (andere 20–24 %). Knopfträger in der Schenke bei 87 % (Ziel bis 85 %). Ausfall setzt der Planer fast nie ein. Nach Tests mit Personen erneut prüfen (spiel.md, 0.7.11).
 - [ ] Werte in M4, die der Inhaber prüfen kann: Liste in spiel.md, Stand M4, „Vorschläge zur Entscheidung“.
 - [ ] Festlegungen in M6 prüfen (USK 6, Dauer, Kategorien, Host): spiel.md, Stand M6.
 - [x] Hosting unter https://deswuerfelswege.byoernn.workers.dev/ (22.12.2026, siehe betrieb.md).

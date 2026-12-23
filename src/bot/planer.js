@@ -3,7 +3,7 @@
 // Zustandslos: Jeder Aufruf plant neu und liefert den ersten Zug des besten Plans.
 // Spiegel, Kette und Fundstücke schätzt er grob; nach jedem Zug plant er mit den echten Werten neu.
 import {
-  contentOf, enemyAt, enemyDef, threat, threatAt, reachable, roleTricks, trickError, pips, relic, trait, whirlTargets, whirlHits,
+  contentOf, enemyAt, enemyDef, threat, threatAt, reachable, roleTricks, trickError, trickCost, pips, relic, trait, whirlTargets, whirlHits, applyMove,
 } from '../rules/rules.js';
 import { simplePath, simpleReward, simpleBench, simpleEvent } from './common.js';
 
@@ -14,68 +14,54 @@ const put = (d, f, to) => ({ k: 'place', d: d.i, f, ...(to !== undefined ? { to 
 
 const minThreat = (c, f) => Math.min(...[...Array(c.story.columns).keys()].map((col) => threatAt(f, col)));
 
+// Wert eines Beutel-Punkts, der für einen Kniff ausgegeben wird (entgangene spätere Kniffe).
+const POUCH = 0.3;
+
+/** Erwarteter Schaden durch Gift p über die nächsten Züge (sinkt um 1 pro Zug; langsam: jeden 2. Zug). */
+const poisonTotal = (p, slow) => (slow ? p * (p + 1) : (p * (p + 1)) / 2);
+
+/** Was ein Kniff sofort ändert und bestPlan nicht sieht: Leben, Schaden, besiegte Gegner, Gift. */
+function directGain(c, s, s2) {
+  const f = s.fight;
+  const f2 = s2.fight;
+  const danger = s.hp < s.maxHp * 0.4 ? 1.6 : 1;
+  let g = Math.max(0, s2.hp - s.hp) * W.heal * danger;
+  if (f2) g += Math.max(0, f.venom - f2.venom) * W.heal * 1.5;
+  const slow = !!trait(c, s, 'poisonSlow');
+  for (const e of f.enemies) {
+    const e2 = f2?.enemies.find((x) => x.uid === e.uid);
+    if (!e2) { g += W.kill + e.hp * W.dealt; continue; }
+    g += (e.hp - e2.hp) * W.dealt;
+    const before = Math.min(e.hp, poisonTotal(e.poison, slow));
+    const after = Math.min(e2.hp, poisonTotal(e2.poison, slow));
+    g += Math.max(0, after - before) * W.dealt * 0.8;
+  }
+  return g;
+}
+
+/**
+ * Kniff nach Nutzen: Der Bot spielt jeden möglichen Kniff im Kopf durch, plant danach die Würfel
+ * und vergleicht mit dem Plan ohne Kniff. Er wählt den Kniff mit dem größten Gewinn nach Abzug der Kosten.
+ */
 function chooseTrick(c, state) {
   const f = state.fight;
-  const ok = (m) => !trickError(c, state, m);
-  const big = f.dice.some((d) => d.at === null && !d.trapped && d.p >= 5);
-  const full = f.pouch >= f.pouchMax - 2;
-  for (const t of roleTricks(state)) {
-    const fx = t.effect;
-    const m = { k: 'trick', t: t.id };
-    switch (fx.type) {
-      case 'damage':
-        for (const e of f.enemies) {
-          if (ok({ ...m, col: e.col }) && (e.hp + e.block <= fx.n || full)) return { ...m, col: e.col };
-        }
-        break;
-      case 'heal':
-        if (ok(m) && state.maxHp - state.hp >= fx.n && state.hp < state.maxHp * 0.6) return m;
-        break;
-      case 'chamomile':
-        if (ok(m) && ((state.maxHp - state.hp >= fx.n && state.hp < state.maxHp * 0.7) || f.dice.some((d) => d.trapped && d.at === null))) return m;
-        break;
-      case 'mult': {
-        const e = enemyAt(f, f.col);
-        if (ok(m) && big && e && e.hp >= 12) return m;
-        break;
-      }
-      case 'bash': {
-        const e = enemyAt(f, f.col);
-        if (ok(m) && e && (f.block >= e.hp + e.block || f.block >= 8 || (full && f.block >= 4))) return m;
-        break;
-      }
-      case 'guard':
-        if (ok(m) && minThreat(c, f) >= 7) return m;
-        break;
-      case 'lure': {
-        const aim = f.enemies.filter((e) => e.intent.k === 'aim').reduce((sum, e) => sum + threat(e, 0, f), 0);
-        if (ok(m) && aim >= 5) return m;
-        break;
-      }
-      case 'pepper': {
-        const attackers = f.enemies.filter((e) => threat(e, f.col, f) > 0 || e.intent.k === 'aim').length;
-        if (ok(m) && f.pepper === 0 && (attackers >= 2 || minThreat(c, f) >= 6)) return m;
-        break;
-      }
-      case 'whirl': {
-        const targets = ok(m) ? whirlTargets(f) : [];
-        const hits = targets.reduce((sum, e) => sum + whirlHits(f, e), 0);
-        if (targets.some((e) => e.hp + e.block <= fx.n * whirlHits(f, e)) || hits >= 2 || (targets.length && full)) return m;
-        break;
-      }
-      case 'shadow':
-        if (ok(m) && minThreat(c, f) >= 8) return m;
-        break;
-      case 'nettle':
-        if (ok(m) && f.enemies.reduce((sum, e) => sum + e.hp, 0) >= 12) return m;
-        break;
-      case 'bittertea':
-        if (ok(m) && f.enemies.reduce((sum, e) => sum + e.poison, 0) >= 4) return m;
-        break;
-      default:
+  const tricks = roleTricks(state).filter((t) => f.pouch >= trickCost(c, state, t));
+  if (!tricks.length) return null;
+  const base = bestPlan(c, state)?.score ?? 0;
+  let best = null;
+  for (const t of tricks) {
+    const cols = t.effect.target === 'column' ? [...new Set(f.enemies.map((e) => e.col))] : [undefined];
+    for (const col of cols) {
+      const m = col === undefined ? { k: 'trick', t: t.id } : { k: 'trick', t: t.id, col };
+      if (trickError(c, state, m)) continue;
+      let s2;
+      try { s2 = applyMove(state, m).state; } catch { continue; }
+      const after = s2.phase === 'fight' ? (bestPlan(c, s2)?.score ?? 0) : 40;
+      const gain = after + directGain(c, state, s2) - base - trickCost(c, state, t) * POUCH;
+      if (gain > 0.5 && (!best || gain > best.gain)) best = { m, gain };
     }
   }
-  return null;
+  return best ? best.m : null;
 }
 
 /** Würfel, der von `from` nach `to` bringt, möglichst ohne Wert für anderes. */

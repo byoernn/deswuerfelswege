@@ -7,7 +7,7 @@
     "tricks": [
       { "id": "nadelstich", "cost": 7, "effect": { "type": "damage", "n": 8, "target": "column" } },
       { "id": "brotkrume", "cost": 10, "effect": { "type": "heal", "n": 8 } },
-      { "id": "ausfall", "cost": 14, "effect": { "type": "mult", "n": 3 } }
+      { "id": "ausfall", "cost": 10, "effect": { "type": "mult", "n": 3 } }
     ]
   },
   {
@@ -21,8 +21,8 @@
     ],
     "tricks": [
       { "id": "rempeln", "cost": 8, "effect": { "type": "bash" } },
-      { "id": "topfdeckel", "cost": 12, "effect": { "type": "guard", "n": 10 } },
-      { "id": "koeder", "cost": 6, "effect": { "type": "lure", "col": 1 } }
+      { "id": "topfdeckel", "cost": 9, "effect": { "type": "guard", "n": 10 } },
+      { "id": "koeder", "cost": 4, "effect": { "type": "lure", "col": 1 } }
     ]
   },
   {
@@ -35,9 +35,9 @@
       [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6]
     ],
     "tricks": [
-      { "id": "pfefferkorn", "cost": 6, "effect": { "type": "pepper", "n": 2 } },
-      { "id": "wirbel", "cost": 9, "effect": { "type": "whirl", "n": 5 } },
-      { "id": "schattensprung", "cost": 12, "effect": { "type": "shadow" } }
+      { "id": "pfefferkorn", "cost": 5, "effect": { "type": "pepper", "n": 3 } },
+      { "id": "wirbel", "cost": 7, "effect": { "type": "whirl", "n": 5 } },
+      { "id": "schattensprung", "cost": 9, "effect": { "type": "shadow" } }
     ]
   },
   {
@@ -50,9 +50,9 @@
       [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6], [1, 2, 3, 4, 5, 6]
     ],
     "tricks": [
-      { "id": "brennnessel", "cost": 8, "effect": { "type": "nettle", "n": 3 } },
-      { "id": "kamille", "cost": 6, "effect": { "type": "chamomile", "n": 6 } },
-      { "id": "bittertee", "cost": 13, "effect": { "type": "bittertea" } }
+      { "id": "brennnessel", "cost": 7, "effect": { "type": "nettle", "n": 3 } },
+      { "id": "kamille", "cost": 7, "effect": { "type": "chamomile", "n": 6 } },
+      { "id": "bittertee", "cost": 6, "effect": { "type": "bittertea" } }
     ]
   }
 ]

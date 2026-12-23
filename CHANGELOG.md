@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.7.11 – 23.12.2026
+
+- Kniffe überarbeitet: Ausfall 10, Topfdeckel 9, Köder 4, Pfefferkorn 5 mit −3, Wirbel 7, Schattensprung 9, Brennnessel 7, Kamille 7, Bittertee 6.
+- Bot „Planer“ wählt Kniffe nach Nutzen statt nach festen Regeln.
+
 ## 0.7.10 – 23.12.2026
 
 - Huscher: 28 statt 26 Leben. Bellos stärkster Angriff wirft ihn nicht mehr aus vollem Leben mit einem Treffer.

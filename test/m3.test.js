@@ -77,7 +77,7 @@ test('Huscher: Bewegung gibt Deckung, Wirbel trifft besuchte Spalten, Schattensp
   s = move(s, { k: 'trick', t: 'wirbel' });
   assert.deepEqual(s.fight.enemies.map((e) => e.hp), [25, 25, 30]);
   s = move(s, { k: 'trick', t: 'pfefferkorn' });
-  assert.equal(threatAt(s.fight, 0), 7);
+  assert.equal(threatAt(s.fight, 0), 6);
   assert.throws(() => move(s, { k: 'trick', t: 'schattensprung' }), { code: 'pouch_low' });
   s.fight.pouch = 20;
   s = move(s, { k: 'trick', t: 'schattensprung' });
