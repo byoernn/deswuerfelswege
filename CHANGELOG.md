@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.12 – 23.12.2026
+
+- Seite hat eine Beschreibung für Suchmaschinen und geteilte Links. Lighthouse (Handy): Leistung 98, Barrierefreiheit 100, bewährte Verfahren 100, SEO 91 → 100.
+
 ## 0.7.11 – 23.12.2026
 
 - Kniffe überarbeitet: Ausfall 10, Topfdeckel 9, Köder 4, Pfefferkorn 5 mit −3, Wirbel 7, Schattensprung 9, Brennnessel 7, Kamille 7, Bittertee 6.
