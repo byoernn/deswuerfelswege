@@ -643,14 +643,14 @@ Simulation mit 2.000 Streifzügen je Rolle, Kapitel 1 (`node tools/sim.mjs 2000 
 - Abweichung: Der Einsteiger gewinnt mit dem Huscher 48 %. Er weicht in fast jedem Zug aus und bekommt dafür jedes Mal 2 Deckung. Mit dem Nadelfechter liegt er knapp unter 20 %.
 - Die Wahlquote misst auch die Bewertung im Bot (`src/bot/common.js`). Sie zeigt nur grob, ob eine Seitenart zu stark oder zu schwach ist.
 
-**Vorschläge zur Entscheidung.** In M3 habe ich diese Punkte selbst festgelegt. Der Inhaber kann sie ändern:
+**Festlegungen M3.** Diese Punkte habe ich selbst festgelegt. Der Inhaber hat sie am 23.12.2026 bestätigt:
 
 1. Fundstücke gibt es nach Elite-Kämpfen **und** nach Wächtern. Kapitel 4 nannte nur Elite-Kämpfe.
 2. Der Wachstropfen schützt vor Netzen. „Kleben“ gibt es erst ab Kapitel 3.
 3. Kamille befreit Würfel aus dem Netz. „Kleben entfernen“ kommt mit Kapitel 3 dazu.
 4. Schattensprung wirkt gegen jeden Angriff, nicht nur gegen „Schlag“.
 5. Gift geht durch die Deckung der Gegner.
-6. Knopfträger hat 34 statt 36 Leben, Huscher 25 statt 26.
+6. Knopfträger hat 34 statt 36 Leben, Huscher 25 statt 26 (später 26, seit 0.7.10 28).
 7. Jede Stufe der Schwierigkeit gibt am Ende 200 Punkte mehr.
 8. Namen und Wirkungen der 30 Fundstücke und der 5 Ereignisse.
 
@@ -682,15 +682,15 @@ Simulation mit 600 Streifzügen je Rolle und Kapitel, Planer, Schwierigkeit 0:
 - Median Züge pro Streifzug: Schenke 48–53, Krämerladen 63–73, Kanalisation 53–59. Im Krämerladen liegen 3 Rollen knapp über 70.
 - **Abweichung:** Der Huscher fällt in Kapitel 2 und 3 um 25 bis 33 Prozentpunkte ab (Ziel höchstens 15). Gift auf die Figur, Wechseln und Wächter mit 3 Spalten treffen ihn, obwohl er ausweicht.
 
-**Vorschläge zur Entscheidung (M4).** Diese Punkte habe ich selbst festgelegt:
+**Festlegungen M4.** Diese Punkte habe ich selbst festgelegt. Der Inhaber hat sie am 23.12.2026 bestätigt:
 
 1. Gift auf die Figur ist eine neue Absicht. Sie wächst nicht mit dem Abschnitt. Kamille heilt sie.
 2. Wechseln rückt auf die Figur zu. Breite Gegner wechseln nie.
 3. Der Wachhund heißt „Bello“.
 4. Elite-Gegner: Zinnritter (Kapitel 2) und Panzerschnecke (Kapitel 3).
-5. Huscher hat 26 statt 25 Leben.
+5. Huscher hat 26 statt 25 Leben (seit 0.7.10 28).
 6. Namen und Wirkungen der 8 neuen Ereignisse und 6 Andenken.
-7. Für den Huscher in Kapitel 2 und 3 gibt es 2 Möglichkeiten: ein eigener Kniff gegen Gift oder mehr Leben. Ich schlage vor, das erst nach dem Test mit Personen zu entscheiden.
+7. Für den Huscher in Kapitel 2 und 3 gibt es 2 Möglichkeiten: ein eigener Kniff gegen Gift oder mehr Leben. Erledigt: Bewegung senkt Gift (nach M6), 28 Leben (0.7.10).
 
 ### Stand M5 (22.12.2026)
 
@@ -706,7 +706,7 @@ Simulation mit 600 Streifzügen je Rolle und Kapitel, Planer, Schwierigkeit 0:
 | Schrift | Atkinson Hyperlegible und Fredoka, lokal |
 | Simulation täglich | 120 Tage ab 1.1.2027: Planer gewinnt 68,3 % (Schenke 83 %, Krämerladen 64 %, Kanalisation 54 %), Einsteiger 19,2 % (im Krämerladen 0 von 33) |
 
-**Vorschläge zur Entscheidung (M5).** Diese Punkte habe ich selbst festgelegt:
+**Festlegungen M5.** Diese Punkte habe ich selbst festgelegt. Der Inhaber hat sie am 23.12.2026 bestätigt:
 
 1. Der tägliche Streifzug wählt das Kapitel zufällig aus allen 3, auch die Kanalisation.
 2. Die Regel des Tages ist immer ein Vorteil. Regeln mit Nachteil brauchen neue Arten im Code.
@@ -729,11 +729,11 @@ Simulation mit 600 Streifzügen je Rolle und Kapitel, Planer, Schwierigkeit 0:
 | Huscher (nach M6) | Bewegung senkt Gift auf der Figur um 1. Der Wirbel trifft breite Gegner pro besuchter Spalte. Planer, Huscher: Kanalisation 36,8 % → 47,5 %, Krämerladen 45 % (unverändert, Bello mit 3 Spalten), Schenke 76 %, Einsteiger Schenke 50 %. |
 | Fehler behoben | Der Knopf „Los geht's“ im Aufbruch übergab das Klick-Ereignis als Option. Seit M5 startete dadurch jeder normale Streifzug in der Schenke mit Nadelfechter auf Stufe 0. Der e2e-Test prüft jetzt die Wahl. |
 
-**Vorschläge zur Entscheidung (M6):**
+**Festlegungen M6.** Der Inhaber hat sie am 23.12.2026 bestätigt:
 
 1. Altersfreigabe USK 6 (eigene Einstufung), Hinweis unter „Info“.
 2. Spieldauer im Katalog `durationMin: 15`, Kategorien `strategie` und `abenteuer`.
 3. Host `deswuerfelswege.byoernn.workers.dev` (wie Käsekästchen), seit 22.12.2026 online.
-4. Englischer Titel bleibt „Des Würfels Wege“.
+4. Englischer Titel bleibt „Des Würfels Wege“, die Geschichte heißt „Little Roll“ (0.7.9).
 
 Danach als Updates: Jahrmarkt, Uhrturm, Schloss, Schatzkammer, weitere Rollen und Seitenarten. Danach weitere Geschichten in anderen Welten in derselben App.

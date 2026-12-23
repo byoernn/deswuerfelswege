@@ -21,20 +21,16 @@ Stand: 22.12.2026
 - M0 ist damit abgenommen.
 - Repo `byoernn/deswuerfelswege` privat angelegt (22.12.2026). Der Inhaber schaltet es öffentlich.
 - M1 Kampf-Prototyp, M2 Kapitel 1, M3 Inhalte, M4 Kapitel 2 und 3 und M5 täglicher Streifzug, Ton, Anleitung und Info, M6 katalogreif gebaut (22.12.2026).
+- Der Inhaber hat die Festlegungen aus M3 bis M6 am 23.12.2026 bestätigt (spiel.md).
 
 ## Offene Punkte
 
 - [ ] Testen: 3 bis 5 Personen spielen Kapitel 1 auf dem Handy. Fragen in spiel.md, Kapitel 15 (M1).
-- [ ] Einsteiger mit Huscher gewinnt 50 % (Ziel 20 bis 40 %), mit Nadelfechter 19 %. Nach dem Test mit Personen neu bewerten (spiel.md, Stand M4).
-- [ ] Werte in M3, die der Inhaber prüfen kann: Liste in spiel.md, Stand M3, „Vorschläge zur Entscheidung“.
-- [ ] Huscher im Krämerladen bei 53 % (andere Rollen 67–73 %), Einsteiger in der Schenke bei 56 % (andere 20–24 %). Knopfträger in der Schenke bei 87 % (Ziel bis 85 %). Ausfall setzt der Planer fast nie ein. Nach Tests mit Personen erneut prüfen (spiel.md, 0.7.11).
-- [ ] Werte in M4, die der Inhaber prüfen kann: Liste in spiel.md, Stand M4, „Vorschläge zur Entscheidung“.
-- [ ] Festlegungen in M6 prüfen (USK 6, Dauer, Kategorien, Host): spiel.md, Stand M6.
+- [ ] Balance: Huscher im Krämerladen bei 53 % (andere Rollen 67–73 %), Einsteiger in der Schenke bei 56 % (andere 20–24 %). Knopfträger in der Schenke bei 87 % (Ziel bis 85 %). Ausfall setzt der Planer fast nie ein. Nach Tests mit Personen erneut prüfen (spiel.md, 0.7.11).
 - [x] Hosting unter https://deswuerfelswege.byoernn.workers.dev/ (22.12.2026, siehe betrieb.md).
-- [ ] Katalog-Eintrag: PR an `truegames-catalog` mit `docs/katalog/` (nur auf Anweisung).
-- [ ] Festlegungen in M5 prüfen: Liste in spiel.md, Stand M5, „Vorschläge zur Entscheidung“.
+- [x] Katalog-Eintrag: PR #6 an `truegames-catalog`, gemergt am 23.12.2026.
 - [ ] Klänge auf echten Geräten anhören (Lautstärke, Wirkung).
-- [ ] Diagnosemodus: kommt gemeinsam aus `truegames-core` (docs/diagnose.md). Kein eigener Bau.
+- [x] Diagnosemodus aus `truegames-core` eingebaut (0.7.0, siehe betrieb.md).
 
 - [ ] Markenrecherche für „Des Würfels Wege“ und „Kleiner Wurf“ bei DPMA und EUIPO (Klassen 9 und 41) durch den Inhaber.
 - [ ] Ideen-Dokument: Abschnitt D und Tabelle „Wer was braucht“ anpassen (keine Rangliste mehr). Nur nach Freigabe des Inhabers.
