@@ -2,13 +2,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, access } from 'node:fs/promises';
-import { listAssets, assetsInSw } from '../tools/assets.mjs';
+import { listAssets, assetsInSw, moduleGraph, preloadsInIndex } from '../tools/assets.mjs';
 import plugin from '../src/plugin/index.js';
 
 const read = (p) => readFile(new URL(`../${p}`, import.meta.url), 'utf8');
 
 test('Service Worker speichert genau die Dateien der App (sonst: npm run assets)', async () => {
   assert.deepEqual(await assetsInSw(), await listAssets());
+});
+
+test('index.html kündigt genau die Module der Startseite an (sonst: npm run assets)', async () => {
+  const mods = await moduleGraph();
+  assert.ok(mods.includes('./src/rules/fight.js') && mods.includes('./vendor/truegames-core/client/index.js'));
+  assert.deepEqual(await preloadsInIndex(), mods);
 });
 
 test('Version im Service Worker passt zur Version des Spiels', async () => {

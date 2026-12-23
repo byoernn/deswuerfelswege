@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.7 – 23.12.2026
+
+- Schnellerer erster Start: `index.html` kündigt alle 31 JS-Module der Startseite mit `modulepreload` an. `npm run assets` erzeugt die Liste, ein Test prüft sie. Gemessen mit 150 ms Verzögerung: Median 1717 statt 1842 ms.
+
 ## 0.7.6 – 22.12.2026
 
 - Tastatur und Screenreader: Nach jedem Wechsel des Bildschirms steht der Fokus auf der Hauptüberschrift. Vorher lag er auf dem Seitenkörper, und Screenreader sagten den neuen Bildschirm nicht an.
