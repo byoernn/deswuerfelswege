@@ -18,3 +18,7 @@ npm run sim        # Bot spielt 2.000 Streifzüge je Rolle: node tools/sim.mjs 2
 
 - Kern für Speichern und Fortsetzen: [truegames-core](https://github.com/byoernn/truegames-core)
 - Doku: [docs/README.md](docs/README.md)
+
+## Lizenz
+
+© 2026 byoernn. Der Code und die eigenen Inhalte stehen unter der [GNU General Public License 3.0](LICENSE). Ausgenommen sind die Schriften in `public/fonts/`: Atkinson Hyperlegible und Fredoka, SIL Open Font License 1.1.
