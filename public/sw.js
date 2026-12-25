@@ -4,7 +4,7 @@
 const VERSION = '0.7.12';
 const CACHE = `dww-${VERSION}`;
 // <assets>
-const ASSETS = [
+const FILES = [
   "./",
   "./fonts/OFL-AtkinsonHyperlegible.txt",
   "./fonts/OFL-Fredoka.txt",
@@ -69,9 +69,30 @@ const ASSETS = [
   "./vendor/truegames-core/shared/rng.js"
 ];
 // </assets>
+// Fingerabdrücke der Dateien, tools/build.mjs und tools/serve.mjs füllen sie
+const HASHES = {};
 
+// Kurz nach einem Deploy liefert Cloudflare einzelne Dateien noch in der alten Fassung. Darum zählt nur eine Datei mit
+// passendem Fingerabdruck. Passt sie nach drei Versuchen nicht, scheitert die Installation, und die bisherige Version bleibt.
+// Der Browser versucht es beim nächsten Prüfen auf Updates neu.
+async function load(file, tries = 3) {
+  // cache: 'reload' umgeht den Browser-Cache
+  const res = await fetch(new Request(file, { cache: 'reload' }));
+  if (res.ok) {
+    const sum = await crypto.subtle.digest('SHA-256', await res.clone().arrayBuffer());
+    const hex = [...new Uint8Array(sum)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    if (HASHES[file] && hex.startsWith(HASHES[file])) return res;
+  }
+  if (tries <= 1) throw new Error('Falsche Fassung: ' + file);
+  await new Promise((r) => setTimeout(r, 1500));
+  return load(file, tries - 1);
+}
+
+// Erst alle Dateien prüfen, dann speichern
 self.addEventListener('install', (ev) => {
-  ev.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  ev.waitUntil(Promise.all(FILES.map(async (f) => [f, await load(f)]))
+    .then((list) => caches.open(CACHE).then((c) => Promise.all(list.map(([f, res]) => c.put(f, res)))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (ev) => {
