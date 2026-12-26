@@ -30,12 +30,12 @@ Stand: 22.12.2026 · Gliederung: kurz, ergänzt `architektur.md` Kapitel 7 · Sc
 
 ## Deploy
 
-Nur auf ausdrückliche Anweisung des Inhabers.
+Nur auf ausdrückliche Anweisung des Inhabers. Jeder Push auf `main` geht live.
 
 1. `npm test` und `npm run e2e` müssen grün sein. Nach Änderungen an Oberfläche oder Texten auch `npm run fuzz`.
 2. Bei geänderten Dateien: `npm run assets` und Version erhöhen (`version.txt`, `package.json`, `src/plugin/index.js`, `public/sw.js`, Abschnitt in `CHANGELOG.md`). `npm run release:check` prüft das (nur die Version; die Tests laufen vor jedem Commit mit `npm test`).
-3. `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID` setzen. In der Cloud-Umgebung „TrueGames“ setzt der Proxy den Schlüssel für `api.cloudflare.com` ein; als Wert reicht ein Platzhalter.
-4. `npm run deploy`.
+3. Push auf `main`. Cloudflare baut und veröffentlicht dann selbst (Workers Builds seit 26.12.2026, Build `npm run build`, Deploy `npx wrangler deploy`).
+4. Von Hand nur im Notfall: `npm run deploy` mit `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID`.
 5. Prüfen: Startseite, `sw.js`, eine Schrift, `manifest.webmanifest` liefern 200; eine unbekannte Adresse liefert 404. Danach `node tools/sw-hashes.mjs --live https://deswuerfelswege.byoernn.workers.dev/ dist/sw.js`.
 
 ## Versionen
