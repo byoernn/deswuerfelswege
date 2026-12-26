@@ -179,6 +179,7 @@ Die Inhalte laden als JSON-Module (`import … with { type: 'json' }`). Der Brow
 - Diagnose: `createDiag()` aus dem Kern, standardmäßig aus. Schalter auf der Info-Seite oder `?diag=1`. Solange sie läuft, zeigt das Spiel oben ein Band mit der Lauf-ID, „Datei speichern“ und „Beenden“. Das Spiel gibt an `diag.log()` keine Spielstände, Eingaben oder Namen weiter.
 - Ab 13: keine Namen anderer Personen, kein Austausch. Der Name der Figur bleibt auf dem Gerät und erscheint nur im eigenen Tagesbericht.
 - Touch und Barrierefreiheit: [spiel.md](spiel.md), Kapitel 10.
+- Zurück-Taste: `src/ui/back.js`, Kopie aus `truegames-core/templates/back.js` (Kern, Kapitel 8.12). Ansichten wechseln nur über `nav.go()` oder `go()`, nie über `location.hash = …`. Test: `test/e2e/back.mjs`.
 - Speichern und Fortschritt für die TrueGames-App: [spiel.md](spiel.md), Kapitel 11.
 - Regelversionen: Der Schnappschuss nennt die Regelversion. Wenn ein Update die Regeln ändert, läuft ein alter Streifzug mit dem alten Regelmodul zu Ende, solange es im Spiel liegt. Sonst endet er mit dem Hinweis „Nach dem Update neu begonnen“.
 

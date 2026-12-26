@@ -1,7 +1,7 @@
 // Service Worker: Das Spiel läuft nach dem ersten Start ohne Netz.
 // Beim Installieren speichert er alle Dateien der App. Danach liefert er sie aus dem Speicher.
 // Eine neue Version (VERSION) legt einen neuen Speicher an und löscht den alten.
-const VERSION = '0.7.12';
+const VERSION = '0.7.13';
 const CACHE = `dww-${VERSION}`;
 // <assets>
 const FILES = [
@@ -48,6 +48,7 @@ const FILES = [
   "./src/rules/rules.js",
   "./src/ui/app.js",
   "./src/ui/art.js",
+  "./src/ui/back.js",
   "./src/ui/progress.js",
   "./src/ui/scenes.js",
   "./src/ui/sound.js",
