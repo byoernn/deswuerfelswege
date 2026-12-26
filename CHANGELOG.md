@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.7.13 – 26.12.2026
+
+- Zurück-Taste des Handys: Sie führt von jeder Seite eine Ebene höher. Auf der Startseite landet sie nicht mehr auf einer alten Seite. In der TrueGames-App erscheint dort „Weiterspielen oder beenden“.
+
 ## 0.7.12 – 23.12.2026
 
 - Seite hat eine Beschreibung für Suchmaschinen und geteilte Links. Lighthouse (Handy): Leistung 98, Barrierefreiheit 100, bewährte Verfahren 100, SEO 91 → 100.

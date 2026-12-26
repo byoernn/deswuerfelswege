@@ -16,6 +16,7 @@ Stand: 22.12.2026 · Gliederung: kurz, ergänzt `architektur.md` Kapitel 7 · Sc
 - `npm run build` baut `dist/` (Ordnung wie der Entwicklungs-Server: `public/` als Wurzel, `src/`, `vendor/truegames-core/`).
 - Daraus entsteht `dist-worker/worker.js`. Jede Datei ist ein Daten-Modul. Der Worker liefert sie mit Typ, ETag (Version), CSP und Sicherheits-Kopfzeilen aus.
 - `index.html` und `sw.js` haben `Cache-Control: no-cache`, alle anderen Dateien `max-age=3600`. Den Offline-Betrieb übernimmt der Service Worker mit einem Speicher pro Version.
+- Der Service Worker übernimmt eine Version nur, wenn jede Datei zu ihrem Fingerabdruck passt (gekürzte SHA-256-Prüfsumme, `HASHES` in `dist/sw.js`, geschrieben von `tools/build.mjs`). Sonst bleibt die bisherige Version. Er lädt am Browser-Cache vorbei, sonst kämen wegen `max-age=3600` alte Dateien in den neuen Speicher. Regel: `truegames-core/docs/versionen.md`.
 - Grund für Daten-Module statt Cloudflare-„Assets“: Der Upload von Assets braucht ein eigenes Upload-Token. Der Proxy der Cloud-Umgebung ersetzt dieses Token durch den API-Schlüssel, dann kommt 401.
 - `dist/` und `dist-worker/` liegen nicht im Repo.
 
@@ -35,7 +36,7 @@ Nur auf ausdrückliche Anweisung des Inhabers.
 2. Bei geänderten Dateien: `npm run assets` und Version erhöhen (`version.txt`, `package.json`, `src/plugin/index.js`, `public/sw.js`, Abschnitt in `CHANGELOG.md`). `npm run release:check` prüft das (nur die Version; die Tests laufen vor jedem Commit mit `npm test`).
 3. `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID` setzen. In der Cloud-Umgebung „TrueGames“ setzt der Proxy den Schlüssel für `api.cloudflare.com` ein; als Wert reicht ein Platzhalter.
 4. `npm run deploy`.
-5. Prüfen: Startseite, `sw.js`, eine Schrift, `manifest.webmanifest` liefern 200; eine unbekannte Adresse liefert 404.
+5. Prüfen: Startseite, `sw.js`, eine Schrift, `manifest.webmanifest` liefern 200; eine unbekannte Adresse liefert 404. Danach `node tools/sw-hashes.mjs --live https://deswuerfelswege.byoernn.workers.dev/ dist/sw.js`.
 
 ## Versionen
 

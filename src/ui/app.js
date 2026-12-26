@@ -12,6 +12,7 @@ import { pip, enemy as enemyArt, die as dieArt, icon, storeroom } from './art.js
 import * as scenes from './scenes.js';
 const { sectionScene, eventScene, portrait, backdrop, endScene } = scenes;
 import { store } from './store.js';
+import { createBack } from './back.js';
 import { stampAchievements, writeProgress } from './progress.js';
 import { play, unlock, setSoundEnabled } from './sound.js';
 import { dailySeed, dailyPlan, todayUTC } from '../rules/daily.js';
@@ -145,9 +146,12 @@ async function loadLang(code) {
   document.title = t('app.title');
 }
 
+// Zurück-Taste: Verlauf vom Startbildschirm zur aktuellen Ansicht
+const nav = createBack({ parent: (hash) => (hash === '#/aufbruch' ? '#/karte' : '#/') });
+
 function go(hash) {
   if (location.hash === hash) render();
-  else location.hash = hash;
+  else nav.go(hash);
 }
 
 function render() {
@@ -191,7 +195,7 @@ function focusScreen(key) {
 function renderRun() {
   const s = room.state;
   const want = ROUTE[s.phase] || '#/zug/weg';
-  if (location.hash !== want) history.replaceState(null, '', want);
+  if (location.hash !== want) history.replaceState(history.state, '', want);
   document.body.classList.toggle('in-fight', want === '#/zug/kampf');
   const screen = { map: renderMap, reward: renderReward, bench: renderBench, event: renderEvent, fight: renderFight }[s.phase] || renderEnd;
   screen();
@@ -758,7 +762,7 @@ async function importSave(file) {
     if (obj?.kind !== BACKUP_KIND || obj.v !== 1 || typeof obj.data !== 'object') throw new Error('kind');
     store.clear();
     for (const [k, v] of Object.entries(obj.data)) if (/^[a-z]+$/i.test(k)) store.set(k, v);
-    location.hash = '#/';
+    history.replaceState(history.state, '', '#/');
     location.reload();
   } catch {
     if (msg) msg.textContent = t('info.importBad');
@@ -797,7 +801,7 @@ function renderInfo() {
     h('h2', {}, t('info.delete')),
     ui.confirmDelete
       ? h('div', { class: 'row' },
-        h('button', { class: 'btn small danger', onclick: () => { store.clear(); ui.confirmDelete = false; location.hash = '#/'; location.reload(); } }, t('info.delete.yes')),
+        h('button', { class: 'btn small danger', onclick: () => { store.clear(); ui.confirmDelete = false; history.replaceState(history.state, '', '#/'); location.reload(); } }, t('info.delete.yes')),
         h('button', { class: 'btn small', onclick: () => { ui.confirmDelete = false; render(); } }, t('info.delete.no')))
       : h('button', { class: 'btn small danger', onclick: () => { ui.confirmDelete = true; render(); } }, t('info.delete.btn')),
     h('a', { class: 'btn primary', href: '#/' }, t('rules.back'))));
@@ -1429,7 +1433,7 @@ function diagFromUrl() {
   if (q.get('diag') !== '1') return;
   if (!diag.active && confirm(t('diag.ask'))) diag.start();
   q.delete('diag');
-  history.replaceState(null, '', location.pathname + (q.size ? `?${q}` : '') + location.hash);
+  history.replaceState(history.state, '', location.pathname + (q.size ? `?${q}` : '') + location.hash);
 }
 
 // ---------- Start ----------
