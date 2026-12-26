@@ -19,7 +19,7 @@ Ein rundenbasiertes Würfel-Abenteuer für eine Hand im Hochformat, voll offline
 ## 2. Randbedingungen
 
 - Die Grundsätze von `truegames-core` gelten: ab 13, kein Tracking, keine Fremd-Hosts, Schriften lokal, Deutsch und Englisch.
-- Das Spiel bindet eine feste Kernversion per Git-Tag ein: `"truegames-core": "github:byoernn/truegames-core#v0.6.1"`. Es nutzt `src/shared`, `src/client` (`LocalRoom`, `createDiag`) und im Worker `handleDiag` aus `src/server/worker.js`.
+- Das Spiel bindet eine feste Kernversion per Git-Tag ein: `"truegames-core": "github:byoernn/truegames-core#v0.13.0"`. Es nutzt `src/shared`, `src/client` (`LocalRoom`, `createDiag`) und im Worker `handleDiag` aus `src/server/worker.js`.
 - Kein Build-Schritt, ES-Module direkt im Browser, wie Käsekästchen (dort Entscheidung K6).
 - Katalog: eigener Host, Kuratierung nach `truegames-catalog/CONTRIBUTING.md`.
 - Unabhängig von der TrueGames-App. Das Spiel läuft im normalen Browser.
@@ -179,7 +179,8 @@ Die Inhalte laden als JSON-Module (`import … with { type: 'json' }`). Der Brow
 - Diagnose: `createDiag()` aus dem Kern, standardmäßig aus. Schalter auf der Info-Seite oder `?diag=1`. Solange sie läuft, zeigt das Spiel oben ein Band mit der Lauf-ID, „Datei speichern“ und „Beenden“. Das Spiel gibt an `diag.log()` keine Spielstände, Eingaben oder Namen weiter.
 - Ab 13: keine Namen anderer Personen, kein Austausch. Der Name der Figur bleibt auf dem Gerät und erscheint nur im eigenen Tagesbericht.
 - Touch und Barrierefreiheit: [spiel.md](spiel.md), Kapitel 10.
-- Zurück-Taste: `src/ui/back.js`, Kopie aus `truegames-core/templates/back.js` (Kern, Kapitel 8.12). Ansichten wechseln nur über `nav.go()` oder `go()`, nie über `location.hash = …`. Test: `test/e2e/back.mjs`.
+- Zurück-Taste: `createNavigation()` aus dem Kern (Kapitel 8.12). Ansichten wechseln nur über `nav.go()` oder `go()`, nie über `location.hash = …`. Fenster mit der Klasse `overlay` liegen auch im Verlauf, „Zurück“ schließt sie. Test: `test/e2e/back.mjs`.
+- Spielstand als Datei: `saveFile()` und `openFile()` aus dem Kern, damit es auch in der TrueGames-App geht.
 - Speichern und Fortschritt für die TrueGames-App: [spiel.md](spiel.md), Kapitel 11.
 - Regelversionen: Der Schnappschuss nennt die Regelversion. Wenn ein Update die Regeln ändert, läuft ein alter Streifzug mit dem alten Regelmodul zu Ende, solange es im Spiel liegt. Sonst endet er mit dem Hinweis „Nach dem Update neu begonnen“.
 

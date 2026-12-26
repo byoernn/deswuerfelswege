@@ -16,13 +16,19 @@ const reload = (page) => page.reload();
 const place = (page) => page.click('.place:has-text("Die Schenke")');
 const play = (page) => page.click('button:has-text("Los geht")');
 const RUN = '#/zug/weg';
+const story = async (page) => { while (await page.locator('.overlay.story').count()) { await page.click('.overlay.story .btn.primary'); await page.waitForTimeout(200); } };
+const shut1 = async (page) => { const n = await page.textContent('.overlay.story'); await page.goBack(); await page.waitForFunction((x) => document.querySelector('.overlay.story')?.textContent !== x, n); }; // „Zurück“ blättert die Geschichte weiter
+const menu = (page) => page.evaluate(() => document.querySelector('button.iconbtn[aria-label="Lager"]').click()); // ein Hinweis kann den Knopf verdecken
+const shut = async (page) => { await page.goBack(); await page.waitForSelector('.overlay', { state: 'detached' }); };
 const FLOWS = [
-  ['Info → Menü → Streifzug → Menü', '', [[link('#/info'), '#/info', 1], [link('#/'), '#/', 0], [link('#/karte'), '#/karte', 1], [place, '#/aufbruch', 2], [play, RUN, 1], [back, '#/', 0]]],
+  ['Info → Menü → Streifzug → Menü', '', [[link('#/info'), '#/info', 1], [link('#/'), '#/', 0], [link('#/karte'), '#/karte', 1], [place, '#/aufbruch', 2], [play, RUN, 2], [shut1, RUN, null], [story, RUN, 1], [back, '#/', 0]]],
   ['Aufbruch, zweimal zurück', '', [[link('#/karte'), '#/karte', 1], [place, '#/aufbruch', 2], [back, '#/karte', 1], [back, '#/', 0]]],
   ['Aufbruch → Knopf „Zurück“', '', [[link('#/karte'), '#/karte', 1], [place, '#/aufbruch', 2], [link('#/'), '#/', 0]]],
   ['Neuladen im Logbuch', '', [[link('#/logbuch'), '#/logbuch', 1], [reload, '#/logbuch', 1], [link('#/'), '#/', 0]]],
   ['Direktlink „Tag“', '#/tag', [[back, '#/', 0]]],
-  ['Streifzug neu geladen', '', [[link('#/karte'), '#/karte', 1], [place, '#/aufbruch', 2], [play, RUN, 1], [reload, RUN, 1], [back, '#/', 0]]],
+  ['Streifzug neu geladen', '', [[link('#/karte'), '#/karte', 1], [place, '#/aufbruch', 2], [play, RUN, 2], [shut1, RUN, null], [story, RUN, 1], [reload, RUN, 1], [back, '#/', 0]]],
+  ['Fenster im Streifzug', '', [[link('#/karte'), '#/karte', 1], [place, '#/aufbruch', 2], [play, RUN, 2], [shut1, RUN, null], [story, RUN, 1], [menu, RUN, 2], [shut, RUN, 1], [menu, RUN, 2], [(page) => page.click('.overlay .btn.primary'), RUN, 1], [back, '#/', 0]]],
+  ['Adresse gewechselt, Fenster offen', '', [[link('#/karte'), '#/karte', 1], [place, '#/aufbruch', 2], [play, RUN, 2], [async (page) => { await page.goto(base + '#/info'); await page.waitForSelector('.info'); }, '#/info', 1]]],
 ];
 let failed = false;
 try {

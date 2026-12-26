@@ -1,5 +1,11 @@
 # Änderungen
 
+## 0.8.0 – 26.12.2026
+
+- Zurück-Taste des Handys: Sie schließt jetzt zuerst ein offenes Fenster, zum Beispiel Menü, Würfelsatz oder Geschichte. Danach führt sie eine Ebene höher.
+- Spielstand speichern und laden geht jetzt auch in der TrueGames-App. Nach dem Speichern erscheint eine Meldung.
+- Kern auf truegames-core 0.13.0 angehoben.
+
 ## 0.7.13 – 26.12.2026
 
 - Zurück-Taste des Handys: Sie führt von jeder Seite eine Ebene höher. Auf der Startseite landet sie nicht mehr auf einer alten Seite. In der TrueGames-App erscheint dort „Weiterspielen oder beenden“.

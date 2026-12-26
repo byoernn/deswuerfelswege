@@ -594,6 +594,8 @@
   "info.save.text": "Your progress lives only on this device. You can save it as a file and load it on another device.",
   "info.export": "Save as file",
   "info.import": "Load file",
+  "info.exported": "File saved.",
+  "info.exportBad": "Saving did not work.",
   "info.importBad": "This file is not a Des Würfels Wege save.",
   "info.privacy": "Privacy",
   "info.privacy.text": "The game runs entirely on your device. It uses no cookies, no ads and no analytics. Your progress is stored in your browser. It only sends data if you turn on diagnostics.",

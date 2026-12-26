@@ -2,7 +2,7 @@
 // Ein Streifzug ist eine lokale Partie über den TrueGames-Kern (LocalRoom, 1 Sitz „Hier“).
 // Der Bildschirm im Streifzug folgt der Phase des Stands: Weg, Kampf, Beute, Werkbank, Ereignis, Ende.
 import { t, setCatalog, pickLang, currentLang } from '../i18n/i18n.js';
-import { createCore, createDiag } from '../../vendor/truegames-core/client/index.js';
+import { createCore, createDiag, createNavigation, openFile, saveFile } from '../../vendor/truegames-core/client/index.js';
 import plugin from '../plugin/index.js';
 import {
   contentOf, chapterOf, placeError, trickError, enemyAt, threatAt, roleTricks, nextChoices, pips, trickCost, eventOptionError,
@@ -12,7 +12,6 @@ import { pip, enemy as enemyArt, die as dieArt, icon, storeroom } from './art.js
 import * as scenes from './scenes.js';
 const { sectionScene, eventScene, portrait, backdrop, endScene } = scenes;
 import { store } from './store.js';
-import { createBack } from './back.js';
 import { stampAchievements, writeProgress } from './progress.js';
 import { play, unlock, setSoundEnabled } from './sound.js';
 import { dailySeed, dailyPlan, todayUTC } from '../rules/daily.js';
@@ -147,7 +146,23 @@ async function loadLang(code) {
 }
 
 // Zurück-Taste: Verlauf vom Startbildschirm zur aktuellen Ansicht
-const nav = createBack({ parent: (hash) => (hash === '#/aufbruch' ? '#/karte' : '#/') });
+const nav = createNavigation({ parent: (hash) => (hash === '#/aufbruch' ? '#/karte' : '#/') });
+// Fenster über einer Ansicht liegen auch im Verlauf: „Zurück“ schließt das oberste.
+{
+  const open = document.getElementsByClassName('overlay');
+  const check = nav.watch(app, {
+    isOpen: () => open.length > 0,
+    onBack: () => {
+      if (ui.joker) ui.joker = null;
+      else if (ui.dieInfo != null) ui.dieInfo = null;
+      else if (ui.showSet) ui.showSet = false;
+      else if (ui.menu) ui.menu = false;
+      else ui.stories.shift();
+      if (location.hash.startsWith('#/zug')) renderRun(); // sonst zeichnet gleich die neue Ansicht
+    },
+  });
+  new MutationObserver(check).observe(app, { childList: true, subtree: true });
+}
 
 function go(hash) {
   if (location.hash === hash) render();
@@ -195,7 +210,7 @@ function focusScreen(key) {
 function renderRun() {
   const s = room.state;
   const want = ROUTE[s.phase] || '#/zug/weg';
-  if (location.hash !== want) history.replaceState(history.state, '', want);
+  if (location.hash !== want) { history.replaceState(history.state, '', want); nav.sync(); }
   document.body.classList.toggle('in-fight', want === '#/zug/kampf');
   const screen = { map: renderMap, reward: renderReward, bench: renderBench, event: renderEvent, fight: renderFight }[s.phase] || renderEnd;
   screen();
@@ -745,20 +760,20 @@ function toggle(key, label) {
     t(label), ': ', t(on ? 'info.on' : 'info.off'));
 }
 
-function exportSave() {
+async function exportSave() {
   const data = { kind: BACKUP_KIND, v: 1, data: store.dump() };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
-  const a = h('a', { href: url, download: `deswuerfelswege-${todayUTC()}.json` });
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const msg = (key) => { const el = document.getElementById('infomsg'); if (el) el.textContent = key ? t(key) : ''; };
+  // saveFile() aus dem Kern: In der TrueGames-App gehen Blob-Downloads nicht
+  const how = await saveFile({ name: `deswuerfelswege-${todayUTC()}.json`, mime: 'application/json', data: JSON.stringify(data) }).catch(() => 'error');
+  msg({ saved: 'info.exported', download: 'info.exported', sent: 'info.exported', shared: 'info.exported', cancelled: '' }[how] ?? 'info.exportBad');
 }
 
-async function importSave(file) {
+async function importSave() {
+  const file = await openFile({ accept: 'application/json,.json', as: 'text' });
+  if (!file) return;
   const msg = document.getElementById('infomsg');
   try {
-    const obj = JSON.parse(await file.text());
+    const obj = JSON.parse(file.data);
     if (obj?.kind !== BACKUP_KIND || obj.v !== 1 || typeof obj.data !== 'object') throw new Error('kind');
     store.clear();
     for (const [k, v] of Object.entries(obj.data)) if (/^[a-z]+$/i.test(k)) store.set(k, v);
@@ -771,7 +786,6 @@ async function importSave(file) {
 
 function renderInfo() {
   const sel = (code, label) => h('button', { class: `btn small${currentLang() === code ? ' on' : ''}`, 'aria-pressed': String(currentLang() === code), onclick: () => setLang(code) }, label);
-  const file = h('input', { type: 'file', accept: 'application/json,.json', class: 'sr-only', id: 'importfile', onchange: (ev) => ev.target.files[0] && importSave(ev.target.files[0]) });
   app.replaceChildren(h('div', { class: 'page info' },
     h('h1', {}, t('info.title')),
     h('h2', {}, t('info.lang')),
@@ -784,7 +798,7 @@ function renderInfo() {
     h('p', {}, t('info.save.text')),
     h('div', { class: 'row' },
       h('button', { class: 'btn small', onclick: exportSave }, t('info.export')),
-      h('label', { class: 'btn small', for: 'importfile' }, t('info.import')), file),
+      h('button', { class: 'btn small', onclick: importSave }, t('info.import'))),
     h('p', { class: 'tag', id: 'infomsg', 'aria-live': 'polite' }),
     h('h2', {}, t('info.privacy')),
     h('p', {}, t('info.privacy.text')),
