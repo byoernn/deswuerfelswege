@@ -660,3 +660,30 @@ body.diag-on .run { min-height: calc(100dvh - var(--diag-h)); }
 }
 
 h1[tabindex="-1"]:focus { outline: none; }
+
+/* Erklärkarten im Kampf (langes Drücken) */
+.fight { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.overlay:has(> .card.info) { grid-template-rows: minmax(0, 1fr); }
+/* Kopf und Knopf bleiben stehen, nur der Text dazwischen scrollt. */
+.card.info { max-height: 100%; grid-template-rows: auto minmax(0, 1fr) auto; }
+.info-body { padding: 0 4px; overflow-y: auto; display: grid; gap: 10px; align-content: start; }
+@media (orientation: landscape) and (max-height: 500px) { .card.info { width: min(620px, 100%); padding: 10px 20px; gap: 6px; } .card.info .now { grid-template-columns: auto 1fr; align-items: center; } .card.info .btn { min-height: 44px; } .info-body { gap: 4px; } .medal { width: 64px; height: 64px; } .medal .icon { width: 46px; height: 46px; } }
+.card.info h3 { margin: 4px 0 0; font-size: .95rem; color: var(--gold); text-align: left; }
+.card.info .now { display: grid; gap: 8px; justify-items: start; text-align: left; line-height: 1.35; }
+.card.info .now .intent { position: static; transform: none; animation: none; }
+.card.info .pattern { text-align: left; line-height: 1.4; font-size: .9rem; }
+.card.info .intents { margin: 0; text-align: left; font-size: .9rem; display: grid; gap: 8px; line-height: 1.3; }
+
+/* Erfolge */
+.achievements { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; text-align: left; line-height: 1.35; }
+.achievements li { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: center; color: var(--muted); }
+.achievements .icon { width: 24px; height: 24px; }
+.achievements li.done, .achievements li.done .icon { color: var(--gold); }
+.achievements small { color: var(--muted); }
+.achievements .record { margin-left: 8px; padding: 1px 8px; border-radius: 10px; background: var(--gold); color: #2a1a08; font-size: .8rem; font-weight: 800; }
+.abar { display: block; height: 6px; margin-top: 4px; border-radius: 3px; background: #3a2616; overflow: hidden; }
+.abar i { display: block; height: 100%; background: var(--gold); }
+.fresh-count { margin: 6px 0 0; }
+.over-screen .fresh-count .record { margin: 0; }
+.over-screen .fresh { width: fit-content; max-width: 100%; margin: 14px auto 0; padding: 10px 16px; border: 2px solid var(--gold); border-radius: 16px; background: #3a2616; }
+@media (orientation: landscape) and (max-height: 500px) { .over-screen .fresh { margin-left: 51%; } }

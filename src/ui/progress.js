@@ -26,17 +26,31 @@ export function reached(a, p, c) {
   }
 }
 
-/** Neu erreichte Erfolge mit Zeitpunkt ins Profil schreiben. Liefert true, wenn sich etwas geändert hat. */
+/** Zwischenstand { n, total } für Erfolge, die zählen, sonst null. */
+export function progressOf(a, p, c) {
+  const of = (n, total) => ({ n: Math.min(n, total), total });
+  switch (a.type) {
+    case 'allRolesWon': return of(c.roles.filter((r) => (p.roleWins?.[r.id] || 0) > 0).length, c.roles.length);
+    case 'keepsakes': return a.n > 1 ? of(Object.keys(p.keepsakes || {}).length, a.n) : null;
+    case 'dailyWon': return a.n > 1 ? of(p.dailyWon || 0, a.n) : null;
+    case 'seenEnemies': return of(c.enemies.filter((e) => p.seen?.enemies?.[e.id]).length, c.enemies.length);
+    case 'seenRelics': return of(c.relics.filter((r) => p.seen?.relics?.[r.id]).length, c.relics.length);
+    case 'runs': return of(p.runs || 0, a.n);
+    default: return null;
+  }
+}
+
+/** Neu erreichte Erfolge mit Zeitpunkt ins Profil schreiben. Liefert ihre Kennungen. */
 export function stampAchievements(p, c, now = new Date()) {
-  let changed = false;
+  const fresh = [];
   p.achieved ||= {};
   for (const a of c.achievements) {
     if (!p.achieved[a.id] && reached(a, p, c)) {
       p.achieved[a.id] = now.toISOString().replace(/\.\d{3}Z$/, 'Z');
-      changed = true;
+      fresh.push(a.id);
     }
   }
-  return changed;
+  return fresh;
 }
 
 /** Datei im Format v1 aus dem Profil. */

@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.13.0 – 28.12.2026
+
+- Das Logbuch zeigt alle 18 Erfolge: erreichte mit Datum, offene mit Zwischenstand.
+- Am Ende eines Streifzugs stehen die neu erreichten Erfolge.
+- Langes Drücken auf einen Kniff, ein Feld oder einen Gegner öffnet eine Karte mit der Erklärung. Auf der Tastatur geht das mit I.
+- Reicht der Beutel für einen Kniff nicht, nennt der Hinweis das lange Drücken.
+- Vor jedem Release laufen jetzt der Build und alle Regel-Tests.
+
 ## 0.12.0 – 28.12.2026
 
 - Neue Absicht „Hieb“: Er trifft nur einzelne Spalten. Punkte am Zeichen und rote Bahnen zeigen, welche.

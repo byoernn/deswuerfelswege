@@ -30,6 +30,7 @@ export function cleanProfile(raw) {
     roleWins: pickBy(p.roleWins, isNum),
     keepsakes: pickBy(p.keepsakes, isNum),
     achieved: pickBy(p.achieved, (v) => typeof v === 'string'),
+    fresh: strings(p.fresh),
     seen: { ...seen, enemies: pickBy(seen.enemies, isNum), faces: pickBy(seen.faces, isNum), relics: pickBy(seen.relics, isNum) },
   };
 }

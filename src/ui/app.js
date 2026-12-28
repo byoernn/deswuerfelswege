@@ -15,7 +15,7 @@ import { store } from './store.js';
 import { h, raw, patch } from './dom.js';
 import { playEvents, isPlaying, skip, stopFx, places, keepFleeing, settle, rollDice, pulseField } from './fightfx.js';
 import { BACKUP_KIND, BACKUP_VERSION, cleanProfile, cleanSettings, cleanTips, cleanSetout, cleanDaily, looksLikeRun, soundState, parseBackup } from './savegame.js';
-import { stampAchievements, writeProgress } from './progress.js';
+import { stampAchievements, progressOf, writeProgress } from './progress.js';
 import { play, unlock, setSoundEnabled } from './sound.js';
 import { dailySeed, dailyPlan, todayUTC } from '../rules/daily.js';
 
@@ -129,6 +129,7 @@ const nav = createNavigation({ parent: (hash) => (hash === '#/aufbruch' ? '#/kar
     onBack: () => {
       if (ui.joker) ui.joker = null;
       else if (ui.dieInfo != null) ui.dieInfo = null;
+      else if (ui.info) ui.info = null;
       else if (ui.showSet) ui.showSet = false;
       else if (ui.menu) ui.menu = false;
       else ui.stories.shift();
@@ -225,7 +226,7 @@ function tips() {
 /** Nächster Hinweis zum Stand, oder null. Jeder Hinweis erscheint einmal. */
 function tipFor(s) {
   const tp = tips();
-  if (!tp.on || ui.menu || ui.showSet || ui.joker || ui.dieInfo != null) return null;
+  if (!tp.on || ui.menu || ui.showSet || ui.joker || ui.info || ui.dieInfo != null) return null;
   const want = (id) => (tp.seen.includes(id) ? null : id);
   const f = s.fight;
   if (s.phase === 'map') return want('map');
@@ -317,7 +318,8 @@ function recordResult() {
 
 /** Profil sichern, neue Erfolge stempeln, Kopie für die TrueGames-App schreiben. */
 function saveProfile(p) {
-  stampAchievements(p, STORY);
+  // `fresh`: seit dem letzten Aufbruch erreicht. Das Ende und das Logbuch heben sie hervor.
+  p.fresh.push(...stampAchievements(p, STORY));
   store.set('profile', p);
   writeProgress(p, STORY);
 }
@@ -346,7 +348,7 @@ function track(s, events) {
 function attach(r) {
   room?.close();
   room = r;
-  Object.assign(ui, { sel: null, targeting: null, msg: '', menu: false, showSet: false, pickFace: null, benchSel: [], joker: null, dieInfo: null });
+  Object.assign(ui, { sel: null, targeting: null, msg: '', menu: false, showSet: false, pickFace: null, benchSel: [], joker: null, dieInfo: null, info: null });
   room.on('moved', onMoved);
   room.on('undone', () => {
     ui.sel = null;
@@ -362,6 +364,8 @@ function attach(r) {
 
 async function startRun(daily = null) {
   store.remove('run');
+  const old = profile();
+  if (old.fresh.length) saveProfile({ ...old, fresh: [] });
   if (!daily) store.set('setout', setout);
   const options = { ...(daily ? { daily } : { chapter: STORY.chapters[0].id, ...setout }), rules: RULES };
   attach(await core.createRoom({ options, seats: [{ kind: 'here', name: 'Pip' }] }));
@@ -707,6 +711,38 @@ function renderSetout() {
     h('a', { class: 'btn', href: '#/' }, t('setout.back'))));
 }
 
+/** Alle Erfolge: erreichte mit Datum, offene mit Zwischenstand. */
+function achievementList(p) {
+  const done = STORY.achievements.filter((a) => p.achieved[a.id]);
+  const row = (a) => {
+    const at = p.achieved[a.id];
+    const step = at ? null : progressOf(a, p, STORY);
+    const isFresh = p.fresh.includes(a.id);
+    return h('li', { class: at ? 'done' : null }, raw(icon(at ? 'crown' : 'lurk')),
+      h('span', {}, h('b', {}, t(`achievement.${a.id}`)), isFresh ? h('span', { class: 'record' }, t('achievements.new')) : null, h('br', {}),
+        h('small', {}, at ? t('achievements.done', { date: dayText(at) }) : t('achievements.open'), step ? ` · ${t('logbook.count', step)}` : ''),
+        step ? h('span', { class: 'abar', 'aria-hidden': 'true' }, h('i', { style: `width:${Math.round(100 * step.n / step.total)}%` })) : null));
+  };
+  return [h('h2', {}, t('achievements.title'), ' ', h('small', {}, t('logbook.count', { n: done.length, total: STORY.achievements.length }))),
+    h('ul', { class: 'achievements' }, [...done, ...STORY.achievements.filter((a) => !p.achieved[a.id])].map(row))];
+}
+
+/** Zeitpunkt eines Erfolgs als Datum in der Zeitzone des Geräts. */
+function dayText(iso) {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(currentLang(), { day: 'numeric', month: 'numeric', year: 'numeric' }).format(d);
+}
+
+/** Erfolge aus diesem Streifzug: die Zahl steht über den Knöpfen, die Namen darunter. */
+const freshIds = () => profile().fresh.filter((id) => STORY.achievements.some((a) => a.id === id));
+function freshTitle() {
+  const n = freshIds().length;
+  return n ? t(n === 1 ? 'achievements.one' : 'achievements.many', { n }) : null;
+}
+function freshList() {
+  return h('ul', { class: 'achievements fresh' }, freshIds().map((id) => h('li', { class: 'done' }, raw(icon('crown')), h('b', {}, t(`achievement.${id}`)))));
+}
+
 function renderLogbook() {
   const p = profile();
   const section = (title, list, row) => {
@@ -728,6 +764,7 @@ function renderLogbook() {
       STORY.chapters.map((ch) => h('li', {}, h('b', {}, t(`chapter.${ch.id}`)), ': ', t('logbook.best', { n: p.best[ch.id] || 0 }),
         p.hardest[ch.id] != null ? ` · ${t('logbook.hardest', { n: p.hardest[ch.id] })}` : ''))),
     shelf(p),
+    achievementList(p),
     section(t('logbook.enemies'), STORY.enemies, (e) => ({
       known: !!p.seen.enemies[e.id], name: t(`enemy.${e.id}`), desc: `${e.guardian ? `${t('logbook.guardian')} · ` : ''}${e.hp} · ${pattern(e)}`,
       art: p.seen.enemies[e.id] ? h('span', { class: 'lb-art' }, raw(enemyArt(e.id, e.width))) : null,
@@ -1185,6 +1222,7 @@ function renderEnd() {
   const won = s.phase === 'won';
   const key = { won: 'over.won', lost: 'over.lost', abandoned: 'over.abandoned' }[s.phase];
   const home = () => { room.close(); room = null; };
+  const fresh = freshTitle();
   app.replaceChildren(h('div', { class: `start over-screen ${s.phase}` },
     s.phase === 'abandoned' ? h('div', { class: 'hero small' }, raw(pip())) : h('div', { class: 'scene-wrap' }, raw(endScene(s.phase, s.role))),
     won ? h('div', { class: 'confetti', 'aria-hidden': 'true' }, Array.from({ length: 24 }, () => h('i', {}))) : null,
@@ -1193,11 +1231,13 @@ function renderEnd() {
     trophy(s),
     h('p', { class: 'score' }, t('over.score', { n: s.score }), won && ui.record && !s.practice ? h('span', { class: 'record' }, t('over.record')) : null),
     h('p', { class: 'tag' }, t('over.stats', { nodes: s.nodes, guardians: s.guardians, turns: s.turns })),
+    fresh ? h('p', { class: 'fresh-count' }, h('span', { class: 'record' }, fresh)) : null,
     h('div', { class: 'menu' },
       s.daily
         ? h('button', { class: 'btn primary', onclick: () => { home(); go('#/tag'); } }, t('daily.back'))
         : h('button', { class: 'btn primary', onclick: () => startRun() }, t('over.again')),
       h('button', { class: 'btn', onclick: () => { home(); go('#/'); } }, t('over.home'))),
+    fresh ? freshList() : null,
     s.phase !== 'abandoned' ? h('p', { class: 'intro' }, t(won ? `over.won.text.${s.chapter}` : `${key}.text`)) : null,
     s.daily ? dailyReport(s.daily.date) : null,
     setGrid(s.set),
@@ -1214,7 +1254,7 @@ function intentChip(e) {
   const value = n != null ? n * (twice ? 2 : 1) : null;
   const where = k === 'swipe' ? ` ${e.intent.cols.map((i) => t(`col.${e.col + i}`)).join(', ')}.` : '';
   const label = `${t(`intent.${k}`)}${value != null ? ` ${value}` : ''}. ${t(`intent.desc.${k}`)}${where}${twice ? ` ${t('intent.lurking')}.` : ''}`;
-  return h('div', { class: `intent k-${k}${e.lurk ? ' lurking' : ''}`, role: 'img', 'aria-label': label, title: label },
+  return h('div', { class: `intent k-${k}${e.lurk ? ' lurking' : ''}`, role: 'img', 'aria-label': label },
     raw(icon(k)), value != null ? h('b', {}, String(value)) : null,
     k === 'swipe' ? h('span', { class: 'hitcols' }, Array.from({ length: e.w }, (_, i) => h('i', { class: e.intent.cols.includes(i) ? 'on' : null }))) : null,
     twice ? h('span', { class: 'twice' }, raw(icon('lurk'))) : null);
@@ -1251,7 +1291,7 @@ function renderArena(s, c, f) {
     cells.push(h('div', { class: 'pipslot', 'data-col': col, style: `grid-column:${col + 1};grid-row:2` }, f.col === col ? raw(pip(s.role, { up: true })) : null));
   }
   for (const e of f.enemies) {
-    cells.push(h('div', { key: `foe:${e.uid}`, 'data-uid': e.uid, class: `foe w${e.w}`, style: `grid-column:${e.col + 1} / span ${e.w};grid-row:1` },
+    cells.push(h('div', { key: `foe:${e.uid}`, 'data-uid': e.uid, 'data-info': `foe:${e.uid}`, class: `foe w${e.w}`, style: `grid-column:${e.col + 1} / span ${e.w};grid-row:1` },
       intentChip(e),
       h('button', {
         class: 'enemy',
@@ -1299,7 +1339,7 @@ function renderTray(f) {
 }
 
 function fieldButton(name, iconName, extra = null) {
-  return h('button', { class: `field f-${name}`, 'data-f': name, onclick: (ev) => onFieldTap(ev.currentTarget) },
+  return h('button', { class: `field f-${name}`, 'data-f': name, 'data-info': `field:${name}`, onclick: (ev) => onFieldTap(ev.currentTarget) },
     raw(icon(iconName)), h('span', { class: 'fname' }, t(`field.${name}`)), extra);
 }
 
@@ -1307,7 +1347,7 @@ function renderFields(s, c, f) {
   const movs = [];
   for (let col = 0; col < c.story.columns; col++) {
     movs.push(h('button', {
-      class: `field f-mov${col === f.col ? ' here' : ''}`, 'data-f': 'mov', 'data-to': col,
+      class: `field f-mov${col === f.col ? ' here' : ''}`, 'data-f': 'mov', 'data-to': col, 'data-info': 'field:mov',
       // Der vorgelesene Name beginnt mit dem sichtbaren Text (WCAG 2.5.3).
       'aria-label': `${col === f.col ? t('mov.here') : t(`col.${col}`)}: ${t('field.mov')}`,
       disabled: col === f.col,
@@ -1329,7 +1369,7 @@ function renderTricks(s, f) {
     const ok = !err || (err === 'no_target' && tr.effect.target === 'column' && f.pouch >= cost && f.enemies.length > 0);
     return h('button', {
       class: `trick${ok ? ' ready' : ''}${ui.targeting === tr.id ? ' active' : ''}`,
-      title: t(`trick.${tr.id}.desc`),
+      'data-info': `trick:${tr.id}`,
       onclick: () => onTrick(tr, err, cost),
     }, h('b', {}, t(`trick.${tr.id}`)), h('span', { class: 'cost' }, raw(icon('pouch')), String(cost)),
     // Name = sichtbarer Text plus Beschreibung (WCAG 2.5.3)
@@ -1392,6 +1432,7 @@ function renderFight() {
     renderEndButton(),
     jokerOverlay(),
     dieInfoOverlay(),
+    infoOverlay(s, c, f),
     menuOverlay(),
     story || tipBox(s));
   // Der Kampf bleibt stehen und gleicht sich an. Nur beim Betreten entsteht er neu.
@@ -1438,6 +1479,82 @@ function dieInfoOverlay() {
       h('div', { class: 'setgrid' }, h('div', { class: 'setrow' }, h('span', { class: 'setlabel' }, String(i + 1)), room.state.set[i].map((f) => faceTile(f)))),
       h('ul', { class: 'facelist' }, [...new Set(room.state.set[i].map((f) => f.k))].map((k) => h('li', {}, h('b', {}, t(`face.${k}`)), ' ', t(`face.${k}.desc`)))),
       h('button', { class: 'btn primary', autofocus: true, onclick: close }, t('map.close'))));
+}
+
+// ---------- Erklärkarten ----------
+
+function openInfo(el) {
+  const [kind, id] = el.dataset.info.split(':');
+  ui.info = { kind, id };
+  renderFight();
+}
+
+function closeInfo() {
+  ui.info = null;
+  renderFight();
+}
+
+/** Karte zu Kniff, Feld oder Gegner. Langes Drücken öffnet sie, auf der Tastatur I. */
+function infoOverlay(s, c, f) {
+  if (!ui.info) return null;
+  const { kind, id } = ui.info;
+  let title;
+  let body;
+  if (kind === 'trick') {
+    const tr = roleTricks(s).find((x) => x.id === id);
+    title = t(`trick.${id}`);
+    body = [h('p', {}, t(`trick.${id}.desc`)), h('p', { class: 'tag' }, t('info.cost', { n: trickCost(c, s, tr), have: f.pouch, max: f.pouchMax }))];
+  } else if (kind === 'field') {
+    title = t(`field.${id}`);
+    body = [h('p', {}, t(`info.${id}`, { max: f.pouchMax }))];
+  } else {
+    const e = f.enemies.find((x) => String(x.uid) === id);
+    if (!e) return null;
+    const def = c.enemies.find((x) => x.id === e.id);
+    title = enemyName(e.id);
+    const rest = [...new Set(def.pattern.map((p) => p.k))].filter((k) => k !== e.intent.k);
+    body = [
+      h('p', { class: 'tag' }, t('info.hp', { hp: e.hp, max: e.max }), e.block > 0 ? ` · ${t('field.def')} ${e.block}` : ''),
+      h('h3', {}, t('info.now')),
+      h('div', { class: 'now' }, intentChip(e), h('p', {}, h('b', {}, t(`intent.${e.intent.k}`)), ' ', t(`intent.desc.${e.intent.k}`))),
+      h('h3', {}, t('info.pattern')),
+      h('p', { class: 'pattern' }, def.pattern.map((p) => intentText(p, def, e.scale)).join(' → ')),
+      rest.length ? h('ul', { class: 'intents' }, rest.map((k) => h('li', {}, raw(icon(k)), h('span', {}, h('b', {}, t(`intent.${k}`)), ' ', t(`intent.desc.${k}`))))) : null];
+  }
+  return h('div', { class: 'overlay', key: 'info', onclick: (ev) => { if (ev.target === ev.currentTarget) closeInfo(); } },
+    h('div', { class: 'card info', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+      h('h2', {}, title), h('div', { class: 'info-body' }, body), h('button', { class: 'btn primary', autofocus: true, onclick: closeInfo }, t('map.close'))));
+}
+
+// Langes Drücken auf alles mit `data-info`. Der Klick beim Loslassen löst danach nichts aus.
+{
+  let timer = null;
+  let start = null;
+  let held = false;
+  const stop = () => { clearTimeout(timer); timer = null; };
+  document.addEventListener('pointerdown', (ev) => {
+    stop();
+    held = false;
+    const el = ev.target.closest?.('[data-info]');
+    if (!el || ev.button > 0 || !ev.isPrimary || isPlaying()) return;
+    start = { x: ev.clientX, y: ev.clientY };
+    timer = setTimeout(() => {
+      timer = null;
+      if (!el.isConnected || isPlaying() || room?.state.phase !== 'fight') return;
+      held = true;
+      vibrate();
+      openInfo(el);
+    }, 500);
+  });
+  document.addEventListener('pointermove', (ev) => { if (timer && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 10) stop(); });
+  for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, stop);
+  document.addEventListener('contextmenu', (ev) => { if (timer || held) ev.preventDefault(); });
+  document.addEventListener('click', (ev) => {
+    if (!held || ev.detail === 0) return;
+    held = false;
+    ev.preventDefault();
+    ev.stopPropagation();
+  }, true);
 }
 
 function jokerOverlay() {
@@ -1571,13 +1688,13 @@ function onTrick(tr, err, cost) {
     return;
   }
   if (tr.effect.target === 'column') {
-    if (room.state.fight.pouch < cost) return setMsg(errText('pouch_low'));
+    if (room.state.fight.pouch < cost) return setMsg(`${errText('pouch_low')} ${t('info.hold')}`);
     ui.sel = null;
     ui.targeting = tr.id;
     renderFight();
     return;
   }
-  if (err) return setMsg(errText(err));
+  if (err) return setMsg(err === 'pouch_low' ? `${errText(err)} ${t('info.hold')}` : errText(err));
   act({ k: 'trick', t: tr.id });
 }
 
@@ -1592,6 +1709,7 @@ document.addEventListener('keydown', (ev) => {
   const f = room.state.fight;
   if (!f || room.state.phase !== 'fight' || ui.menu || ui.joker || ui.stories.length) return;
   if (ui.dieInfo != null) { if (ev.key === 'Escape') { ui.dieInfo = null; renderFight(); } return; }
+  if (ui.info) { if (ev.key === 'Escape') closeInfo(); return; }
   const key = ev.key.toLowerCase();
   if (/^[1-5]$/.test(key)) {
     const i = Number(key) - 1;
@@ -1604,6 +1722,8 @@ document.addEventListener('keydown', (ev) => {
     ev.preventDefault();
     return placeMove({ k: 'place', d: ui.sel, f: 'mov', to: f.col + (key === 'arrowleft' ? -1 : 1) });
   }
+  const about = document.activeElement?.closest('[data-info]');
+  if (key === 'i' && about) return openInfo(about);
   if (key === 'i' && ui.sel !== null) { ui.dieInfo = ui.sel; return renderFight(); }
   if (key === 'r') return act({ k: 'reroll' });
   if (key === 'z') return room.undo();
@@ -1640,7 +1760,12 @@ window.addEventListener('hashchange', render);
 for (const type of ['pointerdown', 'keydown']) document.addEventListener(type, unlock, { once: true, capture: true });
 document.addEventListener('click', (ev) => { if (ev.target.closest?.('a.btn, .page button.btn')) play('click'); });
 applySettings();
-saveProfile(profile());
+{
+  // Beim Laden nur nachtragen: Was früher erreicht wurde, ist nicht neu.
+  const p = profile();
+  stampAchievements(p, STORY);
+  saveProfile(p);
+}
 // Offline-Betrieb: Service Worker nur über https oder auf localhost (Browser-Regel).
 if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
 await loadLang(pickLang(store.get('lang', null), navigator.languages || []));

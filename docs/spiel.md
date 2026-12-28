@@ -449,7 +449,7 @@ Das Spiel ist eine Seite mit Hash-Routen, wie Käsekästchen.
 - **Vorschau:** Über einem Feld zeigt das Spiel das Ergebnis, zum Beispiel „Katze 14 → 8“. Ein Feld, das den Würfel nicht annimmt, ist grau.
 - **Abbrechen:** Loslassen außerhalb der Felder legt den Würfel zurück in die Schale.
 - **Tippen als Alternative:** Würfel antippen, dann Feld antippen. Das geht ohne Ziehen und mit Schalterbedienung.
-- **Langes Drücken (0,5 s):** auf Würfel zeigt 6 Seiten, auf Gegner zeigt Muster und Werte, auf Feld zeigt die Regel.
+- **Langes Drücken (0,5 s):** auf Würfel zeigt 6 Seiten, auf Gegner nächste Absicht und Muster mit Erklärung, auf Feld die Regel, auf Kniff Wirkung und Kosten. Auf der Tastatur öffnet I dieselbe Karte für das Element mit Fokus. Das Loslassen löst nichts aus.
 - **Zug beenden:** Wenn noch Würfel in der Schale liegen, musst du den Knopf 0,4 s halten. So endet kein Zug aus Versehen.
 - **Rückgängig:** Im normalen Streifzug und in der Übung den letzten abgelegten Würfel zurücknehmen, solange du in diesem Zug nicht neu gewürfelt hast. Nicht im täglichen Streifzug.
 
@@ -513,6 +513,8 @@ Das Spiel schreibt `localStorage['truegames.progress']` im Format v1 nach `trueg
 | `dailyWon` | Tägliche Siege |
 | `tage` | Tägliche Streifzüge / Daily runs |
 | `beste_punkte` | Beste Punkte / Best score |
+
+Das Logbuch zeigt alle Erfolge (ab 0.13.0): erreichte mit Datum, offene mit Zwischenstand. Das Ende nennt die Erfolge aus diesem Streifzug. Das Profil merkt sie sich in `fresh`, bis der nächste Streifzug beginnt.
 
 Streifzüge im Modus Übung zählen für keinen Erfolg und keine Zahl. Neue Kapitel bringen neue Erfolge erst mit, wenn sie im Spiel sind.
 

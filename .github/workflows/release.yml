@@ -41,6 +41,11 @@ jobs:
         with:
           node-version: 22
 
+      # release:check enthält die Tests, sie brauchen den Kern aus package-lock.json.
+      - name: Abhängigkeiten installieren
+        if: steps.v.outputs.skip != 'true' && hashFiles('package-lock.json') != ''
+        run: npm ci --ignore-scripts
+
       - name: Prüfen
         if: steps.v.outputs.skip != 'true' && hashFiles('package.json') != ''
         run: npm run release:check --if-present

@@ -1,7 +1,8 @@
 // Fortschritt für die TrueGames-App (M6): Format v1 nach truegames-catalog/docs/progress.md.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildProgress, stampAchievements, reached, ACHIEVEMENT_TYPES } from '../src/ui/progress.js';
+import { buildProgress, stampAchievements, reached, progressOf, ACHIEVEMENT_TYPES } from '../src/ui/progress.js';
+import { cleanProfile } from '../src/ui/savegame.js';
 import { STORIES } from '../src/content/index.js';
 
 const C = STORIES['kleiner-wurf'];
@@ -37,7 +38,7 @@ test('Erfolge sind gültige Inhalte', () => {
 
 test('Leeres Profil: alle Erfolge gesperrt, Datei gültig', () => {
   const p = { best: {}, hardest: {}, runs: 0, won: 0, keepsakes: {}, seen: { enemies: {}, faces: {}, relics: {} } };
-  assert.equal(stampAchievements(p, C), false);
+  assert.deepEqual(stampAchievements(p, C), []);
   const f = buildProgress(p, C);
   check(f);
   assert.ok(f.achievements.every((a) => a.unlockedAt === null));
@@ -47,13 +48,35 @@ test('Leeres Profil: alle Erfolge gesperrt, Datei gültig', () => {
 test('Erfolge werden einmal gestempelt und bleiben', () => {
   const p = { best: { schenke: 4200 }, hardest: { schenke: 3 }, runs: 5, won: 1, roleWins: { huscher: 1 }, keepsakes: { mausezahn: 1 }, dailyWon: 1, seen: { enemies: {}, faces: {}, relics: {} } };
   const t1 = new Date('2026-12-22T10:00:00.123Z');
-  assert.equal(stampAchievements(p, C, t1), true);
+  assert.deepEqual(stampAchievements(p, C, t1), ['schenke', 'sieg_huscher', 'stufe_3', 'erstes_andenken', 'tagessieg']);
   for (const id of ['schenke', 'sieg_huscher', 'stufe_3', 'erstes_andenken', 'tagessieg']) assert.equal(p.achieved[id], '2026-12-22T10:00:00Z', id);
   assert.equal(p.achieved.stufe_6, undefined);
-  assert.equal(stampAchievements(p, C, new Date('2027-01-01T00:00:00Z')), false);
+  assert.deepEqual(stampAchievements(p, C, new Date('2027-01-01T00:00:00Z')), []);
   const f = buildProgress(p, C, t1);
   check(f);
   assert.equal(f.stats.bestScore.value, 4200);
   assert.equal(f.stats.hardest.value, 3);
   assert.ok(reached({ type: 'allRolesWon' }, { roleWins: Object.fromEntries(C.roles.map((r) => [r.id, 1])) }, C));
+});
+
+test('Zwischenstand: voll genau dann, wenn der Erfolg erreicht ist', () => {
+  const all = (list) => Object.fromEntries(list.map((x) => [x.id, 1]));
+  const none = cleanProfile(null);
+  const full = cleanProfile({ runs: 80, dailyWon: 9, roleWins: all(C.roles), seen: { enemies: all(C.enemies), relics: all(C.relics) }, keepsakes: Object.fromEntries(C.enemies.filter((e) => e.keepsake).map((e) => [e.keepsake, 1])) });
+  let counted = 0;
+  for (const a of C.achievements) {
+    for (const p of [none, full]) {
+      const step = progressOf(a, p, C);
+      if (!step) continue;
+      counted++;
+      assert.ok(step.n >= 0 && step.n <= step.total, a.id);
+      assert.equal(step.n === step.total, reached(a, p, C), a.id);
+    }
+  }
+  assert.equal(counted, 12);
+});
+
+test('Profil ohne Liste neuer Erfolge (vor 0.13.0) lädt', () => {
+  assert.deepEqual(cleanProfile({ runs: 3, achieved: { schenke: '2026-12-22T10:00:00Z' } }).fresh, []);
+  assert.deepEqual(cleanProfile({ fresh: ['schenke'] }).fresh, ['schenke']);
 });
