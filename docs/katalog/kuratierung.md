@@ -1,4 +1,4 @@
-# Kuratierung „Des Würfels Wege“ (Stand 22.12.2026, Version 0.6.0)
+# Kuratierung „Des Würfels Wege“ (geprüft am 22.12.2026 mit Version 0.6.0, Bilder vom 28.12.2026 mit Version 0.14.0)
 
 Prüfung nach `truegames-catalog/CONTRIBUTING.md`. Die Dateien in diesem Ordner gehören in den Katalog: `eintrag.json` nach `entries/deswuerfelswege.json`, die Bilder nach `assets/deswuerfelswege/`. Den PR an den Katalog stellt nur der Inhaber oder eine Session mit seiner Anweisung.
 
@@ -38,7 +38,9 @@ Hosting läuft seit 22.12.2026 unter `web.url` (offline geprüft). Vor dem PR of
 | Datei | Größe | Regel |
 | --- | --- | --- |
 | `icon-512.webp` | 512 × 512, 18 KB | höchstens 100 KB |
-| `cover.webp` | 1280 × 720, 73 KB | 16:9, ab 960 px, höchstens 300 KB |
-| `1.webp` bis `4.webp` | 720 × 1280, 37 bis 59 KB | kurze Seite ab 720 px, höchstens 400 KB |
+| `cover.webp` | 1280 × 720, 88 KB | 16:9, ab 960 px, höchstens 300 KB |
+| `1.webp` bis `4.webp` | 720 × 1280, 48 bis 73 KB | kurze Seite ab 720 px, höchstens 400 KB |
 
-Bildschirmfotos: 1 Kampf gegen die alte Kröte, 2 Kampf gegen Bello, 3 Stadtkarte, 4 Ereignis „Leuchtpilze“.
+Bildschirmfotos: 1 Endkampf gegen die alte Kröte, 2 Kampf gegen drei Gegner im Krämerladen, 3 Stadtkarte, 4 Ereignis „Honigtopf“. `npm run katalog` nimmt sie neu auf.
+
+Das Titelbild zeigt seit 28.12.2026 Mauz, wie sie im Spiel aussieht. Vorher stand dort eine schwarze Katze, die es im Spiel nicht gibt.

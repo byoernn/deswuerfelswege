@@ -14,6 +14,7 @@
     "build": "npm test && node tools/build.mjs",
     "release:check": "node tools/check-version.mjs && npm run build && node tools/sw-hashes.mjs --check dist/sw.js",
     "fuzz": "node tools/fuzz.mjs",
+    "katalog": "node tools/katalog.mjs",
     "deploy": "npm run build && npx wrangler@4 deploy"
   },
   "engines": {
