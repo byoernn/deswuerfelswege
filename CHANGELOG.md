@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.14.1 – 28.12.2026
+
+- Das Siegbild zeigt links eine Garnrolle. Vorher lag dort ein unscharfes dunkelrotes Rechteck.
+
 ## 0.14.0 – 28.12.2026
 
 - Der tägliche Streifzug ist leichter: Schwierigkeit 0 statt 2, dazu 3 Leben mehr als Proviant. Das gilt für alle gleich und steht auf der Seite des Tages.

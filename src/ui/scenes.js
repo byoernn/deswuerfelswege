@@ -559,6 +559,18 @@ const SLEEP_GEAR = {
 const pea = (x, y, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#7fb04a"/><circle cx="${f1(x - r * 0.35)}" cy="${f1(y - r * 0.35)}" r="${f1(r * 0.35)}" fill="#d8f0a0" opacity=".7"/>`;
 
 /** Bild am Ende: Pip im Nest mit Beute (`won`), verbunden bei Mondlicht (`lost`) oder heimgekehrt (`abandoned`). */
+/** Große Garnrolle auf dem Boden, rund gezeichnet. x: Mitte, y: Unterkante. */
+function bigSpool(k, x, y) {
+  const c = '#1c0f08';
+  const rim = (cy) => `<path d="M-18 ${cy} v5 a18 5 0 0 0 36 0 v-5Z" fill="#8a5a2e" stroke="${c}" stroke-width=".9"/><ellipse cy="${cy}" rx="18" ry="5" fill="#c08a4c" stroke="${c}" stroke-width=".9"/>`;
+  const turns = [-30, -26, -22, -18, -14].map((v) => `M-13.6 ${v} a13.6 3.6 0 0 0 27.2 0`).join('');
+  return `<defs>${lin(`${k}sp`, 0, 0, 1, 0, [[0, '#7a1f1a'], [0.35, '#d2483a'], [1, '#6e1a16']])}</defs>${shadow(x + 3, y + 2, 24, 6)}<g transform="translate(${x} ${y})">
+    ${rim(-9)}<path d="M-14 -34 V-9 a14 3.8 0 0 0 28 0 V-34Z" fill="url(#${k}sp)" stroke="${c}" stroke-width=".9"/>
+    <path d="${turns}" stroke="#5a1410" stroke-width=".9" fill="none" opacity=".7"/>
+    ${rim(-40)}<ellipse cy="-40" rx="4" ry="1.3" fill="#3a2010"/><path d="M-11 -41.6 a13 3 0 0 1 9 -1.8" stroke="#f0c98a" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <path d="M12 -12 C22 -8 20 2 30 1 S40 -3 44 2" stroke="${c}" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".5"/><path d="M12 -12 C22 -8 20 2 30 1 S40 -3 44 2" stroke="#d2483a" stroke-width="1.4" fill="none" stroke-linecap="round"/></g>`;
+}
+
 export function endScene(kind, gear = 'nadelfechter') {
   const k = uid('en');
   if (kind === 'won') {
@@ -576,9 +588,9 @@ export function endScene(kind, gear = 'nadelfechter') {
       <g transform="translate(270 172)"><circle r="7" fill="#c9cfd4"/><circle r="5" fill="none" stroke="#8a9198" stroke-width="1"/><circle cx="-1.6" cy="-1.6" r="1" fill="#5a6068"/><circle cx="1.6" cy="1.6" r="1" fill="#5a6068"/><path d="M-5 -3 A6 6 0 0 1 -1 -6" stroke="#fff" stroke-width="1.2" fill="none"/></g>
       ${pipAt(184, 168, 1.6, gear, { happy: true })}${nestFront(k, 180, 150, 200)}
       ${twinkle(262, 160, 5)}${twinkle(118, 140, 4, 'a-twinkle t2')}${twinkle(232, 150, 3.4, 'a-twinkle t3')}${twinkle(150, 120, 3, 'a-twinkle t2')}
+      ${bigSpool(k, 42, 186)}
       ${motes(10, 120, 40, 200, 100, 3)}
-      ${vignette(k)}
-      ${foreground(k, '<rect x="-8" y="160" width="46" height="50" rx="4" fill="#3a1410"/><rect x="-12" y="156" width="54" height="8" rx="3" fill="#2a160c"/><path d="M-6 170 H36 M-6 178 H36 M-6 186 H36" stroke="#5a1e18" stroke-width="2"/>')}`);
+      ${vignette(k)}`);
   }
   const lost = kind === 'lost';
   return svg(`<defs>${lin(`${k}m`, 0, 0, 0, 1, [[0, '#c9d8f0', 0.35], [1, '#c9d8f0', 0]])}${rad(`${k}s`, 0.5, 0.5, 0.5, [[0, '#2a4a70'], [1, '#101c30']])}</defs>
