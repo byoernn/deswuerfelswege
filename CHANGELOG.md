@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.8.2 – 28.12.2026
+
+- Fehler behoben: Direkt nach dem schnellen Ziehen eines Würfels reagierte der nächste Tipp nicht, zum Beispiel auf „Zurück“.
+
 ## 0.8.1 – 28.12.2026
 
 - Kern auf truegames-core 0.14.0 angehoben.

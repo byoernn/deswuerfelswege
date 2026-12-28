@@ -1123,6 +1123,8 @@ function renderTray(f) {
       'aria-pressed': ui.sel === i ? 'true' : 'false',
       disabled: used,
       onpointerdown: used ? null : (ev) => onDiePointer(ev, i),
+      // Der Browser deutet schnelles Ziehen sonst als eigene Geste und verschluckt den nächsten Tipp, zum Beispiel auf „Zurück“.
+      ontouchstart: used ? null : (ev) => { if (ev.cancelable) ev.preventDefault(); },
       onkeydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(ui.sel === i ? null : i); } },
     }, raw(dieArt(d.p, { trapped: d.trapped, kind: d.k })));
   });
