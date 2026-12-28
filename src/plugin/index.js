@@ -13,7 +13,7 @@ const UNDOABLE = ['place', 'trick'];
 
 export default {
   id: 'deswuerfelswege',
-  version: '0.11.0',
+  version: '0.12.0',
   api: 1,
   mode: 'turn',
   players: { min: 1, max: 1 },
@@ -44,6 +44,14 @@ export default {
       daily: null,
       ...rules,
     };
+  },
+
+  /**
+   * Streifzug aus einer anderen Version: am gespeicherten Stand weiterspielen. Neue Werte der Gegner passen nicht zur alten Zugliste.
+   * Der laufende Kampf behält Leben und angezeigte Absichten, danach gelten die neuen Werte.
+   */
+  migrate({ state, options }) {
+    return { state, options };
   },
 
   setup({ options, rng }) {

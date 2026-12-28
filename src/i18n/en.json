@@ -57,6 +57,8 @@
   "intent.armor": "Armor up",
   "intent.lurk": "Lurk",
   "intent.web": "Web",
+  "intent.swipe": "Swipe",
+  "intent.desc.swipe": "Damage only in the marked columns. Dodging helps.",
   "intent.desc.strike": "Damage in its own column. Dodging helps.",
   "intent.desc.aim": "Damage wherever Pip stands at the end of the turn. Only guard helps.",
   "intent.desc.sweep": "Damage in all columns.",

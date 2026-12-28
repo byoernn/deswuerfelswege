@@ -57,6 +57,8 @@
   "intent.armor": "Panzern",
   "intent.lurk": "Lauern",
   "intent.web": "Netz",
+  "intent.swipe": "Hieb",
+  "intent.desc.swipe": "Schaden nur in den markierten Spalten. Ausweichen hilft.",
   "intent.desc.strike": "Schaden in der eigenen Spalte. Ausweichen hilft.",
   "intent.desc.aim": "Schaden dort, wo Pip am Zugende steht. Nur Deckung hilft.",
   "intent.desc.sweep": "Schaden in allen Spalten.",

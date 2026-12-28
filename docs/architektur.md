@@ -188,6 +188,7 @@ Die Inhalte laden als JSON-Module (`import … with { type: 'json' }`). Der Brow
 - Speichern und Fortschritt für die TrueGames-App: [spiel.md](spiel.md), Kapitel 11.
 - Regelversionen: Der Schnappschuss nennt die Regelversion. Wenn ein Update die Regeln ändert, läuft ein alter Streifzug mit dem alten Regelmodul zu Ende, solange es im Spiel liegt. Sonst endet er mit dem Hinweis „Nach dem Update neu begonnen“.
 - Regelnummer (`RULES` in `src/rules/rules.js`, ab 0.11.0): Neue Streifzüge tragen `rules` in den Optionen und `v` im Stand. Eine Änderung am Ablauf gilt erst ab der neuen Nummer. Streifzüge ohne Nummer behalten die Regeln 3. So bleibt die Zugliste eines alten Streifzugs gültig.
+- Neue Werte (`migrate` im Plugin, ab 0.12.0): Ändern sich Gegner oder Abschnitte, lässt sich die alte Zugliste nicht nachspielen. Der Streifzug geht dann am gespeicherten Stand weiter. „Rückgängig“ reicht nur bis dorthin zurück.
 
 ## 9. Architekturentscheidungen
 

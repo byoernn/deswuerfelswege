@@ -112,7 +112,7 @@ body.in-fight { overflow: hidden; overscroll-behavior: none; }
 .danger, .pipslot { position: relative; z-index: 1; justify-self: center; }
 .intent { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: 14px; background: var(--def); color: #2a1a08; font-size: .95rem; min-height: 28px; }
 .intent.none { visibility: hidden; }
-.intent.k-strike, .intent.k-side, .intent.k-sweep { background: var(--atk); color: #2a0e04; }
+.intent.k-strike, .intent.k-side, .intent.k-sweep, .intent.k-swipe { background: var(--atk); color: #2a0e04; }
 .intent.k-aim { background: var(--def); }
 .intent.k-armor { background: #b9c4cc; }
 .intent.k-lurk { background: #d9b38c; }
@@ -123,7 +123,12 @@ body.in-fight { overflow: hidden; overscroll-behavior: none; }
 .intent.k-steal { background: #e0a878; }
 .intent.k-venom { background: #9ad04a; color: #14200a; }
 .intent.lurking { box-shadow: 0 0 0 2px var(--ink); }
-.intent small { font-weight: 700; }
+/* Hieb: drei Punkte zeigen, welche Spalten er trifft. Sanduhr: Der Schaden ist durch Lauern verdoppelt. */
+.hitcols { display: inline-flex; gap: 3px; margin-left: 3px; }
+.hitcols i { width: 9px; height: 9px; border-radius: 50%; border: 2px solid #2a0e04; }
+.hitcols i.on { background: #2a0e04; }
+.twice { display: inline-flex; margin-left: 2px; }
+.twice .icon { width: 14px; height: 14px; }
 .enemy { border: 0; background: transparent; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; }
 .enemy.empty { flex: 1; }
 /* --free: Höhe, die nach Absicht, Namensschild, Pip und Gefahr für den Gegner bleibt. */

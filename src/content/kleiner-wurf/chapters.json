@@ -54,7 +54,7 @@
     "sections": [
       {
         "id": "hinterhof",
-        "scale": 1.5,
+        "scale": 1.3,
         "fights": [
           [{ "id": "motte", "col": 1 }],
           [{ "id": "silberfischchen", "col": 1 }],
@@ -68,7 +68,7 @@
       },
       {
         "id": "regale",
-        "scale": 2.05,
+        "scale": 1.4,
         "fights": [
           [{ "id": "aufziehsoldat", "col": 0 }, { "id": "motte", "col": 2 }],
           [{ "id": "silberfischchen", "col": 0 }, { "id": "wollknaeuel", "col": 2 }],
@@ -82,7 +82,7 @@
       },
       {
         "id": "ladentisch",
-        "scale": 2.65,
+        "scale": 1.65,
         "fights": [
           [{ "id": "motte", "col": 0 }, { "id": "aufziehsoldat", "col": 1 }, { "id": "silberfischchen", "col": 2 }],
           [{ "id": "wollknaeuel", "col": 0 }, { "id": "schlagfalle", "col": 1 }, { "id": "motte", "col": 2 }],
@@ -116,7 +116,7 @@
       },
       {
         "id": "tunnel",
-        "scale": 1.95,
+        "scale": 1.85,
         "fights": [
           [{ "id": "flusskrebs", "col": 0 }, { "id": "egel", "col": 2 }],
           [{ "id": "wasserratte", "col": 0 }, { "id": "schlammaal", "col": 2 }],
@@ -130,7 +130,7 @@
       },
       {
         "id": "zisterne",
-        "scale": 2.35,
+        "scale": 2.1,
         "fights": [
           [{ "id": "egel", "col": 0 }, { "id": "flusskrebs", "col": 1 }, { "id": "wasserratte", "col": 2 }],
           [{ "id": "schlammaal", "col": 0 }, { "id": "schnecke", "col": 1 }, { "id": "egel", "col": 2 }],

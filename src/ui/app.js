@@ -5,7 +5,7 @@ import { t, setCatalog, pickLang, currentLang } from '../i18n/i18n.js';
 import { createCore, createDiag, createNavigation, openFile, saveFile } from '../../vendor/truegames-core/client/index.js';
 import plugin from '../plugin/index.js';
 import {
-  contentOf, chapterOf, placeError, trickError, enemyAt, threatAt, roleTricks, nextChoices, pips, trickCost, eventOptionError, RULES,
+  contentOf, chapterOf, placeError, trickError, enemyAt, threatAt, roleTricks, nextChoices, pips, trickCost, eventOptionError, RULES, ATTACKS,
 } from '../rules/rules.js';
 import { STORIES, DEFAULT_STORY } from '../content/index.js';
 import { pip, enemy as enemyArt, die as dieArt, icon, storeroom } from './art.js';
@@ -718,7 +718,7 @@ function renderLogbook() {
       })),
       known < list.length ? h('p', { class: 'tag' }, t('logbook.missing', { n: list.length - known })) : null];
   };
-  const pattern = (e) => e.pattern.map((x) => `${t(`intent.${x.k}`)}${x.n != null ? ` ${x.n}` : ''}`).join(' → ');
+  const pattern = (e) => e.pattern.map((x) => intentText(x, e)).join(' → ');
   app.replaceChildren(h('div', { class: 'page' },
     h('h1', {}, t('logbook.title')),
     h('h2', {}, t('logbook.numbers')),
@@ -752,7 +752,7 @@ function renderRules() {
     h('h2', {}, t('map.title')),
     h('ul', { class: 'intents' }, NODE_LIST.map((k) => h('li', {}, raw(icon(NODE_ICON[k])), h('b', {}, t(`node.${k}`)), ' ', t(`node.desc.${k}`)))),
     h('h2', {}, t('intent.strike'), ' · ', t('intent.aim'), ' · …'),
-    h('ul', { class: 'intents' }, ['strike', 'aim', 'sweep', 'side', 'armor', 'lurk', 'web', 'summon', 'swap', 'stick', 'steal', 'venom'].map((k) => h('li', {}, raw(icon(k)), h('b', {}, t(`intent.${k}`)), ' ', t(`intent.desc.${k}`)))),
+    h('ul', { class: 'intents' }, ['strike', 'aim', 'sweep', 'side', 'armor', 'lurk', 'web', 'summon', 'swap', 'stick', 'steal', 'venom', 'swipe'].map((k) => h('li', {}, raw(icon(k)), h('b', {}, t(`intent.${k}`)), ' ', t(`intent.desc.${k}`)))),
     h('h2', {}, t('set.title')),
     h('ul', { class: 'faces-legend' }, STORY.faces.kinds.filter((k) => k !== 'num').map((k) => h('li', {}, faceTile({ k, p: 3 }), h('span', {}, h('b', {}, t(`face.${k}`)), ' ', t(`face.${k}.desc`))))),
     h('a', { class: 'btn primary', href: '#/' }, t('rules.back'))));
@@ -1210,15 +1210,25 @@ function renderEnd() {
 
 function intentChip(e) {
   const { k, n } = e.intent;
-  const value = n != null ? n * (e.lurk && ['strike', 'aim', 'sweep', 'side'].includes(k) ? 2 : 1) : null;
-  const label = `${t(`intent.${k}`)}${value != null ? ` ${value}` : ''}. ${t(`intent.desc.${k}`)}`;
+  const twice = e.lurk && ATTACKS.includes(k);
+  const value = n != null ? n * (twice ? 2 : 1) : null;
+  const where = k === 'swipe' ? ` ${e.intent.cols.map((i) => t(`col.${e.col + i}`)).join(', ')}.` : '';
+  const label = `${t(`intent.${k}`)}${value != null ? ` ${value}` : ''}. ${t(`intent.desc.${k}`)}${where}${twice ? ` ${t('intent.lurking')}.` : ''}`;
   return h('div', { class: `intent k-${k}${e.lurk ? ' lurking' : ''}`, role: 'img', 'aria-label': label, title: label },
-    raw(icon(k)), value != null ? h('b', {}, String(value)) : null, e.lurk ? h('small', {}, '×2') : null);
+    raw(icon(k)), value != null ? h('b', {}, String(value)) : null,
+    k === 'swipe' ? h('span', { class: 'hitcols' }, Array.from({ length: e.w }, (_, i) => h('i', { class: e.intent.cols.includes(i) ? 'on' : null }))) : null,
+    twice ? h('span', { class: 'twice' }, raw(icon('lurk'))) : null);
+}
+
+/** Absicht als Text. Ein Hieb zeigt seine Spalten als Punkte, von links nach rechts. */
+function intentText(p, def, scale = 1) {
+  const cols = p.cols ? ` ${Array.from({ length: def.width }, (_, i) => (p.cols.includes(i) ? '●' : '○')).join('')}` : '';
+  return `${t(`intent.${p.k}`)}${p.n != null ? ` ${Math.round(p.n * scale)}` : ''}${cols}`;
 }
 
 function enemyInfo(e) {
   const def = contentOf(room.state).enemies.find((x) => x.id === e.id);
-  const pattern = def.pattern.map((p) => `${t(`intent.${p.k}`)}${p.n != null ? ` ${Math.round(p.n * e.scale)}` : ''}`).join(' → ');
+  const pattern = def.pattern.map((p) => intentText(p, def, e.scale)).join(' → ');
   setMsg(t('enemy.info', { name: enemyName(e.id), hp: e.hp, max: e.max, pattern }));
 }
 

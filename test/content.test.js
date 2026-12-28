@@ -21,7 +21,9 @@ for (const [id, c] of Object.entries(STORIES)) {
       assert.ok(e.pattern.length > 0, e.id);
       for (const p of e.pattern) {
         assert.ok(INTENTS.includes(p.k), `${e.id}: ${p.k}`);
-        if (['strike', 'aim', 'sweep', 'side', 'armor'].includes(p.k)) assert.ok(p.n > 0, `${e.id}: ${p.k} ohne Zahl`);
+        if (['strike', 'aim', 'sweep', 'side', 'armor', 'swipe'].includes(p.k)) assert.ok(p.n > 0, `${e.id}: ${p.k} ohne Zahl`);
+        // Ein Hieb lässt mindestens eine Spalte frei, sonst wäre er ein Fegen.
+        if (p.k === 'swipe') assert.ok(p.cols.length && p.cols.length < e.width && p.cols.every((x) => x >= 0 && x < e.width), e.id);
       }
     }
     const group = (g, where) => {

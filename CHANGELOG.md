@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.12.0 – 28.12.2026
+
+- Neue Absicht „Hieb“: Er trifft nur einzelne Spalten. Punkte am Zeichen und rote Bahnen zeigen, welche.
+- Mauz, Bello und die alte Kröte schlagen jetzt mit Hieben zu. Ausweichen lohnt sich damit auch im Endkampf.
+- Der Krämerladen ist in allen Abschnitten leichter, die Kanalisation in Abschnitt 2 und 3.
+- Lauern zeigt den verdoppelten Schaden mit einer Sanduhr statt mit „×2“, und nur noch bei Angriffen.
+- Laufende Streifzüge gehen genau am gespeicherten Stand weiter. Für die nächsten Kämpfe gelten die neuen Werte.
+
 ## 0.11.0 – 28.12.2026
 
 - „Spielen“ steht ganz oben im Lager. Neue Spieler sind nach einem Tipp im ersten Kampf, die Geschichte folgt danach. Alle anderen starten mit ihrer letzten Wahl.

@@ -4,8 +4,8 @@ import { stream, pick } from './random.js';
 import { relic, hard, trait } from './mods.js';
 
 export const FIELDS = ['atk', 'def', 'mov', 'trick'];
-export const INTENTS = ['strike', 'aim', 'sweep', 'side', 'armor', 'lurk', 'web', 'summon', 'swap', 'stick', 'steal', 'venom'];
-export const ATTACKS = ['strike', 'aim', 'sweep', 'side'];
+export const INTENTS = ['strike', 'aim', 'sweep', 'side', 'armor', 'lurk', 'web', 'summon', 'swap', 'stick', 'steal', 'venom', 'swipe'];
+export const ATTACKS = ['strike', 'aim', 'sweep', 'side', 'swipe'];
 export const EFFECTS = ['damage', 'heal', 'mult', 'bash', 'guard', 'lure', 'pepper', 'whirl', 'shadow', 'nettle', 'chamomile', 'bittertea'];
 export const TRAITS = ['none', 'keepBlock', 'moveBlock', 'poisonSlow'];
 
@@ -88,7 +88,7 @@ function startTurn(c, s) {
     const p = d.pattern[e.step % d.pattern.length];
     // Gift auf Pip wächst nicht mit dem Abschnitt, weil es sich über mehrere Züge aufsummiert.
     const k = p.k === 'venom' ? 1 : e.scale;
-    e.intent = p.n != null ? { k: p.k, n: Math.max(1, Math.round(p.n * k)) } : p.id ? { k: p.k, id: p.id } : { k: p.k };
+    e.intent = p.n != null ? { k: p.k, n: Math.max(1, Math.round(p.n * k)), ...(p.cols ? { cols: p.cols } : {}) } : p.id ? { k: p.k, id: p.id } : { k: p.k };
     e.step += 1;
   }
   roll(s);
@@ -339,6 +339,8 @@ export function reroll(c, s, events) {
 function hits(e, col, f) {
   const { k } = e.intent;
   if (k === 'strike') return col >= e.col && col < e.col + e.w;
+  // Hieb: nur die genannten Spalten des Gegners, gezählt ab seiner linken.
+  if (k === 'swipe') return e.intent.cols.includes(col - e.col);
   if (k === 'side') return col === e.col - 1 || col === e.col + e.w;
   if (k === 'aim') return f?.lure == null || col === f.lure;
   return k === 'sweep';

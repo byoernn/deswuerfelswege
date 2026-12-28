@@ -180,6 +180,7 @@ Jeder Gegner zeigt über sich ein Symbol mit Zahl. Zwischen Gegnern und Figur st
 | Zielen N | Auge | N Schaden dort, wo die Figur am Zugende steht. Nur Deckung hilft. |
 | Fegen N | Welle | N Schaden in allen Spalten. |
 | Seitenhieb N | Doppelpfeil | N Schaden in den Nachbarspalten, nicht in der eigenen. |
+| Hieb N | Krallenbogen | N Schaden nur in den markierten Spalten des Gegners. Ausweichen möglich. Nur Endwächter. |
 | Panzern N | Schild | Der Gegner bekommt N Deckung bis zu seinem nächsten Zug. |
 | Lauern | Sanduhr | Nichts. Der nächste Angriff macht doppelten Schaden. |
 | Rufen | Glocke | Ein neuer Gegner erscheint in einer zufälligen freien Spalte. Ohne freie Spalte passiert nichts. |
@@ -299,6 +300,8 @@ Jeder Gegner ist ein Datensatz: Leben, Muster, Eigenschaften, Spaltenbreite. Jed
 | 1 Die Schenke | Kakerlake, Kellerspinne, Weinfliegen-Schwarm, Mausefalle, Holzwurm | Die Fassspinne (Lager), Die Gans (Küche), Mauz, die Schankkatze (3 Spalten) | Lernt Schlag, Zielen, Panzern, Netz. Die Mausefalle bewegt sich nie und „lauert“. |
 | 2 Der Krämerladen | Motte, Silberfischchen, Aufziehsoldat, Wollknäuel, Schlagfalle; Elite: Zinnritter | Der Hofhahn (2 Spalten), Das Wiegegewicht (2 Spalten), Bello, der Wachhund (3 Spalten) | Rufen, Stibitzen, Wechseln |
 | 3 Die Kanalisation | Egel, Flusskrebs, Schlammaal, Wasserratte, Schnecke; Elite: Panzerschnecke | Der Krebs (2 Spalten), Der Aal-Knoten (2 Spalten), Die alte Kröte (3 Spalten) | Gift auf die Figur, Kleben, Fegen |
+
+Die drei Endwächter belegen alle 3 Spalten. Jeder hat zwei Hiebe, die je 2 Spalten treffen und eine frei lassen (Feld `cols` in `enemies.json`).
 
 Version 1 hat 15 Gegner, 3 Elite-Varianten und 9 Wächter. Das Logbuch zeigt jeden Gegner, sobald er einmal begegnet ist. Das ist eine Sammlung, keine Freischaltung.
 
@@ -711,7 +714,7 @@ Simulation mit 600 Streifzügen je Rolle und Kapitel, Planer, Schwierigkeit 0:
 | Tagesbericht | Text mit Datum, Kapitel, Knoten (erreicht/alle), Punkten und einer Symbolzeile je Knoten. Teilen über die Teilen-Funktion des Geräts oder die Zwischenablage. |
 | Info | Bildschirm `#/info`: Sprache, Ton, Vibration, Linkshänder, schnelle Kämpfe, Hinweise, Spielstand als Datei sichern und laden, Datenschutz, Lizenzen, Version, alle Daten löschen |
 | Ton | 17 Klänge, im Browser erzeugt (Web Audio API): Würfeln, Ablegen, Angriff, Treffer, Deckung, Pip getroffen, Heilen, Krümel, Pfoten, Knopf, Beute, Sieg, Niederlage, Wächter, Gift, Neu würfeln. Abschaltbar. |
-| Anleitung | Geführter Übungs-Streifzug mit 11 Hinweisen (Weg, Absichten, Ablegen, Deckung, Zug beenden, Bewegen, Kniffe, Neu würfeln, Beute, Werkbank, Ereignis). Neue Spieler sehen die Hinweise auch im ersten normalen Streifzug. Ein Hinweis gilt als gesehen, wenn die Person tut, was er erklärt. Die Regelseite zeigt alle 12 Absichten. |
+| Anleitung | Geführter Übungs-Streifzug mit 11 Hinweisen (Weg, Absichten, Ablegen, Deckung, Zug beenden, Bewegen, Kniffe, Neu würfeln, Beute, Werkbank, Ereignis). Neue Spieler sehen die Hinweise auch im ersten normalen Streifzug. Ein Hinweis gilt als gesehen, wenn die Person tut, was er erklärt. Die Regelseite zeigt alle 13 Absichten. |
 | Barrierefreiheit | Langes Drücken auf einen Würfel und Taste I zeigen seine 6 Seiten. Linkshänder spiegelt Felder, Kniffe und Würfelschale. Kontrast aller Texte mindestens 4,5:1. |
 | Schrift | Atkinson Hyperlegible und Fredoka, lokal |
 | Simulation täglich | 120 Tage ab 1.1.2027: Planer gewinnt 68,3 % (Schenke 83 %, Krämerladen 64 %, Kanalisation 54 %), Einsteiger 19,2 % (im Krämerladen 0 von 33) |
@@ -738,6 +741,29 @@ Simulation mit 600 Streifzügen je Rolle und Kapitel, Planer, Schwierigkeit 0:
 | Huscher 28 Leben (0.7.10) | Entscheidung des Inhabers vom 23.12.2026. Grund: Bellos Angriff (26) warf den Huscher mit 26 Leben aus vollem Leben mit einem Treffer. Planer: Krämerladen 45 → 52 %, Kanalisation 47 → 55 %, Schenke 76 → 78 %; Einsteiger in der Schenke 50 → 54 %. |
 | Huscher (nach M6) | Bewegung senkt Gift auf der Figur um 1. Der Wirbel trifft breite Gegner pro besuchter Spalte. Planer, Huscher: Kanalisation 36,8 % → 47,5 %, Krämerladen 45 % (unverändert, Bello mit 3 Spalten), Schenke 76 %, Einsteiger Schenke 50 %. |
 | Fehler behoben | Der Knopf „Los geht's“ im Aufbruch übergab das Klick-Ereignis als Option. Seit M5 startete dadurch jeder normale Streifzug in der Schenke mit Nadelfechter auf Stufe 0. Der e2e-Test prüft jetzt die Wahl. |
+
+### Stand Balancing (0.12.0, 28.12.2026)
+
+Anlass: Der Einsteiger-Bot fiel nach Kapitel 1 von 31 % auf 1 %. In den Endkämpfen half Bewegen nicht.
+
+Erfolgsquote in Prozent, Reihenfolge Nadelfechter / Knopfträger / Huscher / Kräuterkundler. Stufe 0 mit je 300 Läufen, Stufe 5 und 10 mit je 80 Läufen (Fehler dort bis etwa ±11 Punkte).
+
+| Bot, Stufe | Kapitel | Vorher | Nachher |
+| --- | --- | --- | --- |
+| Planer, 0 | Schenke | 80 / 87 / 79 / 81 | 80 / 88 / 75 / 78 |
+| Planer, 0 | Krämerladen | 65 / 73 / 54 / 72 | 80 / 89 / 73 / 88 |
+| Planer, 0 | Kanalisation | 62 / 58 / 57 / 63 | 60 / 63 / 60 / 62 |
+| Einsteiger, 0 | Schenke | 21 / 23 / 57 / 24 | 18 / 23 / 52 / 23 |
+| Einsteiger, 0 | Krämerladen | 1 / 2 / 0 / 1 | 7 / 13 / 10 / 11 |
+| Einsteiger, 0 | Kanalisation | 7 / 9 / 11 / 10 | 9 / 15 / 22 / 15 |
+| Planer, 5 | Krämerladen | 8 / 13 / 5 / 18 | 23 / 34 / 14 / 28 |
+| Planer, 10 | Krämerladen | 0 / 3 / 1 / 3 | 1 / 11 / 0 / 6 |
+
+- Bewegen im Endkampf: 5 bis 6 % der Würfel beim Planer, vorher 0 bis 3 %.
+- Faktoren der Abschnitte: Krämerladen 1,5 / 2,05 / 2,65 → 1,3 / 1,4 / 1,65. Kanalisation 1,45 / 1,95 / 2,35 → 1,45 / 1,85 / 2,1.
+- Leben: Bello 280 → 300, alte Kröte 210 → 225.
+- **Abweichung:** Der Planer gewinnt den Krämerladen auf Stufe 0 etwas öfter als die Schenke. Ihn bremst nur Bello. Ein härterer Bello trifft Einsteiger stärker als den Planer.
+- **Abweichung:** Stufe 10 bleibt in Kapitel 2 und 3 unter dem Ziel von 5 %.
 
 **Festlegungen M6.** Der Inhaber hat sie am 23.12.2026 bestätigt:
 

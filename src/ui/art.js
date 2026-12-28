@@ -1248,6 +1248,7 @@ const ICONS = {
   strike: '<path d="M-7 -8 L-2 8 M0 -9 L4 8 M7 -8 L10 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/>',
   aim: '<circle r="8" stroke="currentColor" stroke-width="2.2" fill="none"/><circle r="3" fill="currentColor"/>',
   sweep: '<path d="M-10 2 q5 -8 10 0 t10 0" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+  swipe: '<path d="M-10 -6 Q4 -10 9 8 M-10 0 Q-1 -3 3 9 M9 8 l-1 -6 M9 8 l-5 -2" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   side: '<path d="M-10 0 H10 M-10 0 l5 -5 M-10 0 l5 5 M10 0 l-5 -5 M10 0 l-5 5" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
   armor: '<path d="M0 -10 L9 -6 V1 C9 6 4 9 0 11 C-4 9 -9 6 -9 1 V-6Z" fill="currentColor"/>',
   lurk: '<path d="M-7 -10 H7 L0 0 L7 10 H-7 L0 0Z" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/>',
