@@ -4,7 +4,7 @@ Eine App für Würfel-Abenteuer, später mit mehreren Geschichten. Die erste Ges
 
 Spielen: https://deswuerfelswege.byoernn.workers.dev/
 
-Status: M6 (katalogreif, offline): 3 Kapitel (Schenke, Krämerladen, Kanalisation) mit Stadtkarte, 4 Rollen, 12 Seitenarten, 30 Fundstücken, 13 Ereignissen, Schwierigkeit 0 bis 10, Logbuch und Andenken. Dazu (M5) täglicher Streifzug, Ton, Anleitung mit Hinweisen und Info-Seite. Nächster Schritt: Test mit 3 bis 5 Personen, dann M6. Die Markenrecherche für den Namen steht noch aus.
+Status: M6 (katalogreif, offline): 3 Kapitel (Schenke, Krämerladen, Kanalisation) mit Stadtkarte, 4 Rollen, 16 Seitenarten, 37 Fundstücken, 13 Ereignissen, Schwierigkeit 0 bis 10, Logbuch und Andenken. Dazu (M5) täglicher Streifzug, Ton, Anleitung mit Hinweisen und Info-Seite. Nächster Schritt: Test mit 3 bis 5 Personen, dann M6. Die Markenrecherche für den Namen steht noch aus.
 
 ## Starten
 

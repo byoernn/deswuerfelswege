@@ -4,19 +4,25 @@ import { contentOf, nextChoices, legalMoves } from '../rules/rules.js';
 
 const FACTOR = { num: 1, poison: 1.5, spark: 1.2, anchor: 1.25, patch: 1.2, double: 1.55, sweep: 1.2 };
 const FLAT = { empty: 0.5, mirror: 5.2, joker: 5.5 };
-const PLUS = { chain: 1.7, echo: 3, jump: 0.6 };
+const PLUS = { chain: 1.7, echo: 3, jump: 0.6, swarm: 0.4, thorn: 0.2, brew: 0.2, trail: 0.4 };
+// Arten, die mehr wert sind, wenn der Würfelsatz dazu passt: je passender Seite, höchstens SYNERGY_MAX.
+const SYNERGY = { swarm: ['swarm', 1], thorn: ['anchor', 0.1], brew: ['poison', 0.2], trail: ['jump', 0.2] };
+const SYNERGY_MAX = 3;
 
-/** Grobe Nützlichkeit einer Seite im Kampf. */
-export function faceValue(f) {
+/** Grobe Nützlichkeit einer Seite im Kampf, mit `set` samt passender Seiten auf den Würfeln. */
+export function faceValue(f, set) {
   if (FLAT[f.k] !== undefined) return FLAT[f.k];
-  return f.p * (FACTOR[f.k] ?? 1) + (PLUS[f.k] ?? 0);
+  let v = f.p * (FACTOR[f.k] ?? 1) + (PLUS[f.k] ?? 0);
+  const [kind, each] = (set && SYNERGY[f.k]) || [];
+  if (kind) v += Math.min(SYNERGY_MAX, each * set.flat().filter((x) => x.k === kind && x !== f).length);
+  return v;
 }
 
 /** Schwächste Seite des Würfelsatzes: [Würfel, Seite]. */
 export function weakestFace(set) {
   let best = [0, 0];
   set.forEach((d, i) => d.forEach((f, j) => {
-    if (faceValue(f) < faceValue(set[best[0]][best[1]])) best = [i, j];
+    if (faceValue(f, set) < faceValue(set[best[0]][best[1]], set)) best = [i, j];
   }));
   return best;
 }
@@ -56,10 +62,10 @@ export function simpleReward(state, { careful }) {
     }
     return { k: 'stick', die, face };
   }
-  const weakest = faceValue(state.set[die][face]);
+  const weakest = faceValue(state.set[die][face], state.set);
   let best = 0;
-  r.offers.forEach((o, i) => { if (faceValue(o) > faceValue(r.offers[best])) best = i; });
-  if (faceValue(r.offers[best]) - weakest < 0.5 || low < 0.3) return { k: 'skip' };
+  r.offers.forEach((o, i) => { if (faceValue(o, state.set) > faceValue(r.offers[best], state.set)) best = i; });
+  if (faceValue(r.offers[best], state.set) - weakest < 0.5 || low < 0.3) return { k: 'skip' };
   if (r.chosen !== best) return { k: 'pick', i: best };
   return { k: 'stick', die, face };
 }

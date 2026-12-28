@@ -40,6 +40,10 @@ export function timeline(events, { isGuardian = () => false } = {}) {
       if (ev.via === 'poison') {
         hitAt = t;
         t += T.poison;
+      } else if (ev.via === 'thorns') {
+        // Reißzwecke: Der Angreifer sticht sich im Sprung, ohne Stich von Pip.
+        hitAt += T.spread;
+        t = Math.max(t, hitAt + T.next);
       } else if (ev.via === 'atk' || !swung) {
         const target = ev.via === 'sweep' ? null : ev.uid;
         add(t, T.stab, 'stab', ev, { target });

@@ -98,12 +98,25 @@ function evaluate(c, state, a, b, moves, assign, rest) {
     foe.hp -= real;
     dealt += real;
   };
+  const fv = c.faces.values;
+  const seen = new Set([...f.visited, a]).size - 1;
+  const seenB = new Set([...f.visited, a, b]).size - 1;
+  // Deckung, die vor einem Stachel-Angriff schon liegt.
+  const wall = f.block + rest.reduce((sum, d, j) => sum + (assign[j] === 1 && d.k !== 'patch' ? val(d) : 0), 0);
+  const atkExtra = (d, foe) => {
+    if (d.k === 'thorn') return Math.min(fv.thorn.max, Math.floor(wall * fv.thorn.n));
+    if (d.k === 'brew') return Math.min(fv.brew.max, ((foe?.e.poison || 0) + poison) * fv.brew.n);
+    return d.k === 'trail' ? seen * fv.trail.n : 0;
+  };
   // Angriffe: größter Würfel bekommt den Ausfall.
-  const atk = rest.filter((_, j) => assign[j] === 0).sort((x, y) => val(y) - val(x));
+  const atk = rest.filter((_, j) => assign[j] === 0).sort((x, y) => (x.k === 'brew') - (y.k === 'brew') || val(y) - val(x));
+  block += atk.length * relic(c, state, 'atkBlock');
   for (const d of atk) {
     const times = d.k === 'double' ? 2 : 1;
+    const target = foes.find((x) => x.hp > 0 && a >= x.e.col && a < x.e.col + x.e.w);
+    const extra = atkExtra(d, target);
     for (let t = 0; t < times; t++) {
-      const n = val(d) * mult + first;
+      const n = (val(d) + extra) * mult + first;
       mult = 1;
       first = 0;
       if (d.k === 'sweep') { for (const foe of foes) if (foe.hp > 0) hit(foe, Math.ceil(n / 2) + (foe.guard ? guardBonus : 0)); continue; }
@@ -118,7 +131,7 @@ function evaluate(c, state, a, b, moves, assign, rest) {
     const times = d.k === 'double' ? 2 : 1;
     if (assign[j] === 1) {
       if (d.k === 'patch') heal += (val(d) + lowDef) * times;
-      else { block += (val(d) + lowDef) * times; if (d.k === 'anchor') anchor += val(d) * times; }
+      else { block += (val(d) + lowDef + (d.k === 'trail' ? seenB * fv.trail.n : 0)) * times; if (d.k === 'anchor') anchor += val(d) * times; }
     } else if (assign[j] === 2) pouch += val(d) * times * (d.k === 'spark' ? 2 : 1);
   });
   if (moves.length) {
@@ -147,6 +160,11 @@ function bestPlan(c, state) {
     const real = pips(c, state, d, { joker: 6 });
     return { ...d, i, real, v: real };
   }).filter((d) => d.at === null);
+  // Kreisel: Der Bonus gilt nur für den nächsten Würfel, nicht für alle in der Schale.
+  if (tray.length > 1 && f.dice.length - tray.length === 2) {
+    const third = relic(c, state, 'thirdDie');
+    for (const d of tray) if (d.k !== 'empty') d.v = Math.max(0, d.v - third);
+  }
   // Spiegel: Er kommt zuletzt und übernimmt den größten anderen Würfel.
   const top = Math.max(0, ...tray.filter((d) => d.k !== 'mirror').map((d) => d.v));
   for (const d of tray) if (d.k === 'mirror' && f.last === null) d.v = Math.max(d.v, top);
@@ -183,7 +201,7 @@ function bestPlan(c, state) {
 }
 
 /** Reihenfolge im Plan: Kette zuerst, Spiegel zuletzt, sonst große Würfel zuerst. */
-const rank = (d) => (d.k === 'chain' ? -1 : d.k === 'mirror' ? 1 : 0);
+const rank = (d) => (d.k === 'chain' ? -1 : d.k === 'mirror' ? 2 : d.k === 'brew' ? 1 : 0);
 const order = (x, y) => rank(x.d) - rank(y.d) || y.d.v - x.d.v;
 
 export function choosePlaner(state) {
@@ -207,6 +225,9 @@ export function choosePlaner(state) {
   const chain = all.find((x) => x.d.k === 'chain' && x.o !== 3);
   if (chain) return put(chain.d, ['atk', 'def', 'trick'][chain.o]);
   const atk = all.filter((x) => x.o === 0).sort(order);
+  // Stachel braucht die Deckung vorher.
+  const wall = atk.some((x) => x.d.k === 'thorn') ? all.find((x) => x.o === 1 && x.d.k !== 'patch' && x.d.k !== 'mirror') : null;
+  if (wall) return put(wall.d, 'def');
   if (atk.length) return put(atk[0].d, 'atk');
   const toB = plan.moves.find((m) => m.to === plan.b);
   if (toB && f.col !== plan.b) return put(toB.d, 'mov', plan.b);

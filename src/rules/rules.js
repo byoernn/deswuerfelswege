@@ -4,14 +4,14 @@
 import { STORIES } from '../content/index.js';
 import { stream, pick } from './random.js';
 import {
-  RuleError, fail, roleOf, enemyDef, face, startFight, place, trick, reroll, endTurn, heal, pips, trickCost, whirlTargets, whirlHits,
+  RuleError, fail, roleOf, enemyDef, face, startFight, place, trick, reroll, endTurn, heal, pips, fieldBonus, trickCost, whirlTargets, whirlHits,
   placeError, trickError, reachable, enemyAt, threat, threatAt, FIELDS, INTENTS, ATTACKS, EFFECTS, TRAITS,
 } from './fight.js';
 import { makeMap, nextChoices, NODE_TYPES } from './map.js';
 import { relic, hard, trait, RELIC_TYPES, HARD_TYPES } from './mods.js';
 
 export {
-  RuleError, placeError, trickError, reachable, enemyAt, enemyDef, threat, threatAt, nextChoices, pips, trickCost, whirlTargets, whirlHits,
+  RuleError, placeError, trickError, reachable, enemyAt, enemyDef, threat, threatAt, nextChoices, pips, fieldBonus, trickCost, whirlTargets, whirlHits,
   relic, hard, trait, RELIC_TYPES, HARD_TYPES, FIELDS, INTENTS, ATTACKS, EFFECTS, TRAITS, NODE_TYPES,
 };
 /**
@@ -97,16 +97,26 @@ function weightedPick(r, list) {
   return list.length - 1;
 }
 
-/** 3 oder 4 verschiedene Seiten zur Wahl, aus dem Beute-Strom des Kampfes. */
+/**
+ * 3 oder 4 Seiten zur Wahl, aus dem Beute-Strom des Kampfes. Keine Art kommt doppelt vor.
+ * Arten aus dem letzten Angebot sind seltener, passende zum Würfelsatz häufiger (Werte in story.json und faces.json).
+ */
 function makeOffers(c, s, type, r = stream(s.master, 'loot', s.fightNo)) {
-  const pool = [...c.faces.offers];
+  const have = new Set(s.set.flat().map((f) => f.k));
+  const { repeat, match } = c.story.offerWeights;
+  let pool = c.faces.offers.map((o) => ({
+    ...o,
+    w: o.w * (s.lootLast?.includes(o.k) ? repeat : 1) * ((c.faces.match[o.k] || []).some((k) => have.has(k)) ? match : 1),
+  }));
   const out = [];
   const count = Math.max(1, (c.story.offers[type] ?? 3) + relic(c, s, 'offers') + hard(c, s, 'offers'));
   while (out.length < count && pool.length) {
     const i = weightedPick(r, pool);
     out.push({ k: pool[i].k, p: pool[i].p });
-    pool.splice(i, 1);
+    const { k } = pool[i];
+    pool = pool.filter((o) => o.k !== k);
   }
+  s.lootLast = out.map((o) => o.k);
   return out;
 }
 
@@ -149,9 +159,14 @@ function enterNode(c, s, n, events) {
   }
 }
 
-/** Ein zufälliges Fundstück, das die Figur noch nicht hat. Liefert die id oder null. */
+/**
+ * Ein zufälliges Fundstück, das die Figur noch nicht hat. Liefert die id oder null.
+ * Fundstücke für eine Seitenart kommen nur, wenn die Art im Würfelsatz ist.
+ */
 function gainRelic(c, s, r, events) {
-  const pool = c.relics.filter((x) => !s.relics.includes(x.id));
+  const free = c.relics.filter((x) => !s.relics.includes(x.id));
+  const useful = free.filter((x) => !x.kind || s.set.some((d) => d.some((f) => f.k === x.kind)));
+  const pool = useful.length ? useful : free;
   if (!pool.length) return null;
   const x = pool[pick(r, pool.length)];
   s.relics.push(x.id);
@@ -191,6 +206,7 @@ function checkFight(c, s, events) {
   const last = s.v >= 4 && type === 'guardian' && s.section + 1 >= chapterOf(s).sections.length;
   if (!last) s.reward = { from: type, offers: makeOffers(c, s, type), chosen: null, relic: gained };
   s.fightNo += 1;
+  s.pouchLeft = s.fight.pouch;
   s.fight = null;
   s.phase = 'reward';
   events.push({ e: 'cleared', type, hp: s.hp });

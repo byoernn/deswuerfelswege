@@ -1231,6 +1231,10 @@ const KINDS = {
   chain: { fill: '#e6d29a', mark: '<g fill="none" stroke="#2a170b" stroke-width="1.6"><ellipse cx="-2.4" cy="0" rx="3.2" ry="2.2"/><ellipse cx="2.4" cy="0" rx="3.2" ry="2.2"/></g>' },
   echo: { fill: '#bfe0dc', mark: '<g fill="none" stroke="#2a170b" stroke-width="1.4"><path d="M-3 -4 A5 5 0 0 1 -3 4"/><path d="M0 -5.5 A7 7 0 0 1 0 5.5"/></g><circle cx="-5" r="1.4"/>' },
   joker: { fill: '#f2c9e0', mark: '<path d="M-2.5 -2.5 Q-2.5 -5.5 0 -5.5 Q2.6 -5.5 2.6 -3 Q2.6 -1 0 0 V1.6" fill="none" stroke="#2a170b" stroke-width="1.6"/><circle cy="4" r="1.2"/>' },
+  swarm: { fill: '#f0dc6e', mark: '<circle cx="-3" cy="-2.6" r="2"/><circle cx="3" cy="-3" r="2"/><circle cx="-3.4" cy="3" r="2"/><circle cx="2.6" cy="2.8" r="2"/>' },
+  thorn: { fill: '#d9b48c', mark: '<path d="M0 -6.5 L2.2 0 H-2.2Z M-5.4 -2.6 L-1 2 L-3.6 4Z M5.4 -2.6 L3.6 4 L1 2Z"/><path d="M-5 5 H5" stroke="#2a170b" stroke-width="1.6"/>' },
+  brew: { fill: '#8fc9b0', mark: '<path d="M-5 -1 H5 C5 4 3 5.6 0 5.6 C-3 5.6 -5 4 -5 -1Z"/><circle cx="-1.8" cy="-3.4" r="1.2"/><circle cx="2" cy="-4.8" r="1.4"/>' },
+  trail: { fill: '#c3cdf0', mark: '<ellipse cx="-3.4" cy="3.4" rx="1.8" ry="2.4"/><ellipse cx=".2" cy="-.6" rx="1.8" ry="2.4"/><ellipse cx="3.8" cy="-4" rx="1.6" ry="2.1"/>' },
   empty: { fill: '#8a7a66', mark: '' },
 };
 

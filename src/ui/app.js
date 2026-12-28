@@ -5,7 +5,7 @@ import { t, setCatalog, pickLang, currentLang } from '../i18n/i18n.js';
 import { createCore, createDiag, createNavigation, openFile, saveFile } from '../../vendor/truegames-core/client/index.js';
 import plugin from '../plugin/index.js';
 import {
-  contentOf, chapterOf, placeError, trickError, enemyAt, threatAt, roleTricks, nextChoices, pips, trickCost, eventOptionError, RULES, ATTACKS,
+  contentOf, chapterOf, placeError, trickError, enemyAt, threatAt, roleTricks, nextChoices, pips, fieldBonus, trickCost, eventOptionError, RULES, ATTACKS,
 } from '../rules/rules.js';
 import { STORIES, DEFAULT_STORY } from '../content/index.js';
 import { pip, enemy as enemyArt, die as dieArt, icon, storeroom } from './art.js';
@@ -1599,7 +1599,7 @@ function previewText(i, el) {
   const err = placeError(c, s, m);
   if (err) return errText(err);
   const d = f.dice[i];
-  const p = pips(c, s, d, m);
+  const p = pips(c, s, d, m) + fieldBonus(c, s, d, m.f);
   const times = d.k === 'double' ? 2 : 1;
   if (m.f === 'atk') {
     const first = p * f.mult + f.firstAtk;

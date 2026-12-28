@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.15.0 – 29.12.2026
+
+- Vier neue Seitenarten reagieren auf deinen Aufbau: Schwarm, Stachel, Sud und Fährte.
+- Sieben neue Fundstücke ändern die Spielweise: Schnalle, Honiglöffel, Lederriemen, Kreisel, Pfeifenkopf, Glöckchen und Reißzwecke.
+- In einer Auswahl kommt keine Seitenart mehr doppelt vor. Arten aus der letzten Auswahl sind seltener, passende zu deinen Würfeln häufiger.
+- Fundstücke für eine Seitenart kommen nur noch, wenn du die Art auf deinen Würfeln hast.
+- Laufende Streifzüge gehen weiter. Die neue Beute gibt es dort ab dem nächsten Kampf.
+
 ## 0.14.1 – 28.12.2026
 
 - Das Siegbild zeigt links eine Garnrolle. Vorher lag dort ein unscharfes dunkelrotes Rechteck.

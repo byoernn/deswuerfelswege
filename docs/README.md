@@ -15,7 +15,7 @@ Stand: 22.12.2026
 - Keine Rangliste, kein Server.
 - Keine freispielbaren Inhalte.
 - Figur: junge Ratte „Pip“.
-- Umfang Version 1: Kapitel 1 bis 3 (Schenke, Krämerladen, Kanalisation), 4 Rollen, 12 Seitenarten, etwa 30 Fundstücke.
+- Umfang Version 1: Kapitel 1 bis 3 (Schenke, Krämerladen, Kanalisation), 4 Rollen, 16 Seitenarten, 37 Fundstücke.
 
 - Weitere Vorschläge angenommen: Schreibweise „Des Würfels Wege“ (Logo „DesWürfelsWege“), „Kniff“ statt „Zauber“, täglicher Streifzug ohne Rangliste, Rückgängig im normalen Streifzug, erzeugte Klänge ohne Musik.
 - M0 ist damit abgenommen.

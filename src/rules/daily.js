@@ -62,9 +62,11 @@ export function dailySeed(date) {
 export function dailyPlan(c, seed) {
   const r = stream(seed, 'daily');
   const chapter = c.chapters[pick(r, c.chapters.length)].id;
-  const role = c.roles[pick(r, c.roles.length)].id;
+  const hero = c.roles[pick(r, c.roles.length)];
+  const role = hero.id;
   const rule = c.dailies.rules[pick(r, c.dailies.rules.length)].id;
-  const pool = c.relics.filter((x) => !c.dailies.noStartRelic.includes(x.id));
+  // Ein Fundstück für eine Seitenart nützt nur einer Rolle, die mit der Art startet.
+  const pool = c.relics.filter((x) => !c.dailies.noStartRelic.includes(x.id) && (!x.kind || hero.dice.some((d) => d.some((f) => f.k === x.kind))));
   const relic = pool[pick(r, pool.length)].id;
   return { chapter, role, rule, relic, difficulty: c.dailies.difficulty, life: c.dailies.life };
 }

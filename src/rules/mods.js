@@ -5,6 +5,7 @@ export const RELIC_TYPES = [
   'rerolls', 'noWeb', 'kindBonus', 'firstMoveBlock', 'startPouch', 'startBlock', 'firstAtk', 'healAfterFight', 'maxHp',
   'supplyHeal', 'startPoison', 'trickDiscount', 'offers', 'lowBonus', 'moveBlock', 'killPouch', 'killHeal', 'lowLifeDef',
   'guardianAtk', 'poisonBonus', 'pouchMax', 'benchExtra',
+  'atkBlock', 'overheal', 'pouchKeep', 'thirdDie', 'poisonSpread', 'cleanPouch', 'thorns',
 ];
 export const HARD_TYPES = ['enemyHp', 'supplyHeal', 'guardianHp', 'enemyDmg', 'maxHp', 'emptyFace', 'offers', 'guardianHeal'];
 

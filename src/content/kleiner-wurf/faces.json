@@ -1,6 +1,21 @@
 {
-  "kinds": ["num", "poison", "double", "mirror", "spark", "sweep", "anchor", "jump", "patch", "chain", "echo", "joker", "empty"],
+  "kinds": ["num", "poison", "double", "mirror", "spark", "sweep", "anchor", "jump", "patch", "chain", "echo", "joker", "swarm", "thorn", "brew", "trail", "empty"],
   "fixed": ["mirror", "joker", "empty"],
+  "values": {
+    "swarm": { "n": 1, "max": 5 },
+    "thorn": { "n": 0.5, "max": 8 },
+    "brew": { "n": 1, "max": 6 },
+    "trail": { "n": 2 }
+  },
+  "match": {
+    "swarm": ["swarm"],
+    "thorn": ["anchor"],
+    "anchor": ["thorn"],
+    "brew": ["poison"],
+    "poison": ["brew"],
+    "trail": ["jump"],
+    "jump": ["trail"]
+  },
   "offers": [
     { "k": "num", "p": 5, "w": 3 },
     { "k": "num", "p": 6, "w": 2 },
@@ -23,6 +38,14 @@
     { "k": "chain", "p": 4, "w": 1 },
     { "k": "echo", "p": 2, "w": 2 },
     { "k": "echo", "p": 3, "w": 1 },
-    { "k": "joker", "p": 6, "w": 1 }
+    { "k": "joker", "p": 6, "w": 1 },
+    { "k": "swarm", "p": 4, "w": 2 },
+    { "k": "swarm", "p": 5, "w": 1 },
+    { "k": "thorn", "p": 4, "w": 2 },
+    { "k": "thorn", "p": 5, "w": 1 },
+    { "k": "brew", "p": 4, "w": 1 },
+    { "k": "brew", "p": 5, "w": 1 },
+    { "k": "trail", "p": 4, "w": 2 },
+    { "k": "trail", "p": 5, "w": 1 }
   ]
 }

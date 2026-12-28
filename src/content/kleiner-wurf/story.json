@@ -16,6 +16,10 @@
     "elite": 4,
     "guardian": 3
   },
+  "offerWeights": {
+    "repeat": 0.3,
+    "match": 2
+  },
   "map": {
     "rows": 4,
     "lanes": 3,

@@ -18,7 +18,7 @@ Quellen: Ideen-Dokument „TrueGames Spielideen“ (Abschnitt D), Antworten des 
 | Rangliste | Keine. Das Spiel braucht keinen Server und keine Anmeldung. |
 | Freischalten | Keine freispielbaren Inhalte. Alle Rollen, Seiten, Fundstücke und Kapitel sind von Anfang an da. |
 | Figur | Eine junge Ratte namens „Pip“ |
-| Umfang Version 1 | Kapitel 1 bis 3, 4 Rollen, 12 Seitenarten, etwa 30 Fundstücke |
+| Umfang Version 1 | Kapitel 1 bis 3, 4 Rollen, 16 Seitenarten, 37 Fundstücke |
 | Weitere Vorschläge | Am 22.12.2026 alle angenommen: Schreibweise, „Kniff“ statt „Zauber“, täglicher Streifzug ohne Rangliste, Rückgängig im normalen Streifzug, erzeugte Klänge ohne Musik, deutscher Name auch im Englischen |
 | Name | App „Des Würfels Wege“, erste Geschichte „Kleiner Wurf“. Später kommen weitere Geschichten mit demselben Spielprinzip in die App. Der erste Vorschlag „Diceventure“ ist verworfen, weil „DiceVenture Dungeon“ angekündigt ist. |
 
@@ -224,9 +224,13 @@ Jede Seite hat eine Augenzahl von 0 bis 6 und optional eine Art. Eine Seite ohne
 | Kette | Jeder weitere Würfel in diesem Zug zählt 1 Auge mehr. | besonders |
 | Echo | Nach dem Ablegen kommt der Würfel einmal neu gewürfelt in die Schale zurück. | besonders |
 | Joker | Beim Ablegen wählst du die Augen von 1 bis 6. | besonders |
+| Schwarm | 1 Auge mehr für jede weitere Schwarm-Seite im ganzen Würfelsatz, höchstens 5. | selten |
+| Stachel | Auf Angriff kommt die Hälfte der Deckung dazu, höchstens 8. Die Deckung bleibt. | selten |
+| Sud | Auf Angriff kommt das Gift des Ziels dazu, höchstens 6. Das Gift bleibt. | selten |
+| Fährte | Auf Angriff und Deckung 2 Augen mehr für jede weitere Spalte, in der die Figur in diesem Zug war. | selten |
 | Leer | 0 Augen. Entsteht durch „Kleben“. Nur auf Bewegung oder Kniff nutzbar. | – |
 
-Version 1 hat 12 Seitenarten. Alle sind von Anfang an im Pool. Neue Arten kommen später als Inhalt dazu, ohne die Regeln zu ändern.
+Das Spiel hat 16 Seitenarten, seit 0.15.0 mit Schwarm, Stachel, Sud und Fährte. Alle sind von Anfang an im Pool. Neue Arten kommen später als Inhalt dazu, ohne die Regeln zu ändern.
 
 ### Seiten bekommen und ändern
 
@@ -237,6 +241,12 @@ Version 1 hat 12 Seitenarten. Alle sind von Anfang an im Pool. Neue Arten kommen
 | Nach einem Wächter | 3 Seiten zur Wahl, dazu ein Fundstück. Nach dem Endwächter nur das Fundstück. |
 | Werkbank | Eine Aktion: Seite um 1 Auge verbessern (höchstens 6), Seite abschleifen und durch eine Zahlseite mit 3 Augen ersetzen, oder zwei Seiten zwischen Würfeln tauschen |
 | Ereignis | Kleine Entscheidungen mit Seiten, Leben oder Fundstücken |
+
+So entsteht die Auswahl nach einem Kampf (seit 0.15.0):
+
+- Keine Seitenart kommt in einer Auswahl doppelt vor.
+- Arten aus der letzten Auswahl haben nur 0,3-faches Gewicht (`offerWeights.repeat` in `story.json`).
+- Arten, die zum Würfelsatz passen, haben doppeltes Gewicht (`offerWeights.match`). Welche Arten zusammenpassen, steht in `faces.json` unter `match`, zum Beispiel Sud zu Gift und Stachel zu Anker.
 
 ### Fundstücke
 
@@ -274,8 +284,15 @@ Fundstücke sind dauerhafte Vorteile für einen Streifzug. Im Spiel sind es Ding
 | Apfelkern | Gift macht 1 Schaden mehr. |
 | Garnrolle | Der Beutel fasst 5 mehr. |
 | Messingschlüssel | An der Werkbank 2 Arbeiten. |
+| Schnalle | Jeder Angriffs-Würfel gibt 1 Deckung. |
+| Honiglöffel | Heilung über das volle Leben hinaus wird im Kampf zu Deckung. |
+| Lederriemen | Die Hälfte des Beutels bleibt für den nächsten Kampf. |
+| Kreisel | Der dritte Würfel, der in einem Zug abgelegt wird, zählt 3 Augen mehr. |
+| Pfeifenkopf | Flieht ein vergifteter Gegner, zieht sein Gift zum nächsten weiter. |
+| Glöckchen | Kostet ein Gegnerzug kein Leben, kommen 2 in den Beutel. |
+| Reißzwecke | Wer die Figur angreift und trifft, bekommt 3 Schaden. |
 
-Version 1 hat 30 Fundstücke. Alle sind von Anfang an im Pool. Die Werte stehen in `src/content/kleiner-wurf/relics.json`.
+Das Spiel hat 37 Fundstücke. Alle sind von Anfang an im Pool. Ein Fundstück für eine Seitenart, zum Beispiel die Giftbeere, kommt nur, wenn die Art im Würfelsatz ist. Die Werte stehen in `src/content/kleiner-wurf/relics.json`.
 
 ### Ereignisse
 
@@ -740,6 +757,7 @@ Simulation mit 600 Streifzügen je Rolle und Kapitel, Planer, Schwierigkeit 0:
 | Altershinweis | Info zeigt „USK 6 (eigene Einstufung)“ mit kurzer Beschreibung der Inhalte |
 | Katalog | Entwurf des Eintrags, Icon, Cover, 4 Bildschirmfotos und abgehakte Checkliste in `docs/katalog/` |
 | Kniffe überarbeitet (0.7.11) | Auftrag des Inhabers vom 23.12.2026. Test: je Rolle ohne Kniffe, mit allen und mit je einem Kniff (300 Streifzüge, Krämerladen und Kanalisation). Ergebnis: Ausfall, Bittertee, Köder, Pfefferkorn und Schattensprung brachten fast nichts, Kamille und Brotkrume sehr viel. Der Planer wählt Kniffe jetzt nach Nutzen: Er spielt jeden Kniff im Kopf durch und vergleicht den besten Plan danach mit dem Plan ohne Kniff. Neue Kosten: Ausfall 14 → 10, Topfdeckel 12 → 9, Köder 6 → 4, Pfefferkorn 6 → 5 (Wirkung −2 → −3), Wirbel 9 → 7, Schattensprung 12 → 9, Brennnessel 8 → 7, Kamille 6 → 7, Bittertee 13 → 6. Planer, Stufe 0 (Nadelfechter / Knopfträger / Huscher / Kräuterkundler): Schenke 80 / 87 / 78 / 81 %, Krämerladen 67 / 73 / 53 / 72 %, Kanalisation 62 / 58 / 58 / 65 %. Stufe 10, Schenke: 9 bis 11 %. Einsteiger, Schenke: 20 / 24 / 56 / 23 %. Offen: Ausfall setzt der Planer weiter fast nie ein, weil er den Beutel nicht ansparen kann. Das zeigen erst Tests mit Personen. |
+| Beute abwechslungsreicher (0.15.0) | Auftrag des Inhabers vom 29.12.2026. Gemessen über 3 Kapitel und 4 Rollen: Auswahlen mit einer Art aus der letzten Auswahl 68 → 22 %, mit doppelter Art 9 → 0 %. Planer im Mittel (150 Streifzüge je Rolle): Schenke 79 → 79 %, Krämerladen 83 → 77 %, Kanalisation 61 → 66 %. Einsteiger bleibt überall innerhalb von 3 Punkten. Stärkste neue Fundstücke als Start-Geschenk: Glöckchen und Reißzwecke. |
 | Huscher 28 Leben (0.7.10) | Entscheidung des Inhabers vom 23.12.2026. Grund: Bellos Angriff (26) warf den Huscher mit 26 Leben aus vollem Leben mit einem Treffer. Planer: Krämerladen 45 → 52 %, Kanalisation 47 → 55 %, Schenke 76 → 78 %; Einsteiger in der Schenke 50 → 54 %. |
 | Huscher (nach M6) | Bewegung senkt Gift auf der Figur um 1. Der Wirbel trifft breite Gegner pro besuchter Spalte. Planer, Huscher: Kanalisation 36,8 % → 47,5 %, Krämerladen 45 % (unverändert, Bello mit 3 Spalten), Schenke 76 %, Einsteiger Schenke 50 %. |
 | Fehler behoben | Der Knopf „Los geht's“ im Aufbruch übergab das Klick-Ereignis als Option. Seit M5 startete dadurch jeder normale Streifzug in der Schenke mit Nadelfechter auf Stufe 0. Der e2e-Test prüft jetzt die Wahl. |

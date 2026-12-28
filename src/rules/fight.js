@@ -58,7 +58,7 @@ export function startFight(c, s, group, scale) {
       return e;
     }),
   };
-  s.fight.pouch = Math.min(s.fight.pouchMax, relic(c, s, 'startPouch'));
+  s.fight.pouch = Math.min(s.fight.pouchMax, relic(c, s, 'startPouch') + Math.floor((s.pouchLeft || 0) * relic(c, s, 'pouchKeep')));
   startTurn(c, s);
 }
 
@@ -119,14 +119,36 @@ export function enemyAt(f, col) {
 
 /**
  * Augen eines Würfels beim Ablegen: Joker nach Wahl, Spiegel wie der letzte Würfel,
- * dazu Kette, Kiesel und Fundstücke für die Seitenart. Ohne Boni der Felder.
+ * dazu Kette, Kiesel, Schwarm und Fundstücke. Ohne Boni der Felder (siehe fieldBonus).
  */
 export function pips(c, s, d, m = {}) {
   if (d.k === 'empty') return 0;
   const f = s.fight;
   let n = d.k === 'joker' ? (m.joker ?? 6) : d.k === 'mirror' ? (f.last ?? d.p) : d.p;
   if (n <= 2) n += relic(c, s, 'lowBonus');
+  if (d.k === 'swarm') n += swarmBonus(c, s.set);
+  if (f.dice.filter((x) => x.at !== null).length === 2) n += relic(c, s, 'thirdDie');
   return n + f.chain + relic(c, s, 'kindBonus', d.k);
+}
+
+/** Schwarm: Augen für jede weitere Schwarm-Seite im ganzen Würfelsatz, bis zur Grenze aus faces.json. */
+export function swarmBonus(c, set) {
+  const { n, max } = c.faces.values.swarm;
+  const others = set.flat().filter((x) => x.k === 'swarm').length - 1;
+  return Math.max(0, Math.min(max, others * n));
+}
+
+/**
+ * Augen, die eine Seitenart nur auf einem Feld dazubekommt: Stachel (Angriff: Anteil der Deckung),
+ * Sud (Angriff: Gift des Ziels), Fährte (Angriff und Deckung: besuchte Spalten).
+ */
+export function fieldBonus(c, s, d, field) {
+  const f = s.fight;
+  const v = c.faces.values[d.k];
+  if (d.k === 'thorn' && field === 'atk') return Math.min(v.max, Math.floor(f.block * v.n));
+  if (d.k === 'brew' && field === 'atk') return Math.min(v.max, (enemyAt(f, f.col)?.poison || 0) * v.n);
+  if (d.k === 'trail' && (field === 'atk' || field === 'def')) return (f.visited.length - 1) * v.n;
+  return 0;
 }
 
 /** Spalten, die ein Würfel mit `p` Augen von `from` aus erreicht. Sprung erreicht jede Spalte. */
@@ -150,7 +172,12 @@ export function hitEnemy(c, s, e, n, events, via) {
     const p = relic(c, s, 'killPouch');
     if (p) addPouch(f, p, events);
     const h = relic(c, s, 'killHeal');
-    if (h) heal(s, h, events);
+    if (h) healFight(c, s, h, events);
+    // Pfeifenkopf: Das Gift zieht zum nächsten Gegner weiter.
+    if (e.poison > 0 && f.enemies.length && relic(c, s, 'poisonSpread')) {
+      const near = [...f.enemies].sort((a, b) => Math.abs(a.col - e.col) - Math.abs(b.col - e.col) || a.col - b.col)[0];
+      poisonEnemy(near, e.poison, events);
+    }
   }
 }
 
@@ -184,6 +211,12 @@ export function heal(s, n, events) {
   s.hp += got;
   events.push({ e: 'heal', n: got, hp: s.hp });
   return got;
+}
+
+/** Heilung im Kampf. Honiglöffel: Was über das volle Leben hinausgeht, wird Deckung. */
+function healFight(c, s, n, events) {
+  const over = (n - heal(s, n, events)) * relic(c, s, 'overheal');
+  if (over > 0) addBlock(s.fight, over, events);
 }
 
 /** Kann der Würfel auf das Feld? Liefert einen Fehlercode oder null. */
@@ -227,13 +260,13 @@ export function trickError(c, s, m) {
   const fx = t.effect;
   switch (fx.type) {
     case 'damage': return fx.target === 'column' && !(Number.isInteger(m.col) && enemyAt(f, m.col)) ? 'no_target' : null;
-    case 'heal': return s.hp >= s.maxHp ? 'full_life' : null;
+    case 'heal': return s.hp >= s.maxHp && !relic(c, s, 'overheal') ? 'full_life' : null;
     case 'mult': return f.mult > 1 ? 'already_active' : null;
     case 'bash': return !enemyAt(f, f.col) ? 'no_target' : f.block < 1 ? 'no_block' : null;
     case 'lure': return f.lure !== null ? 'already_active' : null;
     case 'whirl': return whirlTargets(f).length === 0 ? 'no_target' : null;
     case 'shadow': return f.dodge ? 'already_active' : null;
-    case 'chamomile': return s.hp >= s.maxHp && !f.venom && !f.dice.some((d) => d.trapped && d.at === null) ? 'full_life' : null;
+    case 'chamomile': return s.hp >= s.maxHp && !relic(c, s, 'overheal') && !f.venom && !f.dice.some((d) => d.trapped && d.at === null) ? 'full_life' : null;
     case 'bittertea': return !f.enemies.some((e) => e.poison > 0) ? 'no_poison' : null;
     default: return null;
   }
@@ -281,13 +314,15 @@ export function place(c, s, m, events) {
     }
   } else {
     for (let t = 0; t < times; t++) {
-      if (m.f === 'atk') attack(c, s, d, n, events);
+      if (m.f === 'atk') attack(c, s, d, n + fieldBonus(c, s, d, 'atk'), events);
       else if (m.f === 'def') {
         const low = s.hp < s.maxHp / 2 ? relic(c, s, 'lowLifeDef') : 0;
-        if (d.k === 'patch') heal(s, n + low, events);
-        else addBlock(f, n + low, events, d.k === 'anchor');
+        if (d.k === 'patch') healFight(c, s, n + low, events);
+        else addBlock(f, n + low + fieldBonus(c, s, d, 'def'), events, d.k === 'anchor');
       } else addPouch(f, n * (d.k === 'spark' ? 2 : 1), events);
     }
+    const guard = m.f === 'atk' ? relic(c, s, 'atkBlock') : 0;
+    if (guard) addBlock(f, guard, events);
   }
   if (d.k === 'chain') f.chain += 1;
   if (d.k === 'echo' && !d.echoed) {
@@ -308,7 +343,7 @@ export function trick(c, s, m, events) {
   const fx = t.effect;
   switch (fx.type) {
     case 'damage': hitEnemy(c, s, enemyAt(f, m.col), fx.n, events, 'trick'); break;
-    case 'heal': heal(s, fx.n, events); break;
+    case 'heal': healFight(c, s, fx.n, events); break;
     case 'mult': f.mult = fx.n; break;
     case 'bash': hitEnemy(c, s, enemyAt(f, f.col), f.block, events, 'trick'); break;
     case 'guard': addBlock(f, fx.n, events, true); break;
@@ -318,7 +353,7 @@ export function trick(c, s, m, events) {
     case 'shadow': f.dodge = true; break;
     case 'nettle': for (const e of f.enemies) poisonEnemy(e, fx.n, events); break;
     case 'chamomile':
-      heal(s, fx.n, events);
+      healFight(c, s, fx.n, events);
       for (const d of f.dice) d.trapped = false;
       f.venom = 0;
       break;
@@ -401,6 +436,7 @@ function stick(s, e, events) {
 export function endTurn(c, s, events) {
   const f = s.fight;
   const order = [...f.enemies].sort((a, b) => a.col - b.col);
+  const before = s.hp;
   for (const e of order) {
     e.block = 0;
     const { k, n } = e.intent;
@@ -411,7 +447,11 @@ export function endTurn(c, s, events) {
       if (dmg > 0 && f.dodge) {
         f.dodge = false;
         events.push({ e: 'dodge', uid: e.uid, id: e.id, col: e.col });
-      } else if (dmg > 0) hurt(s, dmg, events, e.uid);
+      } else if (dmg > 0) {
+        hurt(s, dmg, events, e.uid);
+        const back = relic(c, s, 'thorns');
+        if (back && s.hp > 0) hitEnemy(c, s, e, back, events, 'thorns');
+      }
       else events.push({ e: 'miss', uid: e.uid, id: e.id, col: e.col });
     } else if (k === 'armor') e.block = n;
     else if (k === 'lurk') e.lurk = true;
@@ -429,6 +469,9 @@ export function endTurn(c, s, events) {
     }
     if (s.hp === 0) return false;
   }
+  // Glöckchen: Der Gegnerzug hat kein Leben gekostet.
+  const calm = s.hp >= before ? relic(c, s, 'cleanPouch') : 0;
+  if (calm) addPouch(f, calm, events);
   // Gift auf der Figur: Schaden durch die Deckung, sinkt dann um 1.
   if (f.venom > 0) {
     const n = f.venom;

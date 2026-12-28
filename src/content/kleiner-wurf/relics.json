@@ -28,5 +28,12 @@
   { "id": "zinnloeffel", "type": "guardianAtk", "n": 2 },
   { "id": "apfelkern", "type": "poisonBonus", "n": 1 },
   { "id": "garnrolle", "type": "pouchMax", "n": 5 },
-  { "id": "messingschluessel", "type": "benchExtra", "n": 1 }
+  { "id": "messingschluessel", "type": "benchExtra", "n": 1 },
+  { "id": "schnalle", "type": "atkBlock", "n": 1 },
+  { "id": "honigloeffel", "type": "overheal", "n": 1 },
+  { "id": "lederriemen", "type": "pouchKeep", "n": 0.5 },
+  { "id": "kreisel", "type": "thirdDie", "n": 3 },
+  { "id": "pfeifenkopf", "type": "poisonSpread", "n": 1 },
+  { "id": "gloeckchen", "type": "cleanPouch", "n": 2 },
+  { "id": "reisszwecke", "type": "thorns", "n": 3 }
 ]

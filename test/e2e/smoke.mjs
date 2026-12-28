@@ -98,8 +98,9 @@ try {
   await page.waitForSelector('.fight');
   assert.match(await page.textContent('.stat.where'), /Zug 2/);
 
-  // Tastatur: 1 wählt, K legt in den Beutel.
-  await page.keyboard.press('1');
+  // Tastatur: Eine Ziffer wählt, K legt in den Beutel. Ein Würfel im Netz darf nicht in den Beutel, also den ersten freien nehmen.
+  const free = await page.evaluate(() => JSON.parse(localStorage['dww.v1.run']).state.fight.dice.findIndex((d) => !d.trapped && d.k !== 'empty'));
+  await page.keyboard.press(String(free + 1));
   await page.keyboard.press('k');
   assert.equal(await page.locator('.die.used').count(), 1);
 

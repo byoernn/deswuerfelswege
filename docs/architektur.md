@@ -111,7 +111,7 @@ beute k  = stream(master, "loot", k)
 | Datei | Inhalt |
 | --- | --- |
 | `src/rules/random.js` | `mulberry32`, benannte Zufallsströme `stream(master, ...teile)` |
-| `src/rules/fight.js` | Kampf: Gegner aufstellen, Würfe, 12 Seitenarten, Kniffe aller Rollen, Eigenschaften, Absichten, Gefahr, Gegnerzug, Gift, breite Gegner |
+| `src/rules/fight.js` | Kampf: Gegner aufstellen, Würfe, 16 Seitenarten, Kniffe aller Rollen, Eigenschaften, Absichten, Gefahr, Gegnerzug, Gift, breite Gegner |
 | `src/rules/map.js` | Weg eines Abschnitts: Reihen, Knotentypen nach Gewicht, Verbindungen |
 | `src/rules/daily.js` | Täglicher Streifzug: SHA-256 ohne Web Crypto, `dailySeed(datum)`, `todayUTC()`, `dailyPlan(inhalte, startwert)` |
 | `src/rules/mods.js` | Summen der Fundstücke und Erschwernisse, Eigenschaft der Rolle |
