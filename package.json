@@ -11,10 +11,10 @@
     "e2e": "node test/e2e/smoke.mjs && node test/e2e/back.mjs && node test/e2e/tipp-nach-wisch.mjs && node test/e2e/diag.mjs && node test/e2e/backup.mjs && node test/e2e/kampf.mjs && node test/e2e/einstieg.mjs && node test/e2e/komfort.mjs",
     "sim": "node tools/sim.mjs",
     "assets": "node tools/assets.mjs",
-    "build": "node tools/build.mjs",
-    "release:check": "node tools/check-version.mjs && node tools/build.mjs && node tools/sw-hashes.mjs --check dist/sw.js && npm test",
+    "build": "npm test && node tools/build.mjs",
+    "release:check": "node tools/check-version.mjs && npm run build && node tools/sw-hashes.mjs --check dist/sw.js",
     "fuzz": "node tools/fuzz.mjs",
-    "deploy": "node tools/build.mjs && npx wrangler@4 deploy"
+    "deploy": "npm run build && npx wrangler@4 deploy"
   },
   "engines": {
     "node": ">=20"

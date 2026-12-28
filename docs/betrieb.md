@@ -33,8 +33,8 @@ Stand: 22.12.2026 · Gliederung: kurz, ergänzt `architektur.md` Kapitel 7 · Sc
 Nur auf ausdrückliche Anweisung des Inhabers. Jeder Push auf `main` geht live.
 
 1. `npm test` und `npm run e2e` müssen grün sein. Nach Änderungen an Oberfläche oder Texten auch `npm run fuzz`.
-2. Bei geänderten Dateien: `npm run assets` und Version erhöhen (`version.txt`, `package.json`, `src/plugin/index.js`, `public/sw.js`, Abschnitt in `CHANGELOG.md`). `npm run release:check` prüft Version, Build, Fingerabdrücke in `dist/sw.js` und alle Regel-Tests (`npm test`). Dieselbe Prüfung läuft in der Release-Action. Schlägt sie fehl, gibt es weder Tag noch Release. **Achtung:** Workers Builds läuft davon unabhängig und veröffentlicht trotzdem. Die Prüfung vor dem Push bleibt Pflicht. Die Touch-Tests (`npm run e2e`) brauchen einen Browser und laufen nur vor dem Commit.
-3. Push auf `main`. Cloudflare baut und veröffentlicht dann selbst (Workers Builds seit 26.12.2026, Build `npm run build`, Deploy `npx wrangler deploy`).
+2. Bei geänderten Dateien: `npm run assets` und Version erhöhen (`version.txt`, `package.json`, `src/plugin/index.js`, `public/sw.js`, Abschnitt in `CHANGELOG.md`). `npm run release:check` prüft Version, Build, Fingerabdrücke in `dist/sw.js` und alle Regel-Tests (`npm test`). Dieselbe Prüfung läuft in der Release-Action. Schlägt sie fehl, gibt es weder Tag noch Release. Die Touch-Tests (`npm run e2e`) brauchen einen Browser und laufen nur vor dem Commit.
+3. Push auf `main`. Cloudflare baut und veröffentlicht dann selbst (Workers Builds seit 26.12.2026, Build `npm run build`, Deploy `npx wrangler deploy`). `npm run build` führt zuerst alle Regel-Tests aus. Schlägt einer fehl, bricht der Build ab und die alte Version bleibt online.
 4. Von Hand nur im Notfall: `npm run deploy` mit `CLOUDFLARE_API_TOKEN` und `CLOUDFLARE_ACCOUNT_ID`.
 5. Prüfen: Startseite, `sw.js`, eine Schrift, `manifest.webmanifest` liefern 200; eine unbekannte Adresse liefert 404. Danach `node tools/sw-hashes.mjs --live https://deswuerfelswege.byoernn.workers.dev/ dist/sw.js`.
 
