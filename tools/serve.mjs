@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stampedSw } from './assets.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const port = Number(process.env.PORT || 8080);
@@ -18,7 +19,7 @@ createServer(async (req, res) => {
       : join(root, 'public', safe);
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   try {
-    const body = await readFile(file);
+    const body = safe === '/sw.js' ? await stampedSw() : await readFile(file);
     res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
     res.end(body);
   } catch {

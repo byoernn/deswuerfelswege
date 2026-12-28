@@ -2,9 +2,11 @@
 // Aufruf `npm run assets` schreibt die Liste in public/sw.js (zwischen den Markierungen)
 // und die JS-Module der Startseite als <link rel="modulepreload"> in public/index.html.
 // Tests prüfen, dass beide Listen zum Stand auf der Platte passen.
+import { readFileSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative, sep, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stamp } from './sw-hashes.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const SKIP = new Set(['sw.js']);
@@ -41,11 +43,12 @@ const END = '// </assets>';
 export async function assetsInSw() {
   const text = await readFile(SW_FILE, 'utf8');
   const block = text.slice(text.indexOf(START) + START.length, text.indexOf(END));
-  return JSON.parse(block.replace(/^\s*const ASSETS = /, '').replace(/;\s*$/, ''));
+  return JSON.parse(block.replace(/^\s*const FILES = /, '').replace(/;\s*$/, ''));
 }
 
 // URL in der App → Datei auf der Platte (wie tools/serve.mjs).
 function fileOf(u) {
+  if (u === 'index.html') return INDEX_FILE;
   if (u.startsWith('./vendor/truegames-core/')) return join(root, 'node_modules/truegames-core/src', u.slice('./vendor/truegames-core/'.length));
   if (u.startsWith('./src/')) return join(root, u.slice(2));
   return join(root, 'public', u.slice(2));
@@ -55,6 +58,9 @@ const urlOf = (file) => {
   if (file.startsWith(core + sep)) return url(core, file, './vendor/truegames-core/');
   return url(root, file, './');
 };
+
+/** sw.js mit Fingerabdrücken aller Dateien, für Build und Entwicklungs-Server (truegames-core/docs/versionen.md). */
+export const stampedSw = async () => stamp(await readFile(SW_FILE, 'utf8'), (u) => readFileSync(fileOf(u)));
 
 /** Alle JS-Module, die die Startseite statisch lädt (ohne app.js selbst), sortiert. */
 export async function moduleGraph(entry = './src/ui/app.js') {
@@ -91,7 +97,7 @@ export async function preloadsInIndex() {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const text = await readFile(SW_FILE, 'utf8');
   const list = await listAssets();
-  const block = `${START}\nconst ASSETS = ${JSON.stringify(list, null, 2)};\n${END}`;
+  const block = `${START}\nconst FILES = ${JSON.stringify(list, null, 2)};\n${END}`;
   await writeFile(SW_FILE, text.slice(0, text.indexOf(START)) + block + text.slice(text.indexOf(END) + END.length));
   console.log(`${list.length} Dateien in public/sw.js`);
   const mods = await moduleGraph();

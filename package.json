@@ -1,14 +1,14 @@
 {
   "name": "deswuerfelswege",
-  "version": "0.7.13",
+  "version": "0.8.3",
   "private": true,
   "type": "module",
   "description": "Des Würfels Wege: Würfel-Abenteuer für eine Hand. Erste Geschichte: Kleiner Wurf",
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-only",
   "scripts": {
     "test": "node --test test/*.test.js",
     "start": "node tools/serve.mjs",
-    "e2e": "node test/e2e/smoke.mjs && node test/e2e/diag.mjs && node test/e2e/backup.mjs",
+    "e2e": "node test/e2e/smoke.mjs && node test/e2e/back.mjs && node test/e2e/tipp-nach-wisch.mjs && node test/e2e/diag.mjs && node test/e2e/backup.mjs",
     "sim": "node tools/sim.mjs",
     "assets": "node tools/assets.mjs",
     "build": "node tools/build.mjs",
@@ -20,6 +20,6 @@
     "node": ">=20"
   },
   "dependencies": {
-    "truegames-core": "github:byoernn/truegames-core#v0.8.1"
+    "truegames-core": "github:byoernn/truegames-core#v0.14.0"
   }
 }

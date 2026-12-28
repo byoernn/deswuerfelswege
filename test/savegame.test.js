@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import { LocalRoom } from '../node_modules/truegames-core/src/client/local-room.js';
 import plugin from '../src/plugin/index.js';
 import { STORIES } from '../src/content/index.js';
-import { parseBackup, cleanProfile, cleanSettings, cleanTips, cleanSetout, cleanDaily, looksLikeRun, BACKUP_KIND, BACKUP_LIMIT } from '../src/ui/savegame.js';
+import { parseBackup, cleanProfile, cleanSettings, cleanTips, cleanSetout, cleanDaily, looksLikeRun, soundState, BACKUP_KIND, BACKUP_LIMIT } from '../src/ui/savegame.js';
 import { store } from '../src/ui/store.js';
 
 const story = STORIES['kleiner-wurf'];
 const canRestore = (snap) => {
-  try { return looksLikeRun(snap) && !!LocalRoom.restore(plugin, snap, {}); } catch { return false; }
+  try { return looksLikeRun(snap) && soundState(LocalRoom.restore(plugin, snap, {}).state, story); } catch { return false; }
 };
 const parse = (data, extra = {}) => parseBackup(JSON.stringify({ kind: BACKUP_KIND, v: 1, data, ...extra }), { story, canRestore });
 // So sah ein Profil in 0.7.12 und davor aus: ohne roleWins, dailyWon und achieved.
@@ -73,10 +73,24 @@ test('Sicherung: gültige Datei mit laufendem Streifzug kommt vollständig an', 
   assert.deepEqual({ ...res.data, profile: null }, { ...data, profile: null });
   assert.equal(res.data.profile.runs, 4);
   // Passt nur der Streifzug nicht, kommt der Rest trotzdem an.
-  const broken = parse({ ...data, run: { ...data.run, history: [{ seat: 0, move: { k: 'gibtsnicht' } }] } });
-  assert.equal(broken.runLost, true);
-  assert.equal('run' in broken.data, false);
+  const old = { ...data.run, history: [{ seat: 0, move: { k: 'gibtsnicht' } }] };
+  for (const state of [undefined, null, {}, { ...data.run.state, phase: 'fight', fight: { dice: [] } }, { ...data.run.state, role: 'fremd' }, { ...data.run.state, set: [] }]) {
+    const broken = parse({ ...data, run: { ...old, state } });
+    assert.equal(broken.runLost, true, JSON.stringify(state)?.slice(0, 80));
+    assert.equal('run' in broken.data, false);
+  }
+  // Der Kern (ab 0.14) speichert den Zustand mit: Passt die Zugliste nicht mehr, geht es damit weiter.
+  assert.equal(parse({ ...data, run: old }).runLost, false);
   assert.equal(parse({ profile: OLD, fremd: 1 }).data.fremd, undefined);
+});
+
+test('Zustand: Jeder Stand eines ganzen Streifzugs gilt als gültig', () => {
+  const room = LocalRoom.create(plugin, { options: { chapter: 'kanalisation', role: story.roles[2].id }, seats: [{ kind: 'here', name: 'Pip' }], seed: 9 }, {});
+  for (let i = 0; i < 3000 && !room.result; i++) {
+    assert.ok(soundState(room.state, story), `Zug ${i}, ${room.state.phase}`);
+    room.move(0, plugin.ai.choose(room.state, 0, 2));
+  }
+  assert.ok(room.result && soundState(room.state, story));
 });
 
 test('Ersetzen: Rückfallkopie, Tausch zurück, Löschen', (t) => {

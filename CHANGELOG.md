@@ -1,14 +1,32 @@
 # Änderungen
 
-## 0.7.13 – 23.12.2026
+## 0.8.3 – 28.12.2026
 
 - Fehler behoben: Eine beschädigte Sicherung löschte den ganzen Spielstand. Das Spiel prüft die Datei jetzt vollständig, bevor es etwas ändert, und fragt vor dem Ersetzen nach.
 - Rückfallkopie: Nach dem Einspielen lässt sich der vorherige Stand unter Info zurückholen.
-- „Als Datei sichern“ und „Datei laden“ nutzen `saveFile` und `openFile` aus dem Kern. So klappt das Sichern auch in der TrueGames-App.
+- Meldungen nach dem Sichern unterscheiden Übergabe an die App, Herunterladen und Fehler.
 - Ein Streifzug, der nicht zur Version passt, verschwindet nicht mehr still. Das Lager erklärt es.
 - Fehler behoben: Das Spiel startete nicht, wenn im Speicher `null` oder ein falscher Typ stand.
 - Hinweistexte berichtigt: Absichten (kein Pfeil), Neu würfeln (pro Zug), Bewegen (Zielen trifft überall), Sprung (zählt seine Augen).
-- Kern `truegames-core` 0.8.1 statt 0.6.1.
+- `npm run fuzz` prüft seine Ansichten gleichzeitig.
+
+## 0.8.2 – 28.12.2026
+
+- Fehler behoben: Direkt nach dem schnellen Ziehen eines Würfels reagierte der nächste Tipp nicht, zum Beispiel auf „Zurück“.
+
+## 0.8.1 – 28.12.2026
+
+- Kern auf truegames-core 0.14.0 angehoben.
+
+## 0.8.0 – 26.12.2026
+
+- Zurück-Taste des Handys: Sie schließt jetzt zuerst ein offenes Fenster, zum Beispiel Menü, Würfelsatz oder Geschichte. Danach führt sie eine Ebene höher.
+- Spielstand speichern und laden geht jetzt auch in der TrueGames-App. Nach dem Speichern erscheint eine Meldung.
+- Kern auf truegames-core 0.13.0 angehoben.
+
+## 0.7.13 – 26.12.2026
+
+- Zurück-Taste des Handys: Sie führt von jeder Seite eine Ebene höher. Auf der Startseite landet sie nicht mehr auf einer alten Seite. In der TrueGames-App erscheint dort „Weiterspielen oder beenden“.
 
 ## 0.7.12 – 23.12.2026
 

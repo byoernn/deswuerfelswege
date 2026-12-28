@@ -4,7 +4,7 @@
 import { cp, rm, mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
-import { listAssets, assetsInSw } from './assets.mjs';
+import { listAssets, assetsInSw, stampedSw } from './assets.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
@@ -22,6 +22,8 @@ await cp(join(root, 'src'), join(dist, 'src'), { recursive: true });
 for (const part of ['client', 'shared']) {
   await cp(join(root, 'node_modules/truegames-core/src', part), join(dist, 'vendor/truegames-core', part), { recursive: true });
 }
+// Der Service Worker übernimmt eine Version nur, wenn jede Datei zu ihrem Fingerabdruck passt.
+await writeFile(join(dist, 'sw.js'), await stampedSw());
 
 // Kopfzeilen für Cloudflare (Datei _headers). Die CSP steht zusätzlich im HTML.
 const csp = "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";

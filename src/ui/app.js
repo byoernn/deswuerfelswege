@@ -2,8 +2,7 @@
 // Ein Streifzug ist eine lokale Partie über den TrueGames-Kern (LocalRoom, 1 Sitz „Hier“).
 // Der Bildschirm im Streifzug folgt der Phase des Stands: Weg, Kampf, Beute, Werkbank, Ereignis, Ende.
 import { t, setCatalog, pickLang, currentLang } from '../i18n/i18n.js';
-import { createCore, createDiag } from '../../vendor/truegames-core/client/index.js';
-import { saveFile, openFile } from '../../vendor/truegames-core/client/files.js';
+import { createCore, createDiag, createNavigation, openFile, saveFile } from '../../vendor/truegames-core/client/index.js';
 import plugin from '../plugin/index.js';
 import {
   contentOf, chapterOf, placeError, trickError, enemyAt, threatAt, roleTricks, nextChoices, pips, trickCost, eventOptionError,
@@ -13,7 +12,7 @@ import { pip, enemy as enemyArt, die as dieArt, icon, storeroom } from './art.js
 import * as scenes from './scenes.js';
 const { sectionScene, eventScene, portrait, backdrop, endScene } = scenes;
 import { store } from './store.js';
-import { BACKUP_KIND, BACKUP_VERSION, cleanProfile, cleanSettings, cleanTips, cleanSetout, cleanDaily, looksLikeRun, parseBackup } from './savegame.js';
+import { BACKUP_KIND, BACKUP_VERSION, cleanProfile, cleanSettings, cleanTips, cleanSetout, cleanDaily, looksLikeRun, soundState, parseBackup } from './savegame.js';
 import { stampAchievements, writeProgress } from './progress.js';
 import { play, unlock, setSoundEnabled } from './sound.js';
 import { dailySeed, dailyPlan, todayUTC } from '../rules/daily.js';
@@ -144,9 +143,28 @@ async function loadLang(code) {
   document.title = t('app.title');
 }
 
+// Zurück-Taste: Verlauf vom Startbildschirm zur aktuellen Ansicht
+const nav = createNavigation({ parent: (hash) => (hash === '#/aufbruch' ? '#/karte' : '#/') });
+// Fenster über einer Ansicht liegen auch im Verlauf: „Zurück“ schließt das oberste.
+{
+  const open = document.getElementsByClassName('overlay');
+  const check = nav.watch(app, {
+    isOpen: () => open.length > 0,
+    onBack: () => {
+      if (ui.joker) ui.joker = null;
+      else if (ui.dieInfo != null) ui.dieInfo = null;
+      else if (ui.showSet) ui.showSet = false;
+      else if (ui.menu) ui.menu = false;
+      else ui.stories.shift();
+      if (location.hash.startsWith('#/zug')) renderRun(); // sonst zeichnet gleich die neue Ansicht
+    },
+  });
+  new MutationObserver(check).observe(app, { childList: true, subtree: true });
+}
+
 function go(hash) {
   if (location.hash === hash) render();
-  else location.hash = hash;
+  else nav.go(hash);
 }
 
 function render() {
@@ -193,7 +211,7 @@ function focusScreen(key) {
 function renderRun() {
   const s = room.state;
   const want = ROUTE[s.phase] || '#/zug/weg';
-  if (location.hash !== want) history.replaceState(null, '', want);
+  if (location.hash !== want) { history.replaceState(history.state, '', want); nav.sync(); }
   document.body.classList.toggle('in-fight', want === '#/zug/kampf');
   const screen = { map: renderMap, reward: renderReward, bench: renderBench, event: renderEvent, fight: renderFight }[s.phase] || renderEnd;
   screen();
@@ -372,7 +390,11 @@ async function startRun(daily = null) {
 /** Baut den Streifzug aus dem Schnappschuss auf. Passt er nicht zu dieser Version, liefert sie null. */
 function tryRestore(snap) {
   try {
-    return looksLikeRun(snap) ? core.restoreRoom(snap) : null;
+    if (!looksLikeRun(snap)) return null;
+    const r = core.restoreRoom(snap);
+    if (soundState(r.state, STORY)) return r;
+    r.close();
+    return null;
   } catch {
     return null;
   }
@@ -782,7 +804,7 @@ async function exportSave() {
   const data = JSON.stringify({ kind: BACKUP_KIND, v: BACKUP_VERSION, data: store.dump() });
   infoMsg(null);
   // In der TrueGames-App übergibt der Kern die Datei an die App, im Browser lädt er sie herunter.
-  const result = await saveFile({ name: `deswuerfelswege-${todayUTC()}.json`, mime: 'application/json', data });
+  const result = await saveFile({ name: `deswuerfelswege-${todayUTC()}.json`, mime: 'application/json', data }).catch(() => 'error');
   if (result !== 'cancelled') infoMsg({ saved: 'info.export.saved', shared: 'info.export.saved', sent: 'info.export.saved', download: 'info.export.download' }[result] || 'info.export.failed');
 }
 
@@ -810,7 +832,7 @@ function replaceSave() {
     render();
     return infoMsg('info.importFull');
   }
-  location.hash = '#/';
+  history.replaceState(history.state, '', '#/');
   location.reload();
 }
 
@@ -863,7 +885,7 @@ function renderInfo() {
     h('h2', {}, t('info.delete')),
     ui.confirmDelete
       ? h('div', { class: 'row' },
-        h('button', { class: 'btn small danger', onclick: () => { store.clear(); ui.confirmDelete = false; location.hash = '#/'; location.reload(); } }, t('info.delete.yes')),
+        h('button', { class: 'btn small danger', onclick: () => { store.clear(); ui.confirmDelete = false; history.replaceState(history.state, '', '#/'); location.reload(); } }, t('info.delete.yes')),
         h('button', { class: 'btn small', onclick: () => { ui.confirmDelete = false; render(); } }, t('info.delete.no')))
       : h('button', { class: 'btn small danger', onclick: () => { ui.confirmDelete = true; render(); } }, t('info.delete.btn')),
     h('a', { class: 'btn primary', href: '#/' }, t('rules.back'))));
@@ -1171,6 +1193,8 @@ function renderTray(f) {
       'aria-pressed': ui.sel === i ? 'true' : 'false',
       disabled: used,
       onpointerdown: used ? null : (ev) => onDiePointer(ev, i),
+      // Der Browser deutet schnelles Ziehen sonst als eigene Geste und verschluckt den nächsten Tipp, zum Beispiel auf „Zurück“.
+      ontouchstart: used ? null : (ev) => { if (ev.cancelable) ev.preventDefault(); },
       onkeydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select(ui.sel === i ? null : i); } },
     }, raw(dieArt(d.p, { trapped: d.trapped, kind: d.k })));
   });
@@ -1495,7 +1519,7 @@ function diagFromUrl() {
   if (q.get('diag') !== '1') return;
   if (!diag.active && confirm(t('diag.ask'))) diag.start();
   q.delete('diag');
-  history.replaceState(null, '', location.pathname + (q.size ? `?${q}` : '') + location.hash);
+  history.replaceState(history.state, '', location.pathname + (q.size ? `?${q}` : '') + location.hash);
 }
 
 // ---------- Start ----------

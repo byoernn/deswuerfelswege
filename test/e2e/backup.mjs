@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const PORT = 8096;
+const PORT = 8098;
 const server = spawn(process.execPath, ['tools/serve.mjs'], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' });
 const base = `http://localhost:${PORT}/`;
 const PROFILE = { best: { schenke: 700 }, hardest: { schenke: 1 }, runs: 7, won: 2, keepsakes: {}, seen: { enemies: { kakerlake: 1 }, faces: {}, relics: {} } };

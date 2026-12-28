@@ -77,6 +77,29 @@ export function looksLikeRun(snap) {
   return isObj(snap) && Array.isArray(snap.history) && Array.isArray(snap.seats) && snap.seats.length === 1 && snap.seats[0]?.kind === 'here';
 }
 
+const PHASES = ['map', 'fight', 'reward', 'bench', 'event', 'won', 'lost', 'abandoned'];
+
+/**
+ * Lässt sich der Zustand eines Streifzugs zeichnen? Der Kern übernimmt den gespeicherten Zustand,
+ * wenn die Zugliste nicht mehr zu den Regeln passt. Er prüft ihn nicht, darum prüft ihn das Spiel.
+ */
+export function soundState(s, story) {
+  if (!isObj(s) || s.story !== story.story.id || !PHASES.includes(s.phase)) return false;
+  const chapter = story.chapters.find((x) => x.id === s.chapter);
+  if (!story.roles.some((r) => r.id === s.role) || !chapter?.sections[s.section]) return false;
+  if (![s.hp, s.maxHp, s.score, s.difficulty].every(isNum)) return false;
+  const face = (f) => isObj(f) && story.faces.kinds.includes(f.k) && isNum(f.p);
+  if (!Array.isArray(s.set) || s.set.length !== 5 || !s.set.every((d) => Array.isArray(d) && d.length === 6 && d.every(face))) return false;
+  if (!Array.isArray(s.relics) || !s.relics.every((id) => story.relics.some((r) => r.id === id))) return false;
+  if (!isObj(s.map) || !Array.isArray(s.map.rows) || !s.map.rows.every(Array.isArray)) return false;
+  if (s.phase === 'reward' && !isObj(s.reward)) return false;
+  if (s.phase !== 'fight') return true;
+  const f = s.fight;
+  return isObj(f) && isObj(s.node) && Array.isArray(f.dice) && f.dice.length === 5 && f.dice.every(face)
+    && Array.isArray(f.enemies) && f.enemies.every((e) => isObj(e) && isObj(e.intent) && [e.hp, e.max, e.col, e.w].every(isNum) && story.enemies.some((x) => x.id === e.id))
+    && [f.col, f.block, f.pouch, f.turn].every(isNum) && Array.isArray(f.stuck) && Array.isArray(f.visited);
+}
+
 /**
  * Sicherung vollständig prüfen, ohne etwas zu speichern.
  * canRestore(snap): Lässt sich der laufende Streifzug in dieser Version fortsetzen?

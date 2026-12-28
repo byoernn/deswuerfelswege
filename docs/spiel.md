@@ -482,7 +482,7 @@ Ein laufender Streifzug ist ein Schnappschuss: Optionen, Startwert, Zugliste. Da
 3. Es legt den jetzigen Stand als Rückfallkopie ab und ersetzt ihn dann. Reicht der Speicher nicht, bleibt der alte Stand.
 4. „Vorherigen Stand zurückholen“ tauscht den Stand mit der Rückfallkopie.
 
-**Nicht fortsetzbarer Streifzug:** Ändert eine neue Version die Regeln, passt eine alte Zugliste manchmal nicht mehr. Das Lager erklärt es und löscht den Streifzug erst nach „Verstanden“. Das Profil bleibt.
+**Nicht fortsetzbarer Streifzug:** Ändert eine neue Version die Regeln, passt eine alte Zugliste manchmal nicht mehr. Dann geht es mit dem gespeicherten Zustand weiter. Fehlt er oder ist er beschädigt, erklärt das Lager es und löscht den Streifzug erst nach „Verstanden“. Das Profil bleibt.
 
 ### Fortschritt für die TrueGames-App (`truegames.progress` v1)
 
