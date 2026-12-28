@@ -1174,7 +1174,7 @@ function renderArena(s, c, f) {
     const e = enemyAt(f, col);
     const targetable = ui.targeting && e;
     cells.push(h('div', {
-      class: `col${f.col === col ? ' here' : ''}${targetable ? ' target' : ''}`,
+      class: `col${f.col === col ? ' here' : ''}${threatAt(f, col) > 0 ? ' hot' : ''}${targetable ? ' target' : ''}`,
       'data-col': col,
       style: `grid-column:${col + 1};grid-row:1 / 4`,
       onclick: targetable ? () => act({ k: 'trick', t: ui.targeting, col }) : null,
@@ -1183,8 +1183,8 @@ function renderArena(s, c, f) {
       'aria-label': targetable ? `${t(`col.${col}`)}: ${enemyName(e.id)}` : null,
     }));
     const danger = threatAt(f, col);
-    cells.push(h('div', { class: `danger${danger > 0 ? ' on' : ''}`, style: `grid-column:${col + 1};grid-row:2`, 'aria-label': `${t(`col.${col}`)}: −${danger}` }, danger > 0 ? `−${danger}` : '·'));
-    cells.push(h('div', { class: 'pipslot', 'data-col': col, style: `grid-column:${col + 1};grid-row:3` }, f.col === col ? raw(pip(s.role)) : null));
+    cells.push(h('div', { class: `danger${danger > 0 ? ' on' : ''}${f.col === col ? ' own' : ''}`, style: `grid-column:${col + 1};grid-row:3`, 'aria-label': `${t(`col.${col}`)}: −${danger}` }, danger > 0 ? `−${danger}` : '·'));
+    cells.push(h('div', { class: 'pipslot', 'data-col': col, style: `grid-column:${col + 1};grid-row:2` }, f.col === col ? raw(pip(s.role, { up: true })) : null));
   }
   for (const e of f.enemies) {
     cells.push(h('div', { key: `foe:${e.uid}`, 'data-uid': e.uid, class: `foe w${e.w}`, style: `grid-column:${e.col + 1} / span ${e.w};grid-row:1` },
@@ -1198,11 +1198,13 @@ function renderArena(s, c, f) {
         },
       },
       raw(enemyArt(e.id, e.w)),
-      h('span', { class: 'ename' }, enemyName(e.id)),
-      bar(e.hp, e.max, 'ehp'),
-      h('span', { class: 'enum' }, `${e.hp}/${e.max}`,
-        e.block > 0 ? h('span', { class: 'eblock' }, raw(icon('shield')), String(e.block)) : null,
-        e.poison > 0 ? h('span', { class: 'epoison' }, '☠', String(e.poison)) : null))));
+      h('span', { class: 'eplate' },
+        h('span', { class: 'ename' }, enemyName(e.id)),
+        bar(e.hp, e.max, 'ehp'),
+        h('span', { class: 'enum' }, `${e.hp}/${e.max}`),
+        h('span', { class: 'emarks' },
+          e.block > 0 ? h('span', { class: 'eblock' }, raw(icon('shield')), String(e.block)) : null,
+          e.poison > 0 ? h('span', { class: 'epoison' }, '☠', String(e.poison)) : null)))));
   }
   const bg = h('div', { class: 'arena-bg', 'aria-hidden': 'true' }, raw(backdrop(chapterOf(s).sections[s.section].id)));
   return h('section', { class: 'arena', 'aria-label': t(`node.${s.node.type}`) }, bg, cells, h('div', { key: 'fx', keep: true, class: 'fx', 'aria-hidden': 'true' }));

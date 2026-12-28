@@ -4,7 +4,7 @@
 import {
   storeroom, pipRig, mauzRig, fly, uid, bone, lin, rad, rnd, shadow, twinkle, candle, barrel, sack, motes,
   vignette, lightPool, plankWall, floorBoards, cornerWeb, jar, foreground, mausefalle,
-  setLite, tex, ink, pen, hair, tufts, furFill, paw, mix, eye, shelf, inkify,
+  setLite, setDepth, depth, tex, ink, pen, hair, tufts, furFill, paw, mix, eye, shelf, inkify,
 } from './art.js';
 
 const svg = (body, cls = 'scene') => `<svg class="${cls}" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -203,17 +203,19 @@ const gl = (d, w = 1, o = 0.5, c = '#fff') => `<path d="${d}" stroke="${c}" stro
 /** Kopfsteinpflaster mit Perspektive: Reihen runder Steine, unten größer. */
 function cobbles(k, y0, { seed = 5, tones = ['#5a5550', '#4a4642', '#66605a', '#3e3a36'] } = {}) {
   const r = rnd(seed);
+  const yb = depth();
+  const grow = yb > 200 ? 0.11 : 0.16;
   let out = '';
-  for (let y = y0 + 3, row = 0; y < 206; row++) {
-    const h = 4 + (y - y0) * 0.16, w = h * 1.7;
+  for (let y = y0 + 3, row = 0; y < yb + 6; row++) {
+    const h = 4 + (y - y0) * grow, w = h * 1.7;
     for (let x = -10 + (row % 2) * w * 0.5 + r() * 4; x < 370; x += w + 1) {
       const c = tones[Math.floor(r() * tones.length)];
       out += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(w / 2)}" ry="${f1(h / 2)}" fill="${c}"/><path d="M${f1(x - w * 0.32)} ${f1(y - h * 0.18)} Q${f1(x)} ${f1(y - h * 0.48)} ${f1(x + w * 0.3)} ${f1(y - h * 0.22)}" stroke="#d8d0c0" stroke-width="${f1(0.4 + h * 0.05)}" fill="none" opacity=".25"/>`;
     }
     y += h + 0.8;
   }
-  return `<rect x="0" y="${y0}" width="360" height="${200 - y0}" fill="#1e1c1a"/>${out}${tex(k, 'stone', 0, y0, 360, 200 - y0, 0.6)}
-    <defs>${lin(`${k}cb`, 0, 0, 0, 1, [[0, '#000', 0.55], [0.4, '#000', 0.1], [1, '#000', 0]])}</defs><rect x="0" y="${y0}" width="360" height="${200 - y0}" fill="url(#${k}cb)"/>`;
+  return `<rect x="0" y="${y0}" width="360" height="${yb - y0}" fill="#1e1c1a"/>${out}${tex(k, 'stone', 0, y0, 360, yb - y0, 0.6)}
+    <defs>${lin(`${k}cb`, 0, 0, 0, 1, [[0, '#000', 0.55], [0.4, '#000', 0.1], [1, '#000', 0]])}</defs><rect x="0" y="${y0}" width="360" height="${yb - y0}" fill="url(#${k}cb)"/>`;
 }
 
 /** Kiste aus Brettern. (x, y) unten links. */
@@ -451,12 +453,68 @@ export function sectionScene(id, gear = 'nadelfechter') {
   return storeroom({ withPip: gear !== null, gear: gear || undefined }).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
 }
 
-/** Hintergrund für den Kampf: Szene des Abschnitts ohne Pip und ohne Figuren, dunkler. */
+// Die Arena ist höher als eine Szene: Der Boden reicht bis ARENA_H nach vorn, darauf stehen die Figuren.
+const ARENA_H = 366;
+
+/** Steinerner Steg vor dem Wasser: Platten mit Fluchtpunkt, vorn größer, Moos an der Kante. */
+function quay(k, y0) {
+  const r = rnd(17);
+  const tones = ['#4e5a5a', '#465252', '#586464', '#525c56'];
+  const at = (x, y) => f1(180 + (x - 180) * (0.45 + 0.55 * (y - y0) / (ARENA_H - y0)));
+  let slabs = '';
+  for (let y = y0, row = 0; y < ARENA_H; row++) {
+    const y2 = Math.min(ARENA_H, y + 20 + row * 9);
+    const w = 96;
+    for (let x = -260 + (row % 2) * 48; x < 620; x += w) {
+      const x2 = x + w;
+      slabs += `<path d="M${at(x, y)} ${y} L${at(x2, y)} ${y} L${at(x2, y2)} ${y2} L${at(x, y2)} ${y2}Z" fill="${tones[Math.floor(r() * tones.length)]}" stroke="#141c1c" stroke-width="${f1(1 + row * 0.25)}"/><path d="M${f1(+at(x, y) + 3)} ${f1(y + 1.8)} L${f1(+at(x2, y) - 3)} ${f1(y + 1.8)}" stroke="#b8d0c8" stroke-width="1" opacity=".22"/>`;
+      if (r() > 0.6) slabs += `<path d="M${f1(+at(x + 20 + r() * 40, (y + y2) / 2))} ${f1(y + 5)} l${f1(4 + r() * 6)} ${f1((y2 - y) * 0.35)} l${f1(-3 - r() * 5)} ${f1((y2 - y) * 0.3)}" stroke="#1a2424" stroke-width=".9" fill="none" opacity=".6"/>`;
+      if (r() > 0.72) slabs += `<ellipse cx="${at(x + 30 + r() * 40, y2)}" cy="${f1(y2 - 3)}" rx="${f1(7 + r() * 9)}" ry="${f1(2 + row * 0.5)}" fill="#5a7a3a" opacity=".55"/>`;
+    }
+    y = y2;
+  }
+  return `<path d="M0 ${y0 - 9} H360 V${y0} H0Z" fill="#2a3434" stroke="#0c1212" stroke-width=".8"/><path d="M0 ${y0 - 8.4} H360" stroke="#b8d0c8" stroke-width="1.2" opacity=".4"/>${slabs}
+    ${mossAt([[0, y0 - 8, 70, y0 - 9, 120, y0 - 7, 170, y0 - 8], [230, y0 - 8, 280, y0 - 9, 320, y0 - 7, 360, y0 - 8]], 12)}`;
+}
+
+// Licht und Farbe je Kapitel. gamma < 1 hellt auf, tint färbt die Szene ein.
+const MOODS = {
+  schenke: { gamma: 0.76, tint: '#f0a850', mix: 0.1, light: '#ffd08a' },
+  kraemerladen: { gamma: 0.74, tint: '#a4c47c', mix: 0.13, light: '#fff0b8' },
+  kanalisation: { gamma: 0.7, tint: '#86b0bc', mix: 0.14, light: '#c8f4e4' },
+};
+const MOOD_OF = { hinterhof: 'kraemerladen', regale: 'kraemerladen', ladentisch: 'kraemerladen', abfluss: 'kanalisation', tunnel: 'kanalisation', zisterne: 'kanalisation' };
+const WATERSIDE = ['abfluss', 'tunnel', 'zisterne'];
+
+/** Eine Farbe aufhellen und einfärben. Fest eingerechnet, denn ein CSS-Filter müsste jedes Bild neu rechnen. */
+const relight = (hex, m) => mix(`#${[1, 3, 5].map((i) => Math.round(255 * (parseInt(hex.slice(i, i + 2), 16) / 255) ** m.gamma).toString(16).padStart(2, '0')).join('')}`, m.tint, m.mix);
+
+const arenas = new Map();
+
+/** Hintergrund für den Kampf: Szene des Abschnitts ohne Figuren, hell, mit Boden bis ganz nach vorn. */
 export function backdrop(id) {
-  setLite(true);
+  if (!arenas.has(id)) arenas.set(id, buildArena(id));
+  return arenas.get(id);
+}
+
+function buildArena(id) {
+  const m = MOODS[MOOD_OF[id] || 'schenke'];
+  const k = uid('ar');
   let out;
-  try { out = sectionScene(id, null); } finally { setLite(false); }
-  return out.replace('class="scene"', 'class="scene backdrop"').replace(/<\/svg>$/, '<rect width="360" height="200" fill="#1a0f08" opacity=".55"/></svg>');
+  setLite(true);
+  setDepth(ARENA_H);
+  try {
+    out = sectionScene(id, null).replace(/<\/svg>$/, `${WATERSIDE.includes(id) ? quay(k, 206) : ''}</svg>`);
+  } finally { setLite(false); setDepth(200); }
+  return out
+    .replace(/#[0-9a-f]{6}/g, (c) => relight(c, m))
+    .replace('class="scene"', 'class="scene backdrop"')
+    .replace('viewBox="0 0 360 200"', `viewBox="0 0 360 ${ARENA_H}"`)
+    .replace(/<\/svg>$/, `<defs>${lin(`${k}cone`, 0, 0, 0, 1, [[0, m.light, 0.1], [1, m.light, 0.02]])}${rad(`${k}pool`, 0.5, 0.5, 0.5, [[0, m.light, 0.42], [0.6, m.light, 0.18], [1, m.light, 0]])}${lin(`${k}rim`, 0, 0, 0, 1, [[0, '#120a06', 0.5], [0.2, '#120a06', 0], [0.84, '#120a06', 0], [1, '#120a06', 0.45]])}${lin(`${k}back`, 0, 0, 0, 1, [[0, '#120a06', 0.28], [0.8, '#120a06', 0.24], [1, '#120a06', 0]])}</defs>
+      <rect width="360" height="216" fill="url(#${k}back)"/>
+      ${['M124 0 H236 L354 262 H6Z', 'M144 0 H216 L310 262 H50Z', 'M160 0 H200 L268 262 H92Z'].map((d) => `<path d="${d}" fill="url(#${k}cone)"/>`).join('')}
+      <ellipse cx="180" cy="262" rx="190" ry="84" fill="url(#${k}pool)"/>
+      <rect width="360" height="${ARENA_H}" fill="url(#${k}rim)"/></svg>`);
 }
 
 // ---------- Ende ----------

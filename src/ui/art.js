@@ -52,6 +52,10 @@ let LITE = false;
 /** Leichte Fassung ohne Texturfilter (Kampf-Hintergrund). */
 export const setLite = (b) => { LITE = b; };
 export const isLite = () => LITE;
+/** Untere Kante des Bodens. Szenen enden bei 200, die Arena zieht ihren Boden weiter nach vorn. */
+let DEPTH = 200;
+export const setDepth = (y) => { DEPTH = y; };
+export const depth = () => DEPTH;
 
 /** Filter für Texturen einer Szene. kinds: Liste aus TEX. */
 export function texDefs(k, kinds, seed = 3) {
@@ -297,6 +301,7 @@ const tailSeg = (d, w, rings = '', pass = 1) => pass === 0 ? `<path d="${d}" str
  * Pip als Skelett in eigenen Koordinaten: schaut nach links, Boden bei y = 18.
  * Bones: Körper (atmet) > Kopf > Ohren, Auge, Schnurrhaare; Oberarm > Unterarm > Pfote und Zubehör;
  * Schwanz in 3 Segmenten.
+ * o.up: Kopf und Vorderpfote gehoben, Blick nach oben (Arena).
  * o.sleep: Augen zu. o.bandage: Verband. o.happy: fröhliche Augen. o.curl: eingerollt schlafend.
  * o.glasses: Brille. o.fur: drei Felltöne [hell, mittel, dunkel]. o.cap: Nussschalen-Kappe. o.grin: freches Grinsen.
  */
@@ -348,6 +353,7 @@ export function pipRig(gear = 'nadelfechter', o = {}) {
     ${bone('a-sway s2', -9, -2.6, `
       ${ink('M-10.6 -3.8 C-12.8 -3 -14.4 -1.6 -14.6 -0.2 L-11.2 1.6 C-10.6 0.2 -9 -0.6 -7.4 -1Z', fur[1], { w: 0.45, dx: 0.3, dy: 0.4 })}
       ${shield ? `${hand}${front}` : `${front}${hand}`}`)}`);
+  const raise = (deg, x, y, body) => (o.up ? `<g transform="rotate(${deg} ${x} ${y})">${body}</g>` : body);
   return `<g>
     ${ratDefs(k, fur)}
     ${shadow(6, 18.5, 30, 4.4)}
@@ -363,8 +369,8 @@ export function pipRig(gear = 'nadelfechter', o = {}) {
       ${ink('M-5 18 C-7 15.4 2 14 9 15.6 L9.6 18Z', skin, { w: 0.45, dx: 0.3, dy: 0.4, c: '#6e3a30' })}
       <g fill="${skin}" stroke="#6e3a30" stroke-width=".25"><ellipse cx="-5.6" cy="17.2" rx="1.2" ry=".8"/><ellipse cx="-5" cy="15.9" rx="1.1" ry=".7"/></g><path d="M-6.8 17.3 l-1 .2 M-6.1 15.9 l-.9 -.1" stroke="#fff4ea" stroke-width=".35" stroke-linecap="round"/>
       ${(GEAR_BODY[gear] || GEAR_BODY.nadelfechter)(k)}
-      ${head}
-      ${arm}`)}
+      ${raise(26, 0, -13, head)}
+      ${raise(20, -1, -8, arm)}`)}
   </g>`;
 }
 
@@ -410,9 +416,9 @@ function pipCurl(o = {}) {
   </g>`;
 }
 
-/** Pip für die Arena. gear: Rolle (Zubehör), Standard Nadelfechter. */
-export function pip(gear = 'nadelfechter') {
-  return svg('-50 -48 102 70', pipRig(gear), 'pip');
+/** Pip als Bild. gear: Rolle (Zubehör), Standard Nadelfechter. o wie bei pipRig. */
+export function pip(gear = 'nadelfechter', o = {}) {
+  return svg(o.up ? '-46 -56 94 78' : '-50 -48 102 70', pipRig(gear, o), 'pip');
 }
 
 // ---------- Gegner ----------
@@ -1103,7 +1109,7 @@ export function enemy(id, width = 1) {
 // ---------- Bausteine für Szenen (360 × 200) ----------
 
 /** Dunkler Rand um die Szene. */
-export const vignette = (k, o = 0.75) => `<defs>${rad(`${k}vg`, 0.5, 0.48, 0.72, [[0.55, '#0c0604', 0], [1, '#0c0604', o]])}</defs><rect width="360" height="200" fill="url(#${k}vg)" opacity="1"/>`;
+export const vignette = (k, o = 0.75) => (LITE ? '' : `<defs>${rad(`${k}vg`, 0.5, 0.48, 0.72, [[0.55, '#0c0604', 0], [1, '#0c0604', o]])}</defs><rect width="360" height="200" fill="url(#${k}vg)" opacity="1"/>`);
 
 /** Warmer Lichthof einer Lichtquelle, flackert leicht. */
 export const lightPool = (k, x, y, r, color = '#ffc46a', o = 0.5, cls = 'a-glow slow') => `<defs>${rad(`${k}lp`, 0.5, 0.5, 0.5, [[0, color, o], [0.45, color, o * 0.35], [1, color, 0]])}</defs>${bone(cls, x, y, `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${k}lp)" opacity="1"/>`)}`;
@@ -1136,19 +1142,20 @@ export function plankWall(k, y0, y1, { top = '#2a180c', bottom = '#5a3820', seed
 
 /** Dielenboden mit Fluchtpunkt in der Mitte, Stößen, Nägeln und Maserung als Textur. */
 export function floorBoards(k, y0, { near = '#5a3820', far = '#2e1a0c', vx = 180 } = {}) {
-  const xs = [-260, -170, -100, -40, 20, 80, 140, 210, 300, 400, 520];
+  const yb = DEPTH;
+  const xs = yb > 200 ? Array.from({ length: 19 }, (_, i) => vx + (i - 9) * 92 + (i % 3) * 9) : [-260, -170, -100, -40, 20, 80, 140, 210, 300, 400, 520];
   const at = (x, t) => f1(vx + (x - vx) * (0.25 + 0.75 * t));
-  const lines = xs.map((x) => `M${at(x, 0)} ${y0} L${x} 200`).join(' ');
+  const lines = xs.map((x) => `M${at(x, 0)} ${y0} L${x} ${yb}`).join(' ');
   const r = rnd(7);
   let joints = '', tone = '';
   xs.slice(0, -1).forEach((x, i) => {
-    const t = 0.2 + r() * 0.6, y = f1(y0 + (200 - y0) * t), x2 = xs[i + 1];
+    const t = 0.2 + r() * 0.6, y = f1(y0 + (yb - y0) * t), x2 = xs[i + 1];
     joints += `M${at(x, t)} ${y} L${at(x2, t)} ${y} `;
-    tone += `<path d="M${at(x, 0)} ${y0} L${x} 200 L${x2} 200 L${at(x2, 0)} ${y0}Z" fill="${r() > 0.5 ? '#000' : '#ffd8a0'}" opacity="${f1(0.03 + r() * 0.08)}"/>`;
+    tone += `<path d="M${at(x, 0)} ${y0} L${x} ${yb} L${x2} ${yb} L${at(x2, 0)} ${y0}Z" fill="${r() > 0.5 ? '#000' : '#ffd8a0'}" opacity="${f1(0.03 + r() * 0.08)}"/>`;
   });
   return `<defs>${lin(`${k}fb`, 0, 0, 0, 1, [[0, far], [1, near]])}</defs>
-    <rect x="0" y="${y0}" width="360" height="${200 - y0}" fill="url(#${k}fb)"/>${tone}
-    ${tex(k, 'woodh', 0, y0, 360, 200 - y0, 0.8)}
+    <rect x="0" y="${y0}" width="360" height="${yb - y0}" fill="url(#${k}fb)"/>${tone}
+    ${tex(k, 'woodh', 0, y0, 360, yb - y0, 0.8)}
     <path d="${lines}" stroke="#140a04" stroke-width="1.2" opacity=".7"/>
     <path d="${joints}" stroke="#140a04" stroke-width="1" opacity=".6"/>
     <path d="M0 ${y0} H360" stroke="#1a0e06" stroke-width="2" opacity=".7"/>

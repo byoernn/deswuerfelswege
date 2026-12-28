@@ -40,13 +40,25 @@ function box(el) {
   return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2, top: b.top - a.top, bottom: b.bottom - a.top, left: b.left - a.left, width: b.width, height: b.height, arena: a.width };
 }
 
+// Plätze für Zahlen am selben Ort: nebeneinander, dann eine Reihe tiefer. Untereinander lägen sie aufeinander, weil sie steigen.
+const SLOTS = [[0, 0], [46, 0], [-46, 0], [23, 26], [-23, 26]];
+function freeSlot(layer, el) {
+  const who = el.closest('.foe')?.dataset.uid ?? 'pip';
+  const used = new Set([...layer.querySelectorAll('.float')].map((f) => f.dataset.slot));
+  const i = Math.max(0, SLOTS.findIndex((_, n) => !used.has(`${who}:${n}`)));
+  return { key: `${who}:${i}`, dx: SLOTS[i][0], dy: SLOTS[i][1] };
+}
+
 function float(el, text, cls, pace, big = false) {
   const layer = q('.fx');
   if (!layer || !el || !text) return;
   const b = box(el);
-  const mid = el === pipEl() ? b.top - 20 : b.y - 6; // Pip bleibt frei
-  const near = [...layer.querySelectorAll('.float')].filter((f) => Math.abs(parseFloat(f.style.left) - b.x) < 40).length;
-  const fl = h('div', { class: `float ${cls}${big ? ' big' : ''}`, style: `left:${Math.round(b.x)}px;top:${Math.round(Math.max(26, mid + near * (el === pipEl() ? -20 : 20)))}px` }, text);
+  const flee = cls === 'flee';
+  // Flucht: dort, wo eben noch die Absicht stand. Pip: knapp über dem Kopf. Sonst auf der Figur.
+  const sign = flee && el.querySelector('.intent');
+  const mid = sign ? box(sign).top : el === pipEl() ? b.top - 8 : b.y - 6;
+  const slot = flee ? { key: '', dx: 0, dy: 0 } : freeSlot(layer, el);
+  const fl = h('div', { class: `float ${cls}${big ? ' big' : ''}`, 'data-slot': slot.key, style: `left:${Math.round(b.x + slot.dx)}px;top:${Math.round(Math.max(flee ? 4 : 26, mid + slot.dy))}px` }, text);
   layer.append(fl);
   later(1200 * pace, () => fl.remove(), () => fl.remove());
 }

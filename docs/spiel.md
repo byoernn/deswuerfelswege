@@ -421,10 +421,11 @@ Das Spiel ist eine Seite mit Hash-Routen, wie Käsekästchen.
 ```
 ┌──────────────────────────────┐
 │ ♥ 24/32  Deckung 6      ⚙   │  Kopfzeile
-│  [Zielen 3]  [Schlag 9]  [ ] │  Absichten; darunter Schaden je Spalte
+│  [Zielen 3]  [Schlag 9]  [ ] │  Absichten über den Gegnern
 │   Spinne     Katze           │  Arena, 3 Spalten (ca. 40 % der Höhe)
-│   █░ 5       ███░ 14         │
+│   █░ 5       ███░ 14         │  Name und Leben auf einem Schild
 │   ▲ Pip                      │
+│   (−3)       (−12)     (−3)  │  Gefahr je Spalte, auf dem Boden
 ├──────────────────────────────┤
 │  ⚀  ⚁  ⚃  ⚅  ⚅   [Neu 1×]   │  Würfelschale
 ├──────────────────────────────┤
@@ -631,7 +632,7 @@ Wahlquote der Seitenarten beim Planer: Fegen 72 %, Doppelt 65 %, Anker 47 %, Gif
 | Aufbruch | Bildschirm `#/aufbruch`: Rolle, Start-Würfelsatz, Kniffe, Schwierigkeit, Übung |
 | Logbuch | Bildschirm `#/logbuch`: Zahlen, Andenken, begegnete Gegner, Seitenarten und Fundstücke, Rollen |
 | Andenken | Spinnfaden (Fassspinne), Gänsefeder (Gans), Katzenhaar (Mauz) im Regal des Lagers |
-| Geschichte | Geschichtskarten mit Bild und Text: Beginn des Kapitels, jeder Abschnitt, jeder Wächter. Szenenbilder für Lager, Küche, Schankraum und die 5 Ereignisse; Pip mit dem Zubehör jeder Rolle. Im Kampf liegt die Szene des Abschnitts blass hinter der Arena. Das Ende zeigt Pip im Nest. Die Texte stehen in `src/i18n` unter `story.*`. |
+| Geschichte | Geschichtskarten mit Bild und Text: Beginn des Kapitels, jeder Abschnitt, jeder Wächter. Szenenbilder für Lager, Küche, Schankraum und die 5 Ereignisse; Pip mit dem Zubehör jeder Rolle. Im Kampf steht die Szene des Abschnitts hell hinter den Figuren, ihr Boden reicht bis nach vorn (Farbe je Kapitel, siehe oben). Das Ende zeigt Pip im Nest. Die Texte stehen in `src/i18n` unter `story.*`. |
 | Gegner | Leben und Schaden pro Abschnitt: Lager ×1,1, Küche ×1,5, Schankraum ×2,0 |
 | Hosting | Seit 22.12.2026 unter https://deswuerfelswege.byoernn.workers.dev/ (Version 0.6.0), siehe `betrieb.md` |
 | Fehlt noch | Katalog-Eintrag (nur auf Anweisung des Inhabers) |

@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.10.0 – 28.12.2026
+
+- Neue Arena: Die Szenen sind heller, der Boden reicht bis nach vorn, ein Lichtkegel liegt auf dem Kampfplatz.
+- Jedes Kapitel hat seine Farbe: Schenke warm, Krämerladen kräutergrün, Kanalisation schiefergrau mit Moos.
+- Gegner und Pip sind deutlich größer und richten sich nach dem Platz. Pip schaut zum Gegner hinauf.
+- Der Schaden je Spalte steht als Schild auf dem Boden, bedrohte Bahnen leuchten rot. Name und Leben der Gegner stehen auf einem dunklen Schild.
+- Fehler behoben: Mehrere Heilungen auf einmal lagen übereinander. Jetzt stehen die Zahlen nebeneinander und verdecken den Gegner nicht.
+- „… flieht!“ steht lesbar über der Figur statt auf ihr.
+
 ## 0.9.0 – 28.12.2026
 
 - Der Kampf bewegt sich: Würfel rollen, Pip sticht zu, Gegner springen vor und zucken, Balken sinken, Besiegte fliehen aus dem Bild. Wächter bekommen einen eigenen Abgang.

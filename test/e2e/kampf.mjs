@@ -30,6 +30,8 @@ const has = (events, e) => events.some((x) => x.e === e);
 const TURN = find((s, m, ev, n) => m.k === 'end' && s.fight.enemies.length >= 2 && n.phase === 'fight' && ev.some((e) => e.e === 'hurt' && e.uid != null && e.n > e.blocked) && s.fight.dice.every((d) => d.at !== null));
 const FLEE = find((s, m, ev, n) => m.k === 'place' && m.f === 'atk' && has(ev, 'flee') && n.phase === 'fight');
 const BOSS = find((s, m, ev) => m.k === 'place' && ev.some((e) => e.e === 'flee' && e.id === 'mauz'));
+const MARKED = find((s) => s.phase === 'fight' && s.fight.enemies.some((e) => e.w === 1 && e.block > 9 && e.poison > 0 && e.max > 40), { chapter: 'kraemerladen', role: 'kraeuterkundler' });
+const HEALS = find((s, m, ev) => m.k === 'place' && ev.some((e) => e.e === 'flee' && e.id === 'mauz') && ev.filter((e) => e.e === 'heal' && e.n > 0).length >= 2);
 
 const server = spawn(process.execPath, ['tools/serve.mjs'], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' });
 try {
@@ -54,6 +56,7 @@ try {
     return { page, errors };
   }
   async function tap(page, sel) {
+    await page.locator(sel).first().scrollIntoViewIfNeeded();
     const b = await page.locator(sel).first().boundingBox();
     await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
   }
@@ -152,6 +155,44 @@ try {
       assert.match(await page.locator('.float.big').textContent(), /flieht/);
       await page.waitForFunction(() => !document.querySelector('.fight'));
       assert.ok(Date.now() - start > 700, 'der Abgang ist zu sehen');
+      assert.deepEqual(errors, []);
+    },
+    async 'Arena: alles passt hinein, Pips eigene Gefahr ist frei, in drei Formaten'() {
+      for (const viewport of [{ width: 390, height: 844 }, { width: 360, height: 640 }, { width: 844, height: 390 }]) {
+        for (const snap of [TURN, BOSS, MARKED]) {
+          const { page, errors } = await open(snap, { viewport, reducedMotion: 'reduce' });
+          const r = await page.evaluate(() => {
+            const box = (e) => e.getBoundingClientRect();
+            const a = box(document.querySelector('.arena'));
+            const out = [...document.querySelectorAll('.arena .intent, .arena .eplate, .arena .enum, .arena .emarks > *, .arena .enemy-art, .arena .pip, .arena .danger')]
+              .filter((e) => { const b = box(e); return b.top < a.top - 1 || b.bottom > a.bottom + 1 || b.left < a.left - 8 || b.right > a.right + 8; }).map((e) => String(e.className.baseVal ?? e.className));
+            // Jede Lebenszeile bleibt in ihrem Schild.
+            for (const e of document.querySelectorAll('.enum')) if (e.scrollWidth > e.parentElement.clientWidth || box(e).width > box(e.parentElement).width) out.push('enum zu breit');
+            const own = box(document.querySelector('.danger.own'));
+            const layers = document.elementsFromPoint(own.left + own.width / 2, own.top + own.height / 2);
+            const pip = box(document.querySelector('.pipslot .pip'));
+            return { out, onTop: layers[0]?.className, z: getComputedStyle(document.querySelector('.danger.own')).zIndex, pip: pip.height };
+          });
+          const where = `${viewport.width}×${viewport.height}`;
+          assert.deepEqual(r.out, [], `${where}: ragt nicht hinaus`);
+          assert.match(String(r.onTop), /danger/, `${where}: Gefahr liegt vor Pip`);
+          assert.ok(r.pip >= 40, `${where}: Pip ist ${Math.round(r.pip)} px hoch`);
+          assert.deepEqual(errors, []);
+          await page.context().close();
+        }
+      }
+    },
+    async 'Mehrere Heilungen: Die Zahlen liegen nebeneinander'() {
+      const { page, errors } = await open(HEALS);
+      // In der Seite sammeln: Die Zahlen leben nur 1,2 Sekunden.
+      await page.evaluate(() => {
+        window.heals = [];
+        new MutationObserver(() => { for (const f of document.querySelectorAll('.float.heal')) if (!f.seen) { f.seen = true; window.heals.push({ x: parseFloat(f.style.left), y: parseFloat(f.style.top), w: f.offsetWidth, h: f.offsetHeight }); } }).observe(document.body, { subtree: true, childList: true });
+      });
+      await place(page, HEALS.move);
+      await page.waitForFunction(() => window.heals.length >= 2);
+      const list = await page.evaluate(() => window.heals);
+      for (const [i, a] of list.entries()) for (const b of list.slice(i + 1)) assert.ok(Math.abs(a.x - b.x) >= (a.w + b.w) / 2 - 4 || Math.abs(a.y - b.y) >= a.h - 4, `Zahlen überlagern sich: ${JSON.stringify([a, b])}`);
       assert.deepEqual(errors, []);
     },
     async 'Reduzierte Bewegung: Zahlen ja, Bewegung nein'() {
