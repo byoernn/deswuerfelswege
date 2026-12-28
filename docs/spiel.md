@@ -381,7 +381,7 @@ Grundsatz des Inhabers: Das Spiel braucht keine freispielbaren Inhalte. Es gibt 
 
 - Jeden Tag gibt es einen Streifzug, der für alle gleich ist. Der Tag wechselt um 00:00 UTC.
 - Startwert: die ersten 32 Bit von SHA-256 über `"daily:" + Datum` (Format `JJJJ-MM-TT`). Jedes Gerät berechnet ihn ohne Netz.
-- Fest für alle: Kapitel des Tages, Rolle des Tages, Schwierigkeit 2, ein Start-Fundstück und eine Regel des Tages, zum Beispiel „Rückenwind: Bewegung gibt 1 Deckung“.
+- Fest für alle: Kapitel des Tages, Rolle des Tages, Schwierigkeit 0, 3 Leben mehr als Proviant (`life` in `dailies.json`), ein Start-Fundstück und eine Regel des Tages, zum Beispiel „Rückenwind: Bewegung gibt 1 Deckung“.
 - Karte, Gegner, Absichten, Belohnungen und Würfe hängen nur vom Startwert und vom Fortschritt ab, nicht von der Zahl deiner Züge. Wer im 3. Kampf im 2. Zug neu würfelt, bekommt dieselbe Seitenfolge wie alle anderen an dieser Stelle.
 - Nur der erste Versuch zählt für den Tagesbericht. Weitere Versuche am selben Tag sind Übung.
 - Kein Rückgängig im täglichen Streifzug.
@@ -766,6 +766,21 @@ Erfolgsquote in Prozent, Reihenfolge Nadelfechter / Knopfträger / Huscher / Kr�
 - Leben: Bello 280 → 300, alte Kröte 210 → 225.
 - **Abweichung:** Der Planer gewinnt den Krämerladen auf Stufe 0 etwas öfter als die Schenke. Ihn bremst nur Bello. Ein härterer Bello trifft Einsteiger stärker als den Planer.
 - **Abweichung:** Stufe 10 bleibt in Kapitel 2 und 3 unter dem Ziel von 5 %.
+
+### Stand täglicher Streifzug (0.14.0, 28.12.2026)
+
+Ziel: Einsteiger-Bot 20–40 % in jedem Kapitel. 720 Tage ab 1.1.2027, für jede Variante dieselben Tage (Fehler je Kapitel etwa ±6 Punkte).
+
+| Bot | Variante | Gesamt | Schenke | Krämerladen | Kanalisation |
+| --- | --- | --- | --- | --- | --- |
+| Einsteiger | Stufe 2 (vorher) | 18 % | 31 % | 11 % | 14 % |
+| Einsteiger | Stufe 0 | 23 % | 33 % | 16 % | 21 % |
+| Einsteiger | **Stufe 0, 3 Leben mehr** | 31 % | 38 % | 25 % | 29 % |
+| Planer | Stufe 2 (vorher) | 74 % | 78 % | 84 % | 61 % |
+| Planer | **Stufe 0, 3 Leben mehr** | 85 % | 84 % | 94 % | 78 % |
+
+- **Abweichung:** Gute Spieler schaffen den täglichen Streifzug jetzt meistens. Der Vergleich untereinander läuft über die Punkte.
+- Ein laufender Streifzug aus einer früheren Version behält Schwierigkeit und Leben.
 
 **Festlegungen M6.** Der Inhaber hat sie am 23.12.2026 bestätigt:
 

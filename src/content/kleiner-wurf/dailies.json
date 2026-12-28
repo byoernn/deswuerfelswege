@@ -1,5 +1,6 @@
 {
-  "difficulty": 2,
+  "difficulty": 0,
+  "life": 3,
   "noStartRelic": ["wachstropfen", "messingschluessel"],
   "rules": [
     { "id": "rueckenwind", "type": "moveBlock", "n": 1 },

@@ -570,6 +570,8 @@
   "daily.difficulty": "Schwierigkeit:",
   "daily.rule": "Regel des Tages:",
   "daily.relic": "Start-Fundstück:",
+  "daily.life": "Proviant:",
+  "daily.life.desc": "Pip hat {n} Leben mehr.",
   "daily.intro": "Heute spielen alle denselben Streifzug: gleicher Weg, gleiche Gegner, gleiche Würfe. Nur dein erster Versuch zählt für den Tagesbericht. Rückgängig gibt es nicht.",
   "daily.start": "Los geht's",
   "daily.practice": "Noch einmal (Übung)",

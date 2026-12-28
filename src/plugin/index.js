@@ -13,7 +13,7 @@ const UNDOABLE = ['place', 'trick'];
 
 export default {
   id: 'deswuerfelswege',
-  version: '0.13.0',
+  version: '0.14.0',
   api: 1,
   mode: 'turn',
   players: { min: 1, max: 1 },
@@ -31,7 +31,7 @@ export default {
       const plan = dailyPlan(STORIES[story], d.seed);
       return {
         story, chapter: plan.chapter, role: plan.role, difficulty: plan.difficulty, practice: false,
-        daily: { date: d.date, seed: d.seed, rule: plan.rule, relic: plan.relic },
+        daily: { date: d.date, seed: d.seed, rule: plan.rule, relic: plan.relic, life: plan.life },
         ...rules,
       };
     }

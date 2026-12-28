@@ -7,7 +7,7 @@ import { LocalRoom } from '../../node_modules/truegames-core/src/client/local-ro
 import plugin from '../../src/plugin/index.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const PORT = 8099;
+const PORT = 8102;
 const base = `http://localhost:${PORT}/`;
 
 /** Spielstand kurz vor einem gesuchten Zug des Bots. want(Stand, Zug, Ereignisse, Stand danach) */

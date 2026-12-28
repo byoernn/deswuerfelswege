@@ -58,7 +58,7 @@ export function dailySeed(date) {
   return sha256(`daily:${date}`)[0] >>> 0;
 }
 
-/** Plan des Tages: Kapitel, Rolle, Regel und Start-Fundstück. Hängt nur vom Startwert ab. */
+/** Plan des Tages: Kapitel, Rolle, Regel, Start-Fundstück und Proviant (`life`, zusätzliches Leben). Hängt nur vom Startwert ab. */
 export function dailyPlan(c, seed) {
   const r = stream(seed, 'daily');
   const chapter = c.chapters[pick(r, c.chapters.length)].id;
@@ -66,5 +66,5 @@ export function dailyPlan(c, seed) {
   const rule = c.dailies.rules[pick(r, c.dailies.rules.length)].id;
   const pool = c.relics.filter((x) => !c.dailies.noStartRelic.includes(x.id));
   const relic = pool[pick(r, pool.length)].id;
-  return { chapter, role, rule, relic, difficulty: c.dailies.difficulty };
+  return { chapter, role, rule, relic, difficulty: c.dailies.difficulty, life: c.dailies.life };
 }

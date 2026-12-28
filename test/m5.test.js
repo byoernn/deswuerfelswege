@@ -47,7 +47,7 @@ test('Optionen: Plan des Tages, ungültige Angaben fallen auf normalen Streifzug
   const seed = dailySeed('2026-12-22');
   const o = plugin.options({ daily: { date: '2026-12-22', seed }, role: 'huscher', difficulty: 9, chapter: 'x' });
   const p = dailyPlan(C, seed);
-  assert.deepEqual(o, { story: 'kleiner-wurf', chapter: p.chapter, role: p.role, difficulty: 2, practice: false, daily: { date: '2026-12-22', seed, rule: p.rule, relic: p.relic } });
+  assert.deepEqual(o, { story: 'kleiner-wurf', chapter: p.chapter, role: p.role, difficulty: C.dailies.difficulty, practice: false, daily: { date: '2026-12-22', seed, rule: p.rule, relic: p.relic, life: C.dailies.life } });
   assert.equal(plugin.options({ daily: { date: '2026-13-01', seed } }).daily, null);
   assert.equal(plugin.options({ daily: { date: '2026-12-22', seed: -1 } }).daily, null);
   assert.equal(plugin.options({ daily: 'x' }).daily, null);
@@ -76,7 +76,7 @@ test('Regel des Tages wirkt wie ein Fundstück, Route zählt jeden Knoten', () =
   const m = createMatch(plugin, { options: o, seats, seed: 1 });
   const role = C.roles.find((r) => r.id === o.role);
   const relicHp = C.relics.find((x) => x.id === o.daily.relic).type === 'maxHp' ? C.relics.find((x) => x.id === o.daily.relic).n : 0;
-  assert.equal(m.state.maxHp, role.hp + 5 + relicHp);
+  assert.equal(m.state.maxHp, role.hp + 5 + relicHp + C.dailies.life);
   assert.equal(m.state.hp, m.state.maxHp);
   const n = apply(plugin, m, { type: 'move', seat: 0, move: { k: 'path', n: 0 } }).match;
   assert.equal(n.state.route.length, 1);

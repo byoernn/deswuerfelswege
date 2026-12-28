@@ -110,7 +110,7 @@ try {
   // Täglicher Streifzug: Plan mit 5 Zeilen, Start legt einen Streifzug ohne Rückgängig an.
   await page.goto(`${base}#/tag`);
   await page.waitForSelector('.daily');
-  assert.equal(await page.locator('.plan li').count(), 5);
+  assert.equal(await page.locator('.plan li').count(), 6);
   await page.click('button:has-text("Los geht")');
   await page.waitForSelector('.map-screen');
   assert.ok(await page.evaluate(() => JSON.parse(localStorage.getItem('dww.v1.run')).options.daily.seed >= 0));

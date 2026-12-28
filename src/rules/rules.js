@@ -76,10 +76,10 @@ export function newRun(options, master) {
   // Schwierigkeit: weniger Leben, leere Seiten zum Start.
   s.maxHp = Math.max(1, s.maxHp + hard(c, s, 'maxHp'));
   s.hp = s.maxHp;
-  // Täglicher Streifzug: Start-Fundstück und Regel „mehr Leben“ wirken sofort.
+  // Täglicher Streifzug: Start-Fundstück, Regel „mehr Leben“ und Proviant wirken sofort.
   if (s.daily) {
     s.relics.push(s.daily.relic);
-    s.maxHp += relic(c, s, 'maxHp');
+    s.maxHp += relic(c, s, 'maxHp') + (s.daily.life ?? 0);
     s.hp = s.maxHp;
   }
   const r = stream(s.master, 'start');

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 0.14.0 – 28.12.2026
+
+- Der tägliche Streifzug ist leichter: Schwierigkeit 0 statt 2, dazu 3 Leben mehr als Proviant. Das gilt für alle gleich und steht auf der Seite des Tages.
+- Ein schon begonnener täglicher Streifzug geht unverändert weiter.
+
 ## 0.13.0 – 28.12.2026
 
 - Das Logbuch zeigt alle 18 Erfolge: erreichte mit Datum, offene mit Zwischenstand.

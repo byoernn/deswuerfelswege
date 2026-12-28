@@ -570,6 +570,8 @@
   "daily.difficulty": "Difficulty:",
   "daily.rule": "Rule of the day:",
   "daily.relic": "Starting trinket:",
+  "daily.life": "Provisions:",
+  "daily.life.desc": "Pip has {n} more life.",
   "daily.intro": "Today everyone plays the same run: same path, same foes, same rolls. Only your first attempt counts for the daily report. There is no undo.",
   "daily.start": "Let's go",
   "daily.practice": "Again (practice)",
