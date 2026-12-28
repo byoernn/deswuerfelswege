@@ -1,7 +1,7 @@
 # Hinweise für Claude
 
 - Spiel: `docs/spiel.md`. Architektur: `docs/architektur.md`. Offene Punkte: `docs/README.md`.
-- Das Spiel nutzt aus `byoernn/truegames-core` (v0.13.0) nur die Client-Bibliothek (`LocalRoom`, `createDiag`, `createNavigation`, `saveFile`, `openFile`) und das Testkit. Kein Spiel-Server, keine Anmeldung, keine Rangliste. Der Worker hat nur die Route `/api/v1/diag` (`handleDiag` aus dem Kern).
+- Das Spiel nutzt aus `byoernn/truegames-core` (v0.14.0) nur die Client-Bibliothek (`LocalRoom`, `createDiag`, `createNavigation`, `saveFile`, `openFile`) und das Testkit. Kein Spiel-Server, keine Anmeldung, keine Rangliste. Der Worker hat nur die Route `/api/v1/diag` (`handleDiag` aus dem Kern).
 - Diagnose: nie Spielstände, Eingaben oder Namen an `diag.log()` geben.
 - Keine freispielbaren Inhalte: alle Rollen, Seiten, Fundstücke und Kapitel sind von Anfang an da.
 - Committen, pushen und Cloudflare ändern nur auf ausdrückliche Anweisung des Inhabers. Geheimnisse nie ins Repo.

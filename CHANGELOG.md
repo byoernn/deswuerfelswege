@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.8.1 – 28.12.2026
+
+- Kern auf truegames-core 0.14.0 angehoben.
+
 ## 0.8.0 – 26.12.2026
 
 - Zurück-Taste des Handys: Sie schließt jetzt zuerst ein offenes Fenster, zum Beispiel Menü, Würfelsatz oder Geschichte. Danach führt sie eine Ebene höher.

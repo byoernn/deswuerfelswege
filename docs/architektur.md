@@ -19,7 +19,7 @@ Ein rundenbasiertes Würfel-Abenteuer für eine Hand im Hochformat, voll offline
 ## 2. Randbedingungen
 
 - Die Grundsätze von `truegames-core` gelten: ab 13, kein Tracking, keine Fremd-Hosts, Schriften lokal, Deutsch und Englisch.
-- Das Spiel bindet eine feste Kernversion per Git-Tag ein: `"truegames-core": "github:byoernn/truegames-core#v0.13.0"`. Es nutzt `src/shared`, `src/client` (`LocalRoom`, `createDiag`) und im Worker `handleDiag` aus `src/server/worker.js`.
+- Das Spiel bindet eine feste Kernversion per Git-Tag ein: `"truegames-core": "github:byoernn/truegames-core#v0.14.0"`. Es nutzt `src/shared`, `src/client` (`LocalRoom`, `createDiag`) und im Worker `handleDiag` aus `src/server/worker.js`.
 - Kein Build-Schritt, ES-Module direkt im Browser, wie Käsekästchen (dort Entscheidung K6).
 - Katalog: eigener Host, Kuratierung nach `truegames-catalog/CONTRIBUTING.md`.
 - Unabhängig von der TrueGames-App. Das Spiel läuft im normalen Browser.
