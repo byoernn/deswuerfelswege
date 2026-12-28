@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.9.0 – 28.12.2026
+
+- Der Kampf bewegt sich: Würfel rollen, Pip sticht zu, Gegner springen vor und zucken, Balken sinken, Besiegte fliehen aus dem Bild. Wächter bekommen einen eigenen Abgang.
+- Der Gegnerzug läuft Gegner für Gegner ab. Ein Tipp oder eine Taste überspringt ihn. „Schnelle Kämpfe“ halbiert die Zeiten.
+- Klang und Vibration zu jedem Treffer. Aufnehmen eines Würfels klingt.
+- Bei reduzierter Bewegung bleiben Zahlen, Balken und Klang, die Figuren stehen still.
+- Der Kampf-Bildschirm baut sich nicht mehr bei jedem Zug neu auf. Der Fokus bleibt beim Bedienen mit Tastatur und Screenreader erhalten.
+
 ## 0.8.3 – 28.12.2026
 
 - Fehler behoben: Eine beschädigte Sicherung löschte den ganzen Spielstand. Das Spiel prüft die Datei jetzt vollständig, bevor es etwas ändert, und fragt vor dem Ersetzen nach.

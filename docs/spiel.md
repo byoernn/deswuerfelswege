@@ -449,14 +449,14 @@ Das Spiel ist eine Seite mit Hash-Routen, wie Käsekästchen.
 - **Zug beenden:** Wenn noch Würfel in der Schale liegen, musst du den Knopf 0,4 s halten. So endet kein Zug aus Versehen.
 - **Rückgängig:** Im normalen Streifzug und in der Übung den letzten abgelegten Würfel zurücknehmen, solange du in diesem Zug nicht neu gewürfelt hast. Nicht im täglichen Streifzug.
 
-**Technik:** Pointer Events mit `touch-action: none`, wie bei Käsekästchen. 10 ms Vibration beim Ablegen, abschaltbar.
+**Technik:** Pointer Events mit `touch-action: none`, wie bei Käsekästchen. Vibration beim Ablegen (10 ms) und zu jedem Treffer, abschaltbar.
 
 ### Barrierefreiheit
 
 - Absichten, Seitenarten und Felder haben immer Symbol und Zahl, nie nur Farbe.
 - Tastatur: Ziffern 1 bis 5 wählen einen Würfel, Pfeiltasten wählen ein Feld, Enter legt ab, R würfelt neu, E beendet den Zug.
 - Screenreader: Eine Live-Region sagt Würfe, Absichten und Ergebnisse an.
-- `prefers-reduced-motion` schaltet Animationen ab. Kampfgeschwindigkeit wählbar.
+- `prefers-reduced-motion` schaltet Animationen ab. Im Kampf bleiben Zahlen, Balken und Klang im selben Takt. Kampfgeschwindigkeit wählbar.
 
 ## 11. Speichern
 
@@ -519,6 +519,7 @@ Streifzüge im Modus Übung zählen für keinen Erfolg und keine Zahl. Neue Kapi
 - **Farben pro Kapitel:** Schenke in Holzbraun und Kerzengelb, Krämerladen in Leinen und Kräutergrün, Kanalisation in Schiefergrau und Moos. Alle Paare aus Text und Hintergrund haben mindestens Kontrast 4,5:1.
 - **Würfel:** Holzwürfel mit eingebrannten Augen. Seitenarten sind Plättchen mit Symbol. Ein Wurf dauert 300 ms.
 - **Animation:** CSS-Transformationen und Web Animations API, kein Spiel-Framework.
+- **Ablauf im Kampf:** Eigene Züge zeigen sofort den neuen Stand, die Bewegung läuft daneben. Der Gegnerzug und das Ende eines Kampfs zeigen erst den Ablauf, dann den neuen Stand. Ein Gegner braucht etwa 0,4 s, ein ganzer Gegnerzug bis etwa 2 s, die Flucht eines Wächters 1,25 s. „Schnelle Kämpfe“ halbiert die Zeiten. Ein Tipp oder eine Taste überspringt den Ablauf und löst sonst nichts aus.
 - **Schrift:** Fließtext in Atkinson Hyperlegible (400, 700, kursiv), Überschriften und Hauptknöpfe in Fredoka 600. Beide unter OFL, lokal als WOFF2, zusammen etwa 100 KB. Fredoka passt zum Cartoon-Stil; Atkinson ist gut lesbar.
 - **Ton:** Kurze Klänge, im Browser mit der Web Audio API erzeugt: Holz klackert, Pfoten tappen. Keine Audiodateien, keine Musik in Version 1. Abschaltbar.
 - **Darstellung:** DOM und SVG statt Canvas. Es gibt höchstens 5 Würfel und 3 Gegner.

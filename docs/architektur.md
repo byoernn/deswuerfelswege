@@ -120,6 +120,8 @@ beute k  = stream(master, "loot", k)
 | `src/plugin/index.js` | Plugin `deswuerfelswege` (API 1), 2 KI-Stufen, Rückgängig nur für `place` und `trick` im laufenden Zug |
 | `src/bot/` | `common.js` (Weg, Belohnung, Werkbank), `einsteiger.js` (Stufe 1), `planer.js` (Stufe 2) |
 | `src/ui/` | `app.js` (Lager, Aufbruch, Logbuch, Anleitung, Weg, Kampf, Belohnung, Werkbank, Ereignis, Ende, Ziehen, Joker-Wahl, Tastatur), `art.js` (SVG-Figuren mit Gelenken: `bone()` setzt den Drehpunkt, CSS in `styles.css` dreht; nur `transform` und `opacity`), `scenes.js` (Szenenbilder 360 × 200: Abschnitte, Ereignisse, Pip in jeder Rolle), `store.js` (mit `dump`, `replace` und `clear` für Sichern, Einspielen und Löschen), `savegame.js` (prüft gespeicherte Werte und Sicherungen, ohne DOM), `sound.js` (Klänge mit der Web Audio API, ohne Audiodateien) |
+| `src/ui/dom.js` | `h()` baut Elemente, `patch()` gleicht den stehenden Kampf-Bildschirm an den neuen Stand an |
+| `src/ui/timeline.js`, `src/ui/fightfx.js` | Ablauf im Kampf: Zeitplan aus den Ereignissen (ohne DOM) und seine Darstellung |
 | `src/ui/progress.js` | Erfolge stempeln, `truegames.progress` v1 bauen und schreiben |
 | `public/sw.js`, `public/manifest.webmanifest` | Service Worker (Offline), Manifest |
 | `tools/serve.mjs`, `tools/sim.mjs`, `tools/assets.mjs` | Entwicklungs-Server, Simulation mit Bericht, Liste der Dateien für den Service Worker |
@@ -150,8 +152,9 @@ Die Inhalte laden als JSON-Module (`import … with { type: 'json' }`). Der Brow
 
 1. Der Finger lässt einen Würfel über einem Feld los.
 2. Die Oberfläche ruft `room.move(0, { k: 'place', d, f, dir })`.
-3. Das Regelmodul prüft und führt den Zug aus. Die Oberfläche animiert die Ereignisse.
-4. Das Spiel speichert den Schnappschuss im `localStorage`.
+3. Das Regelmodul prüft und führt den Zug aus.
+4. Das Spiel speichert den Schnappschuss im `localStorage`. Erst danach beginnt der Ablauf. Wer ihn abbricht oder die Seite schließt, verliert nichts.
+5. `timeline()` macht aus den Ereignissen einen Zeitplan, `playEvents()` spielt ihn ab. `patch()` gleicht den Bildschirm an den neuen Stand an.
 
 ### 6.2 Fortsetzen
 
@@ -266,6 +269,7 @@ Allgemeine Begriffe stehen im Glossar von `truegames-core`.
 | Erfolg | Ziel im Spiel, das die TrueGames-App aus `truegames.progress` anzeigt; einmal erreicht, bleibt es erreicht |
 | Regel des Tages | Vorteil im täglichen Streifzug, für alle gleich; wirkt wie ein Fundstück |
 | Tagesbericht | Text zum Teilen am Ende des ersten täglichen Versuchs: Datum, Kapitel, Knoten, Punkte, Symbolzeile |
+| Ablauf | Bewegte Folge der Ereignisse eines Zugs im Kampf; ein Tipp überspringt sie |
 | Rückfallkopie | Der Spielstand vor dem letzten Einspielen, auf dem Gerät aufgehoben |
 | Hinweis | Kurzer Text der Anleitung, der einmal an passender Stelle im Streifzug erscheint |
 | Geführter Übungs-Streifzug | Übung in der Schenke mit Nadelfechter, alle Hinweise neu; Start aus der Anleitung |

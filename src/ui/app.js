@@ -12,6 +12,8 @@ import { pip, enemy as enemyArt, die as dieArt, icon, storeroom } from './art.js
 import * as scenes from './scenes.js';
 const { sectionScene, eventScene, portrait, backdrop, endScene } = scenes;
 import { store } from './store.js';
+import { h, raw, patch } from './dom.js';
+import { playEvents, isPlaying, skip, stopFx, places, keepFleeing, settle, rollDice, pulseField } from './fightfx.js';
 import { BACKUP_KIND, BACKUP_VERSION, cleanProfile, cleanSettings, cleanTips, cleanSetout, cleanDaily, looksLikeRun, soundState, parseBackup } from './savegame.js';
 import { stampAchievements, writeProgress } from './progress.js';
 import { play, unlock, setSoundEnabled } from './sound.js';
@@ -38,27 +40,6 @@ let setout = cleanSetout(store.get('setout', null), STORY);
 
 // ---------- Hilfen ----------
 
-function h(tag, attrs = {}, ...children) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === false || v == null) continue;
-    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (k === 'class') el.className = v;
-    else if (k === 'style') el.style.cssText = v; // CSSOM, erlaubt unter CSP style-src 'self'
-    else el.setAttribute(k, v === true ? '' : v);
-  }
-  for (const c of children.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : String(c));
-  return el;
-}
-
-/** SVG-Text aus art.js als Element. Die Texte sind fest im Code, nie aus Eingaben. */
-function raw(svgText) {
-  const span = document.createElement('span');
-  span.className = 'art';
-  span.innerHTML = svgText;
-  return span;
-}
-
 function bar(value, max, cls) {
   const pct = max > 0 ? Math.max(0, Math.min(100, (100 * value) / max)) : 0;
   return h('div', { class: `bar ${cls}` }, h('div', { class: 'fill', style: `width:${pct}%` }));
@@ -84,30 +65,25 @@ function applySettings() {
   document.body.classList.toggle('fast', !!settings.fast);
 }
 
-/** Klänge zu einem Zug: höchstens 2, der zweite leicht versetzt. */
+/** Klänge zu einem Zug außerhalb des Kampfs: höchstens 2, der zweite leicht versetzt. Im Kampf klingt jeder Treffer (fightfx.js). */
 function sounds(move, events, before, after) {
   const out = [];
   const has = (name) => events.some((e) => e.e === name);
   if (has('won')) out.push('victory');
   else if (has('lost')) out.push('defeat');
   else if (after.phase === 'fight' && before?.phase !== 'fight') out.push(after.node?.type === 'guardian' ? 'guardian' : 'roll');
-  else if (move.k === 'reroll') out.push('reroll');
   else if (move.k === 'path') out.push('step');
   else {
-    if (move.k === 'place') out.push(move.f === 'atk' ? 'attack' : move.f === 'def' ? 'block' : move.f === 'trick' ? 'coin' : 'step');
     if (has('hurt')) out.push(events.some((e) => e.e === 'hurt' && e.via === 'venom') ? 'poison' : 'hurt');
-    else if (has('hit')) out.push('hit');
-    else if (has('poison')) out.push('poison');
     else if (has('heal') && events.some((e) => e.e === 'heal' && e.n > 0)) out.push('heal');
-    if (has('turn')) out.push('roll');
     if (after.phase === 'reward' && before?.phase !== 'reward') out.push('reward');
     if (move.k === 'pick' || move.k === 'bench' || move.k === 'event') out.push('click');
   }
   out.slice(0, 2).forEach((name, i) => (i ? setTimeout(() => play(name), 140 * pace()) : play(name)));
 }
 
-function vibrate() {
-  if (settings.vibrate && navigator.vibrate) navigator.vibrate(10);
+function vibrate(pattern = 10) {
+  if (settings.vibrate && navigator.vibrate) navigator.vibrate(pattern);
 }
 
 const enemyName = (id) => t(`enemy.${id}`);
@@ -174,6 +150,7 @@ function render() {
 
 function renderRoute() {
   const route = location.hash || '#/';
+  stopFx();
   renderDiagBand();
   document.body.classList.toggle('in-fight', route === '#/zug/kampf');
   if (route !== ui.route) {
@@ -209,15 +186,16 @@ function focusScreen(key) {
 
 /** Bildschirm passend zur Phase; die Route folgt ohne neuen Eintrag im Verlauf. */
 function renderRun() {
+  if (isPlaying()) stopFx();
   const s = room.state;
   const want = ROUTE[s.phase] || '#/zug/weg';
   if (location.hash !== want) { history.replaceState(history.state, '', want); nav.sync(); }
   document.body.classList.toggle('in-fight', want === '#/zug/kampf');
   const screen = { map: renderMap, reward: renderReward, bench: renderBench, event: renderEvent, fight: renderFight }[s.phase] || renderEnd;
   screen();
-  // Jede Seite braucht eine Hauptüberschrift; im Streifzug ist sie unsichtbar (Ort des Kapitels).
-  if (!app.querySelector('h1')) app.firstElementChild.prepend(h('h1', { class: 'sr-only' }, `${t('app.title')}: ${t(`chapter.${chapterOf(s).id}`)}`));
+  if (!app.querySelector('h1')) app.firstElementChild.prepend(runHeading(s));
   focusScreen(`run:${s.phase}:${s.section}:${s.pos?.row}:${s.pos?.i}:${ui.stories.length}`);
+  if (s.phase === 'fight') return; // renderFight setzt Karten und Hinweise selbst
   if (ui.stories.length) {
     app.firstElementChild.append(storyOverlay());
     app.querySelector('.story [autofocus]')?.focus();
@@ -226,6 +204,11 @@ function renderRun() {
     if (tip && tip.classList.contains('tip-inline')) app.firstElementChild.prepend(tip);
     else if (tip) app.firstElementChild.append(tip);
   }
+}
+
+/** Jede Seite braucht eine Hauptüberschrift; im Streifzug ist sie unsichtbar (Ort des Kapitels). */
+function runHeading(s) {
+  return h('h1', { class: 'sr-only', tabindex: '-1' }, `${t('app.title')}: ${t(`chapter.${chapterOf(s).id}`)}`);
 }
 
 // ---------- Hinweise (Anleitung) ----------
@@ -243,7 +226,7 @@ function tips() {
 /** Nächster Hinweis zum Stand, oder null. Jeder Hinweis erscheint einmal. */
 function tipFor(s) {
   const tp = tips();
-  if (!tp.on || ui.menu || ui.showSet || ui.joker) return null;
+  if (!tp.on || ui.menu || ui.showSet || ui.joker || ui.dieInfo != null) return null;
   const want = (id) => (tp.seen.includes(id) ? null : id);
   const f = s.fight;
   if (s.phase === 'map') return want('map');
@@ -268,7 +251,7 @@ function tipBox(s) {
     renderRun();
   };
   const off = () => { store.set('tips', { ...tips(), on: false }); renderRun(); };
-  return h('div', { class: `tip ${TIPS_INLINE.has(id) ? 'tip-inline' : TIPS_BOTTOM.has(id) ? 'tip-bottom' : 'tip-top'}`, role: 'note', 'aria-label': t('tip.title') },
+  return h('div', { key: `tip:${id}`, class: `tip ${TIPS_INLINE.has(id) ? 'tip-inline' : TIPS_BOTTOM.has(id) ? 'tip-bottom' : 'tip-top'}`, role: 'note', 'aria-label': t('tip.title') },
     h('p', {}, h('b', {}, t(`tip.${id}.title`)), ' ', t(`tip.${id}`)),
     h('div', { class: 'row' },
       h('button', { class: 'btn small primary', onclick: done }, t('tip.ok')),
@@ -295,7 +278,7 @@ function queueStory(card) {
 
 function storyOverlay() {
   const card = ui.stories[0];
-  return h('div', { class: 'overlay story' }, h('div', { class: 'card wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': card.title },
+  return h('div', { key: 'story', class: 'overlay story' }, h('div', { class: 'card wide', role: 'dialog', 'aria-modal': 'true', 'aria-label': card.title },
     h('div', { class: `story-art${card.enemy ? ' foe' : ''}` }, raw(card.art)),
     h('h2', {}, card.title),
     h('p', { class: 'story-text' }, card.text),
@@ -435,7 +418,7 @@ function lostRunBox() {
 }
 
 function act(move) {
-  if (!room || room.result) return;
+  if (!room || room.result || isPlaying()) return;
   ui.prev = room.state;
   const err = room.move(0, move);
   if (err) setMsg(errText(err));
@@ -459,13 +442,84 @@ function onMoved({ move, events }) {
   }
   save();
   if (move.k === 'place') vibrate();
-  sounds(move, events, ui.prev, st);
   const lines = events.map(logLine).filter(Boolean);
   ui.msg = lines.slice(-4).join(' · ');
-  renderRun();
-  if (room.state.phase === 'fight' && ui.prev?.phase === 'fight') showFloats(events, move.k === 'end');
+  if (ui.prev?.phase === 'fight' && app.querySelector('.fight')) playFight(move, events, ui.prev, st);
+  else {
+    sounds(move, events, ui.prev, st);
+    renderRun();
+    if (st.phase === 'fight') rollDice(st.fight.dice.map((_, i) => i), pace());
+  }
   if (lines.length) announce(lines.join('. '));
-  if (events.some((e) => e.e === 'turn') || (room.state.phase === 'fight' && ui.prev?.phase !== 'fight')) setTimeout(announceTurn, 600 * pace());
+  if (events.some((e) => e.e === 'turn') || (st.phase === 'fight' && ui.prev?.phase !== 'fight')) setTimeout(announceTurn, 600 * pace());
+}
+
+/**
+ * Zug im Kampf zeigen. Der Stand ist hier schon gespeichert.
+ * Eigene Züge: sofort der neue Stand, die Bewegung läuft daneben. Gegnerzug und Ende des Kampfs: erst der Ablauf, dann der neue Stand.
+ */
+function playFight(move, events, prev, next) {
+  const speed = pace();
+  const guardians = new Set(contentOf(prev).enemies.filter((e) => e.guardian).map((e) => e.id));
+  const maxLife = new Map(prev.fight.enemies.map((e) => [e.uid, e.max]));
+  const hold = move.k === 'end' || next.phase !== 'fight';
+  const ctx = {
+    hold,
+    pace: speed,
+    guard: prev.fight.block,
+    maxHp: prev.maxHp,
+    maxOf: (uid) => maxLife.get(uid) ?? 0,
+    isGuardian: (id) => guardians.has(id),
+    fleeText: (e) => t('log.flee', { name: enemyName(e.id) }),
+    line: (e) => { if (hold) { const text = logLine(e); if (text) setMsg(text); } },
+    sound: play,
+    vibrate,
+  };
+  if (hold) {
+    ctx.done = () => {
+      const before = places();
+      renderRun();
+      if (next.phase === 'fight') {
+        settle(before, speed);
+        play('roll');
+        rollDice(next.fight.dice.map((_, i) => i), speed);
+      } else play({ won: 'victory', lost: 'defeat', reward: 'reward' }[next.phase] || 'click');
+    };
+    ui.sel = null;
+    if (move.k === 'place') app.querySelector(`.die[data-die="${move.d}"]`)?.classList.add('used');
+    playEvents(events.filter((e) => e.e !== 'turn'), ctx);
+    return;
+  }
+  const before = places();
+  renderRun();
+  keepFleeing(events.filter((e) => e.e === 'flee').map((e) => e.uid), before);
+  settle(before, speed);
+  if (move.k === 'place') pulseField(move, speed);
+  if (move.k === 'reroll') {
+    play('reroll');
+    rollDice(next.fight.dice.flatMap((d, i) => (d.at === null ? [i] : [])), speed);
+  }
+  const echo = events.find((e) => e.e === 'echo');
+  if (echo) rollDice([echo.d], speed);
+  playEvents(events, ctx);
+}
+
+// Ein Tipp während eines Ablaufs überspringt ihn. Er löst sonst nichts aus, sonst träfe er Knöpfe des neuen Stands.
+{
+  let swallow = false;
+  document.addEventListener('pointerdown', (ev) => {
+    swallow = isPlaying();
+    if (!swallow) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    skip();
+  }, true);
+  document.addEventListener('click', (ev) => {
+    if (!swallow || ev.detail === 0) return;
+    swallow = false;
+    ev.preventDefault();
+    ev.stopPropagation();
+  }, true);
 }
 
 function announceTurn() {
@@ -503,34 +557,6 @@ function logLine(e) {
     case 'venom': return t('log.venom', { name, n: e.n });
     case 'cure': return t('log.cure', { n: e.n });
     default: return null;
-  }
-}
-
-/** Schwebende Zahlen über den Spalten. Beim Gegnerzug nacheinander. */
-function showFloats(events, staggered) {
-  const pipCol = room.state.fight?.col ?? 1;
-  let i = 0;
-  for (const e of events) {
-    let col = null;
-    let text = null;
-    let cls = '';
-    if (e.e === 'hit') { col = e.col; text = `−${e.n - e.blocked}`; cls = 'dmg'; }
-    else if (e.e === 'flee') { col = e.col; text = t('log.flee', { name: enemyName(e.id) }); cls = 'flee'; }
-    else if (e.e === 'hurt') { col = pipCol; text = e.n - e.blocked > 0 ? `−${e.n - e.blocked}` : `⛉ ${e.blocked}`; cls = 'hurt'; }
-    else if (e.e === 'miss') { col = e.col; text = '∅'; cls = 'miss'; }
-    else if (e.e === 'heal' && e.n > 0) { col = pipCol; text = `+${e.n}`; cls = 'heal'; }
-    else if (e.e === 'block') { col = pipCol; text = `+${e.n}`; cls = 'guard'; }
-    else if (e.e === 'poison') { col = e.col; text = `+${e.n}`; cls = 'poison'; }
-    if (col == null) continue;
-    const delay = staggered ? i++ * 280 * pace() : 0;
-    setTimeout(() => {
-      const host = document.querySelector(`.col[data-col="${col}"]`);
-      if (!host) return;
-      const fl = h('div', { class: `float ${cls}` }, text);
-      host.append(fl);
-      if (cls === 'hurt') document.querySelector(`.pipslot[data-col="${col}"]`)?.classList.add('shake');
-      setTimeout(() => fl.remove(), 1300 * pace());
-    }, delay);
   }
 }
 
@@ -1161,7 +1187,7 @@ function renderArena(s, c, f) {
     cells.push(h('div', { class: 'pipslot', 'data-col': col, style: `grid-column:${col + 1};grid-row:3` }, f.col === col ? raw(pip(s.role)) : null));
   }
   for (const e of f.enemies) {
-    cells.push(h('div', { class: `foe w${e.w}`, style: `grid-column:${e.col + 1} / span ${e.w};grid-row:1` },
+    cells.push(h('div', { key: `foe:${e.uid}`, 'data-uid': e.uid, class: `foe w${e.w}`, style: `grid-column:${e.col + 1} / span ${e.w};grid-row:1` },
       intentChip(e),
       h('button', {
         class: 'enemy',
@@ -1179,7 +1205,7 @@ function renderArena(s, c, f) {
         e.poison > 0 ? h('span', { class: 'epoison' }, '☠', String(e.poison)) : null))));
   }
   const bg = h('div', { class: 'arena-bg', 'aria-hidden': 'true' }, raw(backdrop(chapterOf(s).sections[s.section].id)));
-  return h('section', { class: 'arena', 'aria-label': t(`node.${s.node.type}`) }, bg, cells);
+  return h('section', { class: 'arena', 'aria-label': t(`node.${s.node.type}`) }, bg, cells, h('div', { key: 'fx', keep: true, class: 'fx', 'aria-hidden': 'true' }));
 }
 
 function renderTray(f) {
@@ -1245,28 +1271,36 @@ function renderTricks(s, f) {
   }));
 }
 
+/** Laufende Haltezeit auf „Zug beenden“. */
+let endHold = null;
+
 function renderEndButton() {
-  const btn = h('button', { class: 'end' }, h('span', { class: 'holdfill' }), h('span', { class: 'label' }, t('end')));
-  let timer = null;
   const trayLeft = () => room.state.fight?.dice.some((d) => d.at === null);
-  btn.addEventListener('pointerdown', () => {
-    if (!trayLeft()) return;
-    btn.classList.add('holding');
-    timer = setTimeout(() => { timer = null; act({ k: 'end' }); }, HOLD_MS);
-  });
-  const cancel = () => {
-    if (!timer) return;
-    clearTimeout(timer);
-    timer = null;
-    btn.classList.remove('holding');
+  const cancel = (ev) => {
+    if (!endHold) return;
+    clearTimeout(endHold);
+    endHold = null;
+    ev.currentTarget.classList.remove('holding');
     setMsg(t('end.hold'));
   };
-  for (const type of ['pointerup', 'pointerleave', 'pointercancel']) btn.addEventListener(type, cancel);
-  btn.addEventListener('click', (ev) => { if (ev.detail === 0 || !trayLeft()) act({ k: 'end' }); });
-  return btn;
+  return h('button', {
+    class: 'end',
+    onpointerdown: (ev) => {
+      if (!trayLeft()) return;
+      const btn = ev.currentTarget;
+      btn.classList.add('holding');
+      clearTimeout(endHold);
+      endHold = setTimeout(() => { endHold = null; btn.classList.remove('holding'); act({ k: 'end' }); }, HOLD_MS);
+    },
+    onpointerup: cancel,
+    onpointerleave: cancel,
+    onpointercancel: cancel,
+    onclick: (ev) => { if (ev.detail === 0 || !trayLeft()) act({ k: 'end' }); },
+  }, h('span', { class: 'holdfill' }), h('span', { class: 'label' }, t('end')));
 }
 
 function renderFight() {
+  if (isPlaying()) stopFx();
   const s = room.state;
   const c = contentOf(s);
   const f = s.fight;
@@ -1280,7 +1314,9 @@ function renderFight() {
     f.venom ? t('fight.venom', { n: f.venom }) : null,
   ].filter(Boolean).join(' · ');
   const msg = ui.targeting ? t('trick.pick', { name: t(`trick.${ui.targeting}`) }) : ui.msg || status;
-  app.replaceChildren(h('div', { class: 'fight' },
+  const story = ui.stories.length ? storyOverlay() : null;
+  const next = h('div', { key: 'fight', class: 'fight' },
+    runHeading(s),
     h('header', { class: 'top' }, life, guard, where, home),
     renderArena(s, c, f),
     h('div', { class: 'msg', id: 'msg', 'aria-hidden': 'true' }, msg),
@@ -1290,7 +1326,12 @@ function renderFight() {
     renderEndButton(),
     jokerOverlay(),
     dieInfoOverlay(),
-    menuOverlay()));
+    menuOverlay(),
+    story || tipBox(s));
+  // Der Kampf bleibt stehen und gleicht sich an. Nur beim Betreten entsteht er neu.
+  const old = app.firstElementChild;
+  if (old?._key === 'fight') patch(old, next);
+  else app.replaceChildren(next);
   ui.msg = '';
   if (ui.sel !== null) markFields(ui.sel);
   app.querySelector('[autofocus]')?.focus();
@@ -1358,6 +1399,7 @@ function markFields(i) {
 }
 
 function select(i) {
+  if (i !== null && i !== ui.sel) play('pick');
   ui.sel = i;
   ui.targeting = null;
   markFields(i);
@@ -1476,6 +1518,10 @@ function onTrick(tr, err, cost) {
 // ---------- Tastatur ----------
 
 document.addEventListener('keydown', (ev) => {
+  if (isPlaying() && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+    if (ev.key !== 'Tab') ev.preventDefault();
+    return ev.repeat ? undefined : skip();
+  }
   if (!(location.hash || '').startsWith('#/zug/kampf') || !room || room.result || ev.ctrlKey || ev.metaKey || ev.altKey) return;
   const f = room.state.fight;
   if (!f || room.state.phase !== 'fight' || ui.menu || ui.joker || ui.stories.length) return;
