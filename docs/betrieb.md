@@ -14,8 +14,8 @@ Stand: 22.12.2026 · Gliederung: kurz, ergänzt `architektur.md` Kapitel 7 · Sc
 ## Aufbau
 
 - `npm run build` baut `dist/` (Ordnung wie der Entwicklungs-Server: `public/` als Wurzel, `src/`, `vendor/truegames-core/`).
-- Daraus entsteht `dist-worker/worker.js`. Jede Datei ist ein Daten-Modul. Der Worker liefert sie mit Typ, ETag (Version), CSP und Sicherheits-Kopfzeilen aus.
-- `index.html` und `sw.js` haben `Cache-Control: no-cache`, alle anderen Dateien `max-age=3600`. Den Offline-Betrieb übernimmt der Service Worker mit einem Speicher pro Version.
+- Daraus entsteht `dist-worker/worker.js`. Jede Datei ist ein Daten-Modul. Der Worker liefert sie mit Typ, ETag (Fingerabdruck der Datei), CSP und Sicherheits-Kopfzeilen aus.
+- Alle Dateien haben `Cache-Control: no-cache` (`tools/worker-files.js`): Der Browser fragt bei jedem Laden nach und bekommt für unveränderte Dateien nur 304. Grund: Am 28.12.2026 kamen direkt nach einem Deploy alte und neue Dateien gemischt an. Mit einer Haltezeit bliebe die Mischung bis zu einer Stunde im Browser. Den Offline-Betrieb übernimmt der Service Worker mit einem Speicher pro Version.
 - Der Service Worker übernimmt eine Version nur, wenn jede Datei zu ihrem Fingerabdruck passt (gekürzte SHA-256-Prüfsumme, `HASHES` in `dist/sw.js`, geschrieben von `tools/build.mjs`). Sonst bleibt die bisherige Version. Er lädt am Browser-Cache vorbei, sonst kämen wegen `max-age=3600` alte Dateien in den neuen Speicher. Regel: `truegames-core/docs/versionen.md`.
 - Grund für Daten-Module statt Cloudflare-„Assets“: Der Upload von Assets braucht ein eigenes Upload-Token. Der Proxy der Cloud-Umgebung ersetzt dieses Token durch den API-Schlüssel, dann kommt 401.
 - `dist/` und `dist-worker/` liegen nicht im Repo.

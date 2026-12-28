@@ -5,6 +5,7 @@ import { cp, rm, mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { listAssets, assetsInSw, stampedSw } from './assets.mjs';
+import { hash } from './sw-hashes.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const dist = join(root, 'dist');
@@ -32,9 +33,6 @@ await writeFile(join(dist, '_headers'), `/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
-/sw.js
-  Cache-Control: no-cache
-/index.html
   Cache-Control: no-cache
 `);
 console.log('dist/ fertig');
@@ -61,21 +59,20 @@ const files = (await walk(dist)).filter((f) => !f.endsWith('_headers')).sort();
 const imports = [];
 const table = [];
 for (const [i, f] of files.entries()) {
-  await writeFile(join(wdir, 'files', `${i}.bin`), await readFile(f));
+  const data = await readFile(f);
+  await writeFile(join(wdir, 'files', `${i}.bin`), data);
   imports.push(`import f${i} from './files/${i}.bin';`);
-  table.push(`  ${JSON.stringify('/' + relative(dist, f).split(sep).join('/'))}: [f${i}, ${JSON.stringify(TYPES[extname(f)] || 'application/octet-stream')}],`);
+  table.push(`  ${JSON.stringify('/' + relative(dist, f).split(sep).join('/'))}: [f${i}, ${JSON.stringify(TYPES[extname(f)] || 'application/octet-stream')}, ${JSON.stringify(hash(data))}],`);
 }
-const version = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')).version;
 await writeFile(join(wdir, 'worker.js'), `// Erzeugt von tools/build.mjs. Nicht von Hand ändern.
 import { handleDiag } from '../node_modules/truegames-core/src/server/worker.js';
+import { serveFile } from '../tools/worker-files.js';
 ${imports.join('\n')}
 
 const FILES = {
 ${table.join('\n')}
 };
 const CSP = ${JSON.stringify(csp)};
-const ETAG = '"${version}"';
-const FRESH = new Set(['/index.html', '/sw.js']);
 
 // POST /api/v1/diag (truegames-core/docs/diagnose.md 6.1): handleDiag aus dem Kern setzt service.name
 // auf die Spiel-ID und leitet per Service Binding DIAG an truegames-diag weiter (IP-Hash mit env.TG_SALT).
@@ -88,21 +85,7 @@ export default {
       try { return await handleDiag(req, env, { service: 'deswuerfelswege' }); } catch { return json({ error: 'server_error' }, 500); }
     }
     if (url.pathname.startsWith('/api/')) return json({ error: 'not_found' }, 404);
-    if (req.method !== 'GET' && req.method !== 'HEAD') return new Response(null, { status: 405 });
-    const path = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
-    const hit = FILES[path];
-    if (!hit) return new Response('not found', { status: 404, headers: { 'content-type': 'text/plain' } });
-    const headers = {
-      'content-type': hit[1],
-      etag: ETAG,
-      'cache-control': FRESH.has(path) ? 'no-cache' : 'public, max-age=3600',
-      'content-security-policy': CSP,
-      'x-content-type-options': 'nosniff',
-      'referrer-policy': 'no-referrer',
-      'permissions-policy': 'camera=(), microphone=(), geolocation=()',
-    };
-    if (req.headers.get('if-none-match') === ETAG) return new Response(null, { status: 304, headers });
-    return new Response(req.method === 'HEAD' ? null : hit[0], { headers });
+    return serveFile(req, FILES, CSP);
   },
 };
 `);
