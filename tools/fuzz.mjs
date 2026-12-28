@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { LocalRoom } from '../node_modules/truegames-core/src/client/local-room.js';
 import plugin from '../src/plugin/index.js';
+import { RULES } from '../src/rules/rules.js';
 import { STORIES, DEFAULT_STORY } from '../src/content/index.js';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -18,7 +19,7 @@ function samples() {
   const out = [];
   let seed = 100;
   for (const ch of STORY.chapters) for (const role of STORY.roles) for (const level of quick ? [2] : [1, 2]) {
-    const room = LocalRoom.create(plugin, { options: { chapter: ch.id, role: role.id, difficulty: 0 }, seats: [{ kind: 'here', name: 'Pip' }], seed: seed++ }, {});
+    const room = LocalRoom.create(plugin, { options: { chapter: ch.id, role: role.id, difficulty: 0, rules: RULES }, seats: [{ kind: 'here', name: 'Pip' }], seed: seed++ }, {});
     let i = 0;
     while (!room.result && i < 6000) {
       const s = room.state;

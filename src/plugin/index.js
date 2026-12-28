@@ -1,6 +1,6 @@
 // Plugin für den TrueGames-Kern (API 1, Zugmodus, 1 Sitz).
 // Verpackt das Regelmodul. Ein Streifzug ist eine lokale Partie über LocalRoom.
-import { newRun, applyMove, RuleError } from '../rules/rules.js';
+import { newRun, applyMove, RuleError, RULES } from '../rules/rules.js';
 import { dailyPlan, DATE_RE } from '../rules/daily.js';
 import { STORIES, DEFAULT_STORY } from '../content/index.js';
 import { chooseEinsteiger } from '../bot/einsteiger.js';
@@ -13,7 +13,7 @@ const UNDOABLE = ['place', 'trick'];
 
 export default {
   id: 'deswuerfelswege',
-  version: '0.10.0',
+  version: '0.11.0',
   api: 1,
   mode: 'turn',
   players: { min: 1, max: 1 },
@@ -25,11 +25,14 @@ export default {
     const difficulty = Number.isInteger(raw.difficulty) ? Math.min(10, Math.max(0, raw.difficulty)) : 0;
     // Täglicher Streifzug: Datum und Startwert vom Gerät, alles andere folgt aus dem Startwert.
     const d = raw.daily;
+    // Ohne Nummer gelten die alten Regeln: So bleiben Streifzüge früherer Versionen, wie sie waren.
+    const rules = Number.isInteger(raw.rules) && raw.rules >= 4 && raw.rules <= RULES ? { rules: raw.rules } : {};
     if (d && typeof d.date === 'string' && DATE_RE.test(d.date) && Number.isInteger(d.seed) && d.seed >= 0 && d.seed < 2 ** 32) {
       const plan = dailyPlan(STORIES[story], d.seed);
       return {
         story, chapter: plan.chapter, role: plan.role, difficulty: plan.difficulty, practice: false,
         daily: { date: d.date, seed: d.seed, rule: plan.rule, relic: plan.relic },
+        ...rules,
       };
     }
     return {
@@ -39,6 +42,7 @@ export default {
       difficulty,
       practice: raw.practice === true,
       daily: null,
+      ...rules,
     };
   },
 

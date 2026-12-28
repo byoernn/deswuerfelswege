@@ -23,7 +23,7 @@ try {
   page.on('request', (r) => { if (!r.url().startsWith(base)) foreign.push(r.url()); });
 
   await page.goto(base);
-  await page.click('a:has-text("Streifzug")');
+  await page.click('a[href="#/karte"]');
   await page.waitForSelector('.city');
   assert.equal(await page.locator('.place').count(), 3);
   await page.click('.place:has-text("Die Schenke")');

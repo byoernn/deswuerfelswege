@@ -2,6 +2,7 @@
 //   node tools/sim.mjs [anzahl] [einsteiger|planer] [kapitel] [rolle|alle] [schwierigkeit]
 //   Als Modul: simulate({ runs, bot, chapter, role, difficulty }) → Bericht
 import plugin from '../src/plugin/index.js';
+import { RULES } from '../src/rules/rules.js';
 import { mulberry32 } from '../src/rules/random.js';
 import { STORIES, DEFAULT_STORY } from '../src/content/index.js';
 
@@ -13,7 +14,7 @@ const median = (a) => {
 
 export function simulate({ runs = 2000, bot = 'planer', chapter, role, difficulty = 0, seed = 1 } = {}) {
   const level = bot === 'planer' ? 2 : 1;
-  const options = plugin.options({ chapter, role, difficulty });
+  const options = plugin.options({ chapter, role, difficulty, rules: RULES });
   const rep = { runs, bot, chapter: options.chapter, role: options.role, won: 0, runTurns: [], fightTurns: [], guardianTurns: [], endSection: [0, 0, 0], picks: {}, offered: {} };
   for (let i = 0; i < runs; i++) {
     let s = plugin.setup({ options, rng: mulberry32(seed + i) });

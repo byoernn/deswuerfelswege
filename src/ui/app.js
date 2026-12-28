@@ -5,7 +5,7 @@ import { t, setCatalog, pickLang, currentLang } from '../i18n/i18n.js';
 import { createCore, createDiag, createNavigation, openFile, saveFile } from '../../vendor/truegames-core/client/index.js';
 import plugin from '../plugin/index.js';
 import {
-  contentOf, chapterOf, placeError, trickError, enemyAt, threatAt, roleTricks, nextChoices, pips, trickCost, eventOptionError,
+  contentOf, chapterOf, placeError, trickError, enemyAt, threatAt, roleTricks, nextChoices, pips, trickCost, eventOptionError, RULES,
 } from '../rules/rules.js';
 import { STORIES, DEFAULT_STORY } from '../content/index.js';
 import { pip, enemy as enemyArt, die as dieArt, icon, storeroom } from './art.js';
@@ -213,9 +213,8 @@ function runHeading(s) {
 
 // ---------- Hinweise (Anleitung) ----------
 
-// Hinweise, die unten stehen: Sie erklären etwas oben im Bild. Alle anderen stehen oben und lassen
-// die Knoten, Felder und Knöpfe frei, die sie erklären.
-const TIPS_BOTTOM = new Set(['intent']);
+// Hinweise, die unten stehen: Gegner, Schale und die Felder der ersten Reihe bleiben frei. Alle anderen stehen oben.
+const TIPS_BOTTOM = new Set(['place', 'intent', 'def']);
 // Auf Seiten zum Scrollen steht der Hinweis am Seitenanfang und schiebt den Inhalt nach unten.
 const TIPS_INLINE = new Set(['reward', 'bench', 'event']);
 
@@ -235,21 +234,27 @@ function tipFor(s) {
   if (s.phase === 'event') return want('event');
   if (s.phase !== 'fight' || !f) return null;
   const used = f.dice.filter((d) => d.at !== null).length;
-  if (f.turn === 1 && used === 0) return want('intent') || want('place');
-  if (f.turn === 1 && used > 0 && used < f.dice.length) return want('def');
+  // Erst ablegen, dann lesen: Der erste Würfel braucht kein „Verstanden“.
+  if (f.turn === 1 && used === 0) return want('place');
+  if (f.turn === 1 && used < f.dice.length) return want('intent') || want('def');
   if (used === f.dice.length) return want('end');
   if (f.turn >= 2) return want('move') || want('trick') || want('reroll');
   return null;
 }
 
+function seenTip(id) {
+  const tp = tips();
+  store.set('tips', { ...tp, seen: [...tp.seen, id] });
+}
+
+// Wer tut, was der Hinweis erklärt, hat ihn verstanden: Zug → Hinweis.
+const TIP_DONE = { path: 'map', place: 'place', end: 'end', reroll: 'reroll' };
+
 function tipBox(s) {
   const id = tipFor(s);
+  ui.tip = id;
   if (!id) return null;
-  const done = () => {
-    const tp = tips();
-    store.set('tips', { ...tp, seen: [...tp.seen, id] });
-    renderRun();
-  };
+  const done = () => { seenTip(id); renderRun(); };
   const off = () => { store.set('tips', { ...tips(), on: false }); renderRun(); };
   return h('div', { key: `tip:${id}`, class: `tip ${TIPS_INLINE.has(id) ? 'tip-inline' : TIPS_BOTTOM.has(id) ? 'tip-bottom' : 'tip-top'}`, role: 'note', 'aria-label': t('tip.title') },
     h('p', {}, h('b', {}, t(`tip.${id}.title`)), ' ', t(`tip.${id}`)),
@@ -305,6 +310,7 @@ function recordResult() {
     p.roleWins = { ...p.roleWins, [s.role]: (p.roleWins?.[s.role] || 0) + 1 };
     p.hardest[s.chapter] = Math.max(p.hardest[s.chapter] ?? -1, s.difficulty);
   }
+  ui.record = s.phase === 'won' && s.score > (p.best[s.chapter] || 0);
   p.best[s.chapter] = Math.max(p.best[s.chapter] || 0, s.score);
   saveProfile(p);
 }
@@ -357,17 +363,42 @@ function attach(r) {
 async function startRun(daily = null) {
   store.remove('run');
   if (!daily) store.set('setout', setout);
-  const options = daily ? { daily } : { chapter: STORY.chapters[0].id, ...setout };
+  const options = { ...(daily ? { daily } : { chapter: STORY.chapters[0].id, ...setout }), rules: RULES };
   attach(await core.createRoom({ options, seats: [{ kind: 'here', name: 'Pip' }] }));
   track(room.state, []);
   save();
   const s = room.state;
   const sec = chapterOf(s).sections[0].id;
-  ui.stories = [
+  ui.later = null;
+  // Wer das Kapitel schon einmal gespielt hat, kennt den Anfang.
+  ui.stories = profile().best[s.chapter] != null ? [] : [
     { art: portrait(s.role), title: t(`story.${s.chapter}.start.title`), text: t(`story.${s.chapter}.start`) },
     { art: sceneOf(s), title: t(`story.section.${sec}.title`), text: t(`story.section.${sec}`) },
   ];
   go('#/zug/weg');
+}
+
+/** Noch nie gekämpft: kein Gegner im Logbuch. */
+const isNew = () => !Object.keys(profile().seen.enemies).length;
+
+/** „Spielen“: mit der letzten Wahl auf den Weg. Beim allerersten Mal direkt in den ersten Kampf, die Geschichte folgt danach. */
+async function startNow() {
+  if (!isNew()) {
+    setout = { ...setout, practice: false };
+    return startRun();
+  }
+  setout = { ...setout, chapter: STORY.chapters[0].id, role: STORY.roles[0].id, difficulty: 0, practice: false };
+  store.set('setout', setout);
+  const r = await core.createRoom({ options: { ...setout, rules: RULES }, seats: [{ kind: 'here', name: 'Pip' }] });
+  r.move(0, { k: 'path', n: Math.floor(r.state.map.rows[0].length / 2) });
+  attach(r);
+  track(r.state, []);
+  save();
+  ui.stories = [];
+  ui.later = { art: portrait(r.state.role), title: t('story.first.title'), text: t('story.first') };
+  play('roll');
+  go('#/zug/kampf');
+  setTimeout(announceTurn, 600 * pace());
 }
 
 /** Baut den Streifzug aus dem Schnappschuss auf. Passt er nicht zu dieser Version, liefert sie null. */
@@ -427,6 +458,7 @@ function act(move) {
 function onMoved({ move, events }) {
   ui.sel = null;
   ui.targeting = null;
+  if (ui.tip && TIP_DONE[move.k] === ui.tip) seenTip(ui.tip);
   if (move.k !== 'pick') ui.pickFace = null;
   if (move.k === 'bench') ui.benchSel = [];
   track(room.state, events);
@@ -439,6 +471,10 @@ function onMoved({ move, events }) {
   if (st.phase === 'fight' && ui.prev?.phase !== 'fight' && st.node?.type === 'guardian') {
     const g = st.fight.enemies[0];
     queueStory({ art: enemyArt(g.id, g.w), enemy: true, title: t(`enemy.${g.id}`), text: t(`story.guardian.${g.id}`) });
+  }
+  if (ui.later && st.phase === 'map') {
+    queueStory(ui.later);
+    ui.later = null;
   }
   save();
   if (move.k === 'place') vibrate();
@@ -581,12 +617,15 @@ function renderStart() {
     h('p', { class: 'story' }, t('app.story')),
     h('p', { class: 'tag' }, t('app.tagline')),
     run === 'lost' ? lostRunBox() : null,
+    h('div', { class: 'menu first' },
+      saved ? h('button', { class: 'btn primary', onclick: () => go('#/zug/weg') }, t('start.continue'))
+        : h('button', { class: 'btn primary play', onclick: startNow }, h('b', {}, t('start.play')),
+          isNew() ? null : h('small', {}, t(setout.difficulty ? 'start.play.hard' : 'start.play.with', { chapter: t(`chapter.${setout.chapter}`), role: t(`role.${setout.role}`), n: setout.difficulty }))),
+      h('a', { class: 'btn', href: '#/karte' }, t('start.new'))),
     h('p', { class: 'intro' }, t('start.intro')),
     p.runs ? h('p', { class: 'best' }, t('start.best', { n: Math.max(0, ...Object.values(p.best)) }), h('br', {}), t('start.runs', { n: p.runs, won: p.won })) : null,
     shelf(p),
     h('div', { class: 'menu' },
-      saved && h('button', { class: 'btn primary', onclick: () => go('#/zug/weg') }, t('start.continue')),
-      h('a', { class: `btn${saved ? '' : ' primary'}`, href: '#/karte' }, t('start.new')),
       h('a', { class: 'btn', href: '#/tag' }, t('start.daily')),
       h('div', { class: 'row' },
         h('a', { class: 'btn', href: '#/logbuch' }, t('start.logbook')),
@@ -1131,25 +1170,40 @@ function renderEvent() {
 
 // ---------- Ende ----------
 
+/** Andenken des Endwächters, groß. Eine Übung bringt keins. */
+function trophy(s) {
+  if (s.phase !== 'won' || s.practice) return null;
+  const id = contentOf(s).enemies.find((e) => e.id === chapterOf(s).sections[s.section].guardian[0].id).keepsake;
+  return h('div', { class: 'trophy' },
+    h('div', { class: 'medal' }, raw(icon(id))),
+    h('p', {}, h('small', {}, t('over.keepsake')), h('b', {}, t(`keepsake.${id}`)), h('span', {}, t(`keepsake.${id}.desc`))));
+}
+
+/** Ende des Streifzugs. Bild und Überschrift stehen oben, den Fokus setzt focusScreen auf die Überschrift. */
 function renderEnd() {
   const s = room.state;
+  const won = s.phase === 'won';
   const key = { won: 'over.won', lost: 'over.lost', abandoned: 'over.abandoned' }[s.phase];
-  app.replaceChildren(h('div', { class: 'start over-screen' },
+  const home = () => { room.close(); room = null; };
+  app.replaceChildren(h('div', { class: `start over-screen ${s.phase}` },
     s.phase === 'abandoned' ? h('div', { class: 'hero small' }, raw(pip())) : h('div', { class: 'scene-wrap' }, raw(endScene(s.phase, s.role))),
-    s.phase !== 'abandoned' ? h('h2', { class: 'story-title' }, t(`story.${s.phase}.title`)) : null,
+    won ? h('div', { class: 'confetti', 'aria-hidden': 'true' }, Array.from({ length: 24 }, () => h('i', {}))) : null,
     h('h1', {}, t(key)),
-    s.phase !== 'abandoned' ? h('p', { class: 'intro' }, t(s.phase === 'won' ? `over.won.text.${s.chapter}` : `${key}.text`)) : null,
-    h('p', { class: 'score' }, t('over.score', { n: s.score })),
+    s.phase !== 'abandoned' ? h('h2', { class: 'story-title' }, t(`story.${s.phase}.title`)) : null,
+    trophy(s),
+    h('p', { class: 'score' }, t('over.score', { n: s.score }), won && ui.record && !s.practice ? h('span', { class: 'record' }, t('over.record')) : null),
     h('p', { class: 'tag' }, t('over.stats', { nodes: s.nodes, guardians: s.guardians, turns: s.turns })),
-    s.daily ? dailyReport(s.daily.date) : null,
-    setGrid(s.set),
-    s.relics.length ? relicList(s.relics) : null,
     h('div', { class: 'menu' },
       s.daily
-        ? h('button', { class: 'btn primary', autofocus: true, onclick: () => { room.close(); room = null; go('#/tag'); } }, t('daily.back'))
-        : h('button', { class: 'btn primary', autofocus: true, onclick: () => startRun() }, t('over.again')),
-      h('button', { class: 'btn', onclick: () => { room.close(); room = null; go('#/'); } }, t('over.home')))));
-  app.querySelector('[autofocus]')?.focus();
+        ? h('button', { class: 'btn primary', onclick: () => { home(); go('#/tag'); } }, t('daily.back'))
+        : h('button', { class: 'btn primary', onclick: () => startRun() }, t('over.again')),
+      h('button', { class: 'btn', onclick: () => { home(); go('#/'); } }, t('over.home'))),
+    s.phase !== 'abandoned' ? h('p', { class: 'intro' }, t(won ? `over.won.text.${s.chapter}` : `${key}.text`)) : null,
+    s.daily ? dailyReport(s.daily.date) : null,
+    setGrid(s.set),
+    s.relics.length ? relicList(s.relics) : null));
+  if (ui.ended !== room) window.scrollTo(0, 0);
+  ui.ended = room;
 }
 
 // ---------- Kampf ----------

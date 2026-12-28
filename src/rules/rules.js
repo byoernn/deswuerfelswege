@@ -14,6 +14,13 @@ export {
   RuleError, placeError, trickError, reachable, enemyAt, enemyDef, threat, threatAt, nextChoices, pips, trickCost, whirlTargets, whirlHits,
   relic, hard, trait, RELIC_TYPES, HARD_TYPES, FIELDS, INTENTS, ATTACKS, EFFECTS, TRAITS, NODE_TYPES,
 };
+/**
+ * Nummer der Regeln für neue Streifzüge. Sie steht in den Optionen und im Stand (`v`).
+ * Der Kern baut einen Streifzug aus seiner Zugliste neu auf. Alte Streifzüge ohne Nummer behalten deshalb die Regeln 3.
+ * Ab 4: Im ersten Kampf steht ein Gegner vor Pip, und nach dem Endwächter gibt es keine Seite mehr zur Wahl.
+ */
+export const RULES = 4;
+
 export const PHASES = ['map', 'fight', 'reward', 'bench', 'event', 'won', 'lost', 'abandoned'];
 export const BENCH_OPS = ['up', 'sand', 'swap', 'leave'];
 export const EVENT_EFFECTS = ['hp', 'healPct', 'maxHp', 'relic', 'loseRelic', 'face', 'upgrade', 'convert', 'fight'];
@@ -31,12 +38,12 @@ export function roleTricks(state) {
   return roleOf(contentOf(state), state.role).tricks;
 }
 
-/** Neuer Streifzug. options: { story, chapter, role, difficulty, practice, daily }, master: 32-Bit-Startwert. */
+/** Neuer Streifzug. options: { story, chapter, role, difficulty, practice, daily, rules? }, master: 32-Bit-Startwert. */
 export function newRun(options, master) {
   const c = STORIES[options.story] || fail('bad_story');
   const role = roleOf(c, options.role);
   const s = {
-    v: 3,
+    v: options.rules ?? 3,
     story: options.story,
     chapter: options.chapter,
     role: role.id,
@@ -118,7 +125,13 @@ function enterNode(c, s, n, events) {
   const sec = chapterOf(s).sections[s.section];
   if (node.type === 'fight' || node.type === 'elite') {
     const list = node.type === 'elite' ? sec.elites : sec.fights;
-    const group = list[pick(stream(s.master, 'enc', s.section, rowNo, node.lane), list.length)];
+    const r = stream(s.master, 'enc', s.section, rowNo, node.lane);
+    let group = list[pick(r, list.length)];
+    const near = (g) => g.some((e) => e.col <= c.story.startColumn && c.story.startColumn < e.col + enemyDef(c, e.id).width);
+    if (s.v >= 4 && s.fightNo === 0 && !near(group)) {
+      const open = list.filter(near);
+      if (open.length) group = open[pick(r, open.length)];
+    }
     startFight(c, s, group, sec.scale);
     s.phase = 'fight';
   } else if (node.type === 'guardian') {
@@ -175,11 +188,13 @@ function checkFight(c, s, events) {
   const after = relic(c, s, 'healAfterFight');
   if (after) heal(s, after, events);
   const gained = c.story.relicAfter.includes(type) ? gainRelic(c, s, stream(s.master, 'relic', s.fightNo), events) : null;
-  s.reward = { from: type, offers: makeOffers(c, s, type), chosen: null, relic: gained };
+  const last = s.v >= 4 && type === 'guardian' && s.section + 1 >= chapterOf(s).sections.length;
+  if (!last) s.reward = { from: type, offers: makeOffers(c, s, type), chosen: null, relic: gained };
   s.fightNo += 1;
   s.fight = null;
   s.phase = 'reward';
   events.push({ e: 'cleared', type, hp: s.hp });
+  if (last) finishNode(c, s, events); // Eine neue Seite käme hier nie mehr zum Einsatz.
 }
 
 /** Belohnung erledigt: weiter auf dem Weg, nächster Abschnitt oder Streifzug gewonnen. */

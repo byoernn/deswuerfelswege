@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.11.0 – 28.12.2026
+
+- „Spielen“ steht ganz oben im Lager. Neue Spieler sind nach einem Tipp im ersten Kampf, die Geschichte folgt danach. Alle anderen starten mit ihrer letzten Wahl.
+- Im ersten Kampf eines Streifzugs steht immer ein Gegner vor Pip.
+- Der erste Hinweis verdeckt weder Gegner noch Würfel. Er verschwindet, sobald ein Würfel liegt.
+- Wer ein Kapitel schon gespielt hat, sieht die beiden Karten am Anfang nicht mehr.
+- Das Ende beginnt oben beim Bild. Ein Sieg zeigt das Andenken groß, dazu Konfetti und „Neuer Bestwert!“.
+- Nach dem Endwächter ist der Streifzug sofort gewonnen. Die Wahl einer Seite, die nie mehr gewürfelt wird, entfällt.
+- Im Querformat stehen Lager und Ende zweispaltig, die Knöpfe sind ohne Scrollen da.
+- Laufende Streifzüge aus früheren Versionen gehen nach ihren alten Regeln weiter.
+
 ## 0.10.0 – 28.12.2026
 
 - Neue Arena: Die Szenen sind heller, der Boden reicht bis nach vorn, ein Lichtkegel liegt auf dem Kampfplatz.

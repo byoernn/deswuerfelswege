@@ -110,12 +110,12 @@ Quellen, abgerufen am 22.12.2026: [GGJ26: Rolldventure](https://stackedboxes.itc
 
 ### Ein Streifzug
 
-1. **Lager:** Kapitel, Rolle und Schwierigkeit wählen. Der Würfelsatz der Rolle ist fertig.
+1. **Lager:** „Spielen“ startet mit der letzten Wahl, beim ersten Mal direkt im ersten Kampf (Schenke, Nadelfechter). Oder Kapitel, Rolle und Schwierigkeit wählen. Der Würfelsatz der Rolle ist fertig.
 2. **Karte:** Ein Abschnitt zeigt einen Weg von unten nach oben mit 2 bis 3 Abzweigungen. Du wählst den nächsten Knoten.
-3. **Knoten:** Kampf, Elite-Kampf, Werkbank, Vorratsstelle oder Ereignis.
+3. **Knoten:** Kampf, Elite-Kampf, Werkbank, Vorratsstelle oder Ereignis. Im ersten Kampf steht immer ein Gegner vor der Figur.
 4. **Belohnung:** Nach einem Kampf wählst du 1 von 3 Würfelseiten und klebst sie auf einen Würfel. Oder du lässt sie liegen und bekommst 3 Leben.
 5. **Wächter:** Am Ende jedes Abschnitts wartet ein Wächter. Danach heilt die Figur 30 % ihrer Leben.
-6. **Ende:** Nach dem Endwächter im dritten Abschnitt ist das Kapitel geschafft. Wenn die Leben auf 0 fallen, flieht die Figur ins Lager. Der Streifzug ist dann vorbei.
+6. **Ende:** Nach dem Endwächter im dritten Abschnitt ist das Kapitel sofort geschafft, ohne weitere Seite zur Wahl. Wenn die Leben auf 0 fallen, flieht die Figur ins Lager. Der Streifzug ist dann vorbei.
 
 ### Umfang und Zeit
 
@@ -233,7 +233,7 @@ Version 1 hat 12 Seitenarten. Alle sind von Anfang an im Pool. Neue Arten kommen
 | --- | --- |
 | Nach einem Kampf | Wähle 1 von 3 Seiten und klebe sie auf eine Seite eines Würfels. Oder lass sie liegen und heile 3 Leben. |
 | Nach einem Elite-Kampf | 4 Seiten zur Wahl, dazu ein Fundstück |
-| Nach einem Wächter | 3 Seiten zur Wahl, dazu ein Fundstück |
+| Nach einem Wächter | 3 Seiten zur Wahl, dazu ein Fundstück. Nach dem Endwächter nur das Fundstück. |
 | Werkbank | Eine Aktion: Seite um 1 Auge verbessern (höchstens 6), Seite abschleifen und durch eine Zahlseite mit 3 Augen ersetzen, oder zwei Seiten zwischen Würfeln tauschen |
 | Ereignis | Kleine Entscheidungen mit Seiten, Leben oder Fundstücken |
 
@@ -403,14 +403,14 @@ Das Spiel ist eine Seite mit Hash-Routen, wie Käsekästchen.
 
 | Bildschirm | Route | Inhalt |
 | --- | --- | --- |
-| Lager (Start) | `#/` | Das Nest im Lager als Bild: Stadtkarte an der Wand, Logbuch, Andenken-Regal. Knöpfe: Weiter (laufender Streifzug) · Streifzug · Täglicher Streifzug · Anleitung · Info |
+| Lager (Start) | `#/` | Das Nest im Lager als Bild: Stadtkarte an der Wand, Logbuch, Andenken-Regal. Knöpfe: Weiter (laufender Streifzug) oder Spielen · Kapitel und Rolle wählen · Täglicher Streifzug · Anleitung · Info |
 | Stadtkarte | `#/karte` | Kapitel mit Schwierigkeit, beste Punkte, geschafft auf Stufe N |
 | Aufbruch | `#/aufbruch` | Rolle mit Würfelsatz und Kniffen, Schwierigkeit, Übung an oder aus |
 | Weg | `#/zug/weg` | Weg des Abschnitts von unten nach oben; Knoten antippen; oben Leben, Würfelsatz, Fundstücke |
 | Kampf | `#/zug/kampf` | Arena, Würfelschale, Aktionsfelder (Layout unten) |
 | Belohnung | über dem Kampf | 3 Seiten zur Wahl; dann Würfel und Seite antippen zum Aufkleben, mit Vorschau |
 | Werkbank, Ereignis | `#/zug/knoten` | Auswahlknöpfe, große Ziele |
-| Ende | `#/zug/ende` | Bericht: Knoten, Punkte, Würfelsatz, besiegte Gegner; „Teilen“ beim täglichen Streifzug |
+| Ende | `#/zug/ende` | Beginnt oben: Bild, Überschrift, bei Sieg das Andenken; dann Punkte, Knöpfe, Würfelsatz, Fundstücke; „Teilen“ beim täglichen Streifzug |
 | Täglicher Streifzug | `#/tag` | Kapitel, Rolle und Regel des Tages, Start, Tagesbericht |
 | Logbuch | `#/logbuch` | Gegner, Seiten, Fundstücke, Rollen, Zahlen |
 | Anleitung | `#/anleitung` | Geführter erster Kampf im Lager mit Hinweisen, danach Seite mit Regeln |
@@ -711,7 +711,7 @@ Simulation mit 600 Streifzügen je Rolle und Kapitel, Planer, Schwierigkeit 0:
 | Tagesbericht | Text mit Datum, Kapitel, Knoten (erreicht/alle), Punkten und einer Symbolzeile je Knoten. Teilen über die Teilen-Funktion des Geräts oder die Zwischenablage. |
 | Info | Bildschirm `#/info`: Sprache, Ton, Vibration, Linkshänder, schnelle Kämpfe, Hinweise, Spielstand als Datei sichern und laden, Datenschutz, Lizenzen, Version, alle Daten löschen |
 | Ton | 17 Klänge, im Browser erzeugt (Web Audio API): Würfeln, Ablegen, Angriff, Treffer, Deckung, Pip getroffen, Heilen, Krümel, Pfoten, Knopf, Beute, Sieg, Niederlage, Wächter, Gift, Neu würfeln. Abschaltbar. |
-| Anleitung | Geführter Übungs-Streifzug mit 11 Hinweisen (Weg, Absichten, Ablegen, Deckung, Zug beenden, Bewegen, Kniffe, Neu würfeln, Beute, Werkbank, Ereignis). Neue Spieler sehen die Hinweise auch im ersten normalen Streifzug. Die Regelseite zeigt alle 12 Absichten. |
+| Anleitung | Geführter Übungs-Streifzug mit 11 Hinweisen (Weg, Absichten, Ablegen, Deckung, Zug beenden, Bewegen, Kniffe, Neu würfeln, Beute, Werkbank, Ereignis). Neue Spieler sehen die Hinweise auch im ersten normalen Streifzug. Ein Hinweis gilt als gesehen, wenn die Person tut, was er erklärt. Die Regelseite zeigt alle 12 Absichten. |
 | Barrierefreiheit | Langes Drücken auf einen Würfel und Taste I zeigen seine 6 Seiten. Linkshänder spiegelt Felder, Kniffe und Würfelschale. Kontrast aller Texte mindestens 4,5:1. |
 | Schrift | Atkinson Hyperlegible und Fredoka, lokal |
 | Simulation täglich | 120 Tage ab 1.1.2027: Planer gewinnt 68,3 % (Schenke 83 %, Krämerladen 64 %, Kanalisation 54 %), Einsteiger 19,2 % (im Krämerladen 0 von 33) |

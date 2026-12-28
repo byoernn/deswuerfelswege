@@ -299,6 +299,65 @@ button.face { cursor: pointer; }
 .btn:disabled { opacity: .4; }
 .card.wide { width: min(440px, 100%); }
 .over-screen .score { font-size: 1.6rem; font-weight: 800; color: var(--gold); margin: 8px 0 0; }
+/* Sieg: Andenken groß, Lichtkranz, Konfetti. Ohne Bewegung bleibt alles stehen, das Konfetti fehlt. */
+.over-screen { position: relative; overflow-x: clip; }
+.over-screen .menu { margin: 14px 0; }
+.over-screen > .tag { margin-bottom: 0; }
+.over-screen .record { display: inline-block; margin-left: 10px; padding: 2px 10px; border-radius: 12px; background: var(--gold); color: #2a1a08; font-size: .95rem; vertical-align: middle; }
+.trophy { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 12px 0 0; text-align: left; }
+.trophy p { margin: 0; display: grid; }
+.trophy small, .trophy span { color: var(--muted); font-size: .85rem; }
+.trophy b { color: var(--gold); font-size: 1.25rem; }
+.medal { position: relative; width: 84px; height: 84px; flex: none; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #7a5230, #3a2212 75%); box-shadow: 0 0 0 5px var(--gold), 0 0 0 8px #7a4a1c, 0 0 30px rgba(255, 200, 90, .55); }
+.medal .icon { width: 62px; height: 62px; }
+.confetti { position: absolute; inset: 0 0 auto; height: 420px; overflow: hidden; pointer-events: none; }
+.confetti i { position: absolute; top: -16px; left: calc(var(--x) * 1%); width: 8px; height: 13px; border-radius: 2px; background: var(--gold); opacity: 0; }
+.confetti i:nth-child(3n) { background: #d9583f; } .confetti i:nth-child(3n+1) { background: #9fcf7a; } .confetti i:nth-child(4n) { background: #ffe9a8; width: 9px; height: 9px; border-radius: 50%; }
+.confetti i:nth-child(1) { --x: 8; --t: 2.20s; --d: 0.00s; }
+.confetti i:nth-child(2) { --x: 39; --t: 3.08s; --d: 0.93s; }
+.confetti i:nth-child(3) { --x: 70; --t: 2.70s; --d: 0.64s; }
+.confetti i:nth-child(4) { --x: 19; --t: 2.33s; --d: 0.36s; }
+.confetti i:nth-child(5) { --x: 50; --t: 3.20s; --d: 0.07s; }
+.confetti i:nth-child(6) { --x: 80; --t: 2.83s; --d: 1.00s; }
+.confetti i:nth-child(7) { --x: 30; --t: 2.45s; --d: 0.71s; }
+.confetti i:nth-child(8) { --x: 60; --t: 3.33s; --d: 0.43s; }
+.confetti i:nth-child(9) { --x: 10; --t: 2.95s; --d: 0.14s; }
+.confetti i:nth-child(10) { --x: 40; --t: 2.58s; --d: 1.07s; }
+.confetti i:nth-child(11) { --x: 70; --t: 2.20s; --d: 0.79s; }
+.confetti i:nth-child(12) { --x: 20; --t: 3.08s; --d: 0.50s; }
+.confetti i:nth-child(13) { --x: 52; --t: 2.70s; --d: 0.21s; }
+.confetti i:nth-child(14) { --x: 82; --t: 2.33s; --d: 1.14s; }
+.confetti i:nth-child(15) { --x: 32; --t: 3.20s; --d: 0.86s; }
+.confetti i:nth-child(16) { --x: 62; --t: 2.83s; --d: 0.57s; }
+.confetti i:nth-child(17) { --x: 12; --t: 2.45s; --d: 0.29s; }
+.confetti i:nth-child(18) { --x: 42; --t: 3.33s; --d: 0.00s; }
+.confetti i:nth-child(19) { --x: 72; --t: 2.95s; --d: 0.93s; }
+.confetti i:nth-child(20) { --x: 22; --t: 2.58s; --d: 0.64s; }
+.confetti i:nth-child(21) { --x: 52; --t: 2.20s; --d: 0.36s; }
+.confetti i:nth-child(22) { --x: 84; --t: 3.08s; --d: 0.07s; }
+.confetti i:nth-child(23) { --x: 32; --t: 2.70s; --d: 1.00s; }
+.confetti i:nth-child(24) { --x: 64; --t: 2.33s; --d: 0.71s; }
+@media (prefers-reduced-motion: no-preference) {
+  .confetti i { animation: confetti var(--t) var(--d) linear 2; }
+  /* Die Überschrift ist seitenbreit: nur wenig überschwingen, sonst ragt sie hinaus. */
+  .over-screen.won h1 { animation: cheer-wide .6s ease-out; }
+  .medal { animation: cheer .7s .25s ease-out backwards; }
+}
+@keyframes confetti { 0% { transform: none; opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(24px, 430px) rotate(620deg); opacity: 0; } }
+@keyframes cheer-wide { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.04); opacity: 1; } 100% { transform: none; } }
+@keyframes cheer { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: none; } }
+.menu.first { margin: 12px 0; }
+/* Quer: Bild links, alles andere rechts daneben. So steht der Hauptknopf ohne Scrollen da. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .start { max-width: 860px; }
+  .start > .scene-wrap { float: left; width: 48%; margin: 0; }
+  .start > *:not(.scene-wrap, .confetti) { margin-left: 51%; }
+  .start h1 { font-size: 1.6rem; }
+}
+.menu .btn { display: grid; place-content: center; text-align: center; }
+.play { justify-items: center; }
+.play b { font-size: 1.25rem; }
+.play small { font-weight: 400; font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
 .over-screen .setgrid { max-width: 360px; margin: 16px auto 0; }
 .faces-legend { list-style: none; padding: 0; display: grid; gap: 8px; }
 .faces-legend li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: center; }
@@ -550,10 +609,12 @@ label.btn { cursor: pointer; display: flex; align-items: center; justify-content
 .tip.tip-bottom { bottom: calc(8px + env(safe-area-inset-bottom)); }
 .tip.tip-top { top: calc(8px + env(safe-area-inset-top) + var(--diag-h)); }
 .tip p { margin: 0 0 8px; line-height: 1.4; }
-.tip .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tip .row { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; }
+.tip .btn { padding-left: 6px; padding-right: 6px; }
 @media (prefers-reduced-motion: no-preference) { .tip { animation: tipin .25s ease-out; } }
 @keyframes tipin { from { transform: translateY(16px); opacity: 0; } }
 .tip.tip-top, .tip.tip-inline { animation-name: tipdown; }
+@media (orientation: landscape) and (max-height: 500px) { .tip.tip-bottom { left: 50.5%; } }
 .tip.tip-inline { position: static; margin: 0; box-shadow: none; }
 @keyframes tipdown { from { transform: translateY(-16px); opacity: 0; } }
 .facelist { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 6px; line-height: 1.35; text-align: left; }

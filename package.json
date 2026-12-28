@@ -1,6 +1,6 @@
 {
   "name": "deswuerfelswege",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
   "description": "Des Würfels Wege: Würfel-Abenteuer für eine Hand. Erste Geschichte: Kleiner Wurf",
@@ -8,7 +8,7 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "start": "node tools/serve.mjs",
-    "e2e": "node test/e2e/smoke.mjs && node test/e2e/back.mjs && node test/e2e/tipp-nach-wisch.mjs && node test/e2e/diag.mjs && node test/e2e/backup.mjs && node test/e2e/kampf.mjs",
+    "e2e": "node test/e2e/smoke.mjs && node test/e2e/back.mjs && node test/e2e/tipp-nach-wisch.mjs && node test/e2e/diag.mjs && node test/e2e/backup.mjs && node test/e2e/kampf.mjs && node test/e2e/einstieg.mjs",
     "sim": "node tools/sim.mjs",
     "assets": "node tools/assets.mjs",
     "build": "node tools/build.mjs",

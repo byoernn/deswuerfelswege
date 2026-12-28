@@ -18,7 +18,7 @@ try {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto(`http://localhost:${PORT}/`);
-  await page.click('a:has-text("Streifzug")');
+  await page.click('a[href="#/karte"]');
   await page.click('.place:has-text("Die Schenke")');
   await page.click('.rolecard:has-text("Kräuterkundler")');
   await page.click('button:has-text("Los geht")');
