@@ -151,6 +151,7 @@
   "node.desc.supply": "Krümel und Käserinde: 30 % Leben.",
   "node.desc.guardian": "Der Wächter des Abschnitts. Danach 30 % Leben.",
   "map.title": "Wohin huscht Pip?",
+  "run.other": "Ein anderes Fenster hat weitergespielt. Das ist sein Stand.",
   "map.pick": "Tipp einen leuchtenden Knoten an.",
   "map.set": "Würfelsatz und Fundstücke",
   "map.close": "Schließen",

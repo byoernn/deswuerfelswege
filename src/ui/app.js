@@ -151,6 +151,8 @@ function render() {
 
 function renderRoute() {
   const route = location.hash || '#/';
+  if (room && !room.result && elsewhere()) dropRoom(); // inzwischen hat ein anderes Fenster weitergespielt
+  if (!room) known = store.raw('run');
   stopFx();
   renderDiagBand();
   document.body.classList.toggle('in-fight', route === '#/zug/kampf');
@@ -293,11 +295,50 @@ function storyOverlay() {
 
 // ---------- Streifzug ----------
 
+// Zwei Fenster teilen sich einen Speicher (Muster aus Letzter Befehl). known: Text des Streifzugs, den dieses Fenster zuletzt gelesen oder geschrieben hat.
+let known = null;
+/** Liegt ein anderer Streifzug im Speicher? Gelöscht heißt: hier weiterspielen. */
+function elsewhere() {
+  const raw = store.raw('run');
+  if (raw === null) known = null;
+  return raw !== known;
+}
+
+/** Hat ein anderes Fenster geschrieben, gilt dessen Stand. */
 function save() {
-  if (!room) return;
+  if (!room || elsewhere()) return;
   if (room.result) store.remove('run');
   else store.set('run', room.snapshot());
+  known = store.raw('run');
 }
+
+function dropRoom() {
+  room?.close();
+  room = null;
+  ui.stories = [];
+  ui.later = null;
+}
+
+/** Ein anderes Fenster hat weitergespielt: dessen Streifzug zeigen, nie den eigenen älteren darüberschreiben. Liefert, ob der Stand gewechselt hat. */
+function follow() {
+  if (!elsewhere()) return false;
+  dropRoom();
+  if (restore()) {
+    ui.msg = t('run.other');
+    announce(ui.msg);
+    go('#/zug/weg');
+  } else go('#/');
+  return true;
+}
+
+/** Beim Zurückkehren: im Streifzug den neueren Stand zeigen, im Lager die Knöpfe auffrischen. */
+function comeBack() {
+  if (document.hidden || isPlaying() || !elsewhere()) return;
+  if (ui.route?.startsWith('#/zug')) { if (room && !room.result) follow(); } else if (ui.route === '#/') render();
+}
+document.addEventListener('visibilitychange', comeBack);
+window.addEventListener('focus', comeBack);
+window.addEventListener('storage', (e) => { if ((e.key === null || e.key === 'dww.v1.run') && document.hasFocus()) comeBack(); });
 
 /** Zahlen am Ende eines Streifzugs. Übungen zählen nicht. */
 function recordResult() {
@@ -363,6 +404,7 @@ function attach(r) {
 }
 
 async function startRun(daily = null) {
+  if (follow()) return;
   store.remove('run');
   const old = profile();
   if (old.fresh.length) saveProfile({ ...old, fresh: [] });
@@ -387,6 +429,7 @@ const isNew = () => !Object.keys(profile().seen.enemies).length;
 
 /** „Spielen“: mit der letzten Wahl auf den Weg. Beim allerersten Mal direkt in den ersten Kampf, die Geschichte folgt danach. */
 async function startNow() {
+  if (follow()) return;
   if (!isNew()) {
     setout = { ...setout, practice: false };
     return startRun();
@@ -440,6 +483,7 @@ function runState() {
 
 /** Der Schnappschuss bleibt liegen, wenn er nicht passt. Das Lager erklärt es dann (lostRunBox). */
 function restore() {
+  known = store.raw('run');
   const r = tryRestore(store.get('run', null));
   if (r) attach(r);
   return !!r;
@@ -453,7 +497,7 @@ function lostRunBox() {
 }
 
 function act(move) {
-  if (!room || room.result || isPlaying()) return;
+  if (!room || room.result || isPlaying() || follow()) return;
   ui.prev = room.state;
   const err = room.move(0, move);
   if (err) setMsg(errText(err));
@@ -809,6 +853,7 @@ function savedDaily() {
 
 /** Nur der erste Versuch des Tages zählt. Ein abgebrochener erster Versuch zählt als aufgegeben. */
 async function startDaily() {
+  if (follow()) return;
   const date = todayUTC();
   const rec = dailyRecord(date);
   if (rec.tries > 0 && !rec.result) rec.result = { phase: 'abandoned', score: 0, nodes: 0, total: 0, route: [] };
@@ -1016,7 +1061,7 @@ function menuOverlay() {
     h('h2', {}, t('menu.title')),
     h('button', { class: 'btn primary', autofocus: true, onclick: () => { ui.menu = false; renderRun(); } }, t('menu.resume')),
     h('button', { class: 'btn', onclick: () => { ui.menu = false; go('#/'); } }, t('menu.home')),
-    h('button', { class: 'btn danger', onclick: () => { ui.menu = false; room.resign(0); } }, t('menu.abandon'))));
+    h('button', { class: 'btn danger', onclick: () => { ui.menu = false; if (!follow()) room.resign(0); } }, t('menu.abandon'))));
 }
 
 /** Würfelsatz als Raster: 5 Würfel, je 6 Seiten. onFace: (Würfel, Seite) → Klick; mark: (Würfel, Seite) → Klasse. */
@@ -1338,7 +1383,7 @@ function renderTray(f) {
     h('div', { class: 'dice' }, dice),
     h('div', { class: 'tools' },
       h('button', { class: 'tool', disabled: !(f.rerolls > 0 && trayLeft), onclick: () => act({ k: 'reroll' }), 'aria-label': t('tray.reroll', { n: f.rerolls }) }, raw(icon('reroll')), h('span', {}, t('tray.reroll', { n: f.rerolls }))),
-      h('button', { class: 'tool', disabled: !room.canUndo(), onclick: () => room.undo(), 'aria-label': t('tray.undo') }, raw(icon('undo')), h('span', {}, t('tray.undo')))));
+      h('button', { class: 'tool', disabled: !room.canUndo(), onclick: () => follow() || room.undo(), 'aria-label': t('tray.undo') }, raw(icon('undo')), h('span', {}, t('tray.undo')))));
 }
 
 function fieldButton(name, extra = null) {
@@ -1729,7 +1774,7 @@ document.addEventListener('keydown', (ev) => {
   if (key === 'i' && about) return openInfo(about);
   if (key === 'i' && ui.sel !== null) { ui.dieInfo = ui.sel; return renderFight(); }
   if (key === 'r') return act({ k: 'reroll' });
-  if (key === 'z') return room.undo();
+  if (key === 'z') return follow() || room.undo();
   if (key === 'e') return act({ k: 'end' });
   if (key === 'escape') { ui.sel = null; ui.targeting = null; renderFight(); }
 });

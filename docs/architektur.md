@@ -162,6 +162,7 @@ Die Inhalte laden als JSON-Module (`import … with { type: 'json' }`). Der Brow
 2. `core.restoreRoom(snapshot)` baut den Stand aus Startwert und Zugliste neu auf.
 3. Das Spiel zeigt den Bildschirm, der zum Stand passt.
 4. Schlägt Schritt 2 fehl, bleibt der Schnappschuss liegen. Das Lager erklärt es und löscht ihn erst nach der Bestätigung. Läuft die Diagnose, schreibt sie `run.restore_failed` ohne weitere Angaben.
+5. Zwei Fenster: `known` in `src/ui/app.js` hält den gespeicherten Text, den dieses Fenster zuletzt gelesen oder geschrieben hat. Weicht der Speicher davon ab, hat ein anderes Fenster gespeichert. Dann schreibt dieses Fenster nicht. Es übernimmt den neueren Streifzug und sagt es. Prüfung: `test/e2e/fenster.mjs`.
 
 ### 6.3 Streifzug endet
 

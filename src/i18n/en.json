@@ -151,6 +151,7 @@
   "node.desc.supply": "Crumbs and cheese rind: 30 % life.",
   "node.desc.guardian": "The guardian of this section. Afterwards 30 % life.",
   "map.title": "Where does Pip scurry?",
+  "run.other": "Another window has played on. This is its state.",
   "map.pick": "Tap a glowing node.",
   "map.set": "Dice and found items",
   "map.close": "Close",
