@@ -1,11 +1,12 @@
 // Service Worker: Das Spiel läuft nach dem ersten Start ohne Netz.
 // Beim Installieren speichert er alle Dateien der App. Danach liefert er sie aus dem Speicher.
 // Eine neue Version (VERSION) legt einen neuen Speicher an und löscht den alten.
-const VERSION = '0.15.0';
+const VERSION = '0.16.0';
 const CACHE = `dww-${VERSION}`;
 // <assets>
 const FILES = [
   "./",
+  "./abfluss.webp",
   "./fonts/OFL-AtkinsonHyperlegible.txt",
   "./fonts/OFL-Fredoka.txt",
   "./fonts/atkinson-hyperlegible-latin-400-italic.woff2",
@@ -16,11 +17,19 @@ const FILES = [
   "./fonts/atkinson-hyperlegible-latin-ext-700-normal.woff2",
   "./fonts/fredoka-latin-600-normal.woff2",
   "./fonts/fredoka-latin-ext-600-normal.woff2",
+  "./hinterhof.webp",
   "./icon-192.png",
   "./icon-512.png",
   "./icon-maskable-512.png",
   "./icon.svg",
+  "./kueche.webp",
+  "./ladentisch.webp",
+  "./lager.webp",
   "./manifest.webmanifest",
+  "./pip.webp",
+  "./regale.webp",
+  "./rollen.webp",
+  "./schankraum.webp",
   "./src/bot/common.js",
   "./src/bot/einsteiger.js",
   "./src/bot/planer.js",
@@ -57,6 +66,8 @@ const FILES = [
   "./src/ui/store.js",
   "./src/ui/timeline.js",
   "./styles.css",
+  "./tiere.webp",
+  "./tunnel.webp",
   "./vendor/truegames-core/client/ai-worker.js",
   "./vendor/truegames-core/client/ai.js",
   "./vendor/truegames-core/client/auth.js",
@@ -73,7 +84,9 @@ const FILES = [
   "./vendor/truegames-core/shared/engine.js",
   "./vendor/truegames-core/shared/names.js",
   "./vendor/truegames-core/shared/protocol.js",
-  "./vendor/truegames-core/shared/rng.js"
+  "./vendor/truegames-core/shared/rng.js",
+  "./wasser.webp",
+  "./zisterne.webp"
 ];
 // </assets>
 // Fingerabdrücke der Dateien, tools/build.mjs und tools/serve.mjs füllen sie

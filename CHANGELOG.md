@@ -1,5 +1,9 @@
 # Änderungen
 
+## 0.16.0 – 31.12.2026
+
+- Neun gemalte Kampfplätze, neue Illustrationen für Pips vier Rollen und 27 Gegner sowie ein übersichtlicheres Würfelbrett.
+
 ## 0.15.0 – 29.12.2026
 
 - Vier neue Seitenarten reagieren auf deinen Aufbau: Schwarm, Stachel, Sud und Fährte.

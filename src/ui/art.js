@@ -416,8 +416,28 @@ function pipCurl(o = {}) {
   </g>`;
 }
 
+// Alle Motive eines Bogens teilen sich dieselbe WebP-Datei. Negative
+// Offsets verschieben genau eine Zelle in das sichtbare SVG-Fenster.
+function printSprite(file, n, cell, cls) {
+  const x = -(cell % n)*100, y = -Math.floor(cell / n)*100;
+  return svg('0 0 100 100', `<image href="./${file}.webp" x="${x}" y="${y}" width="${n*100}" height="${n*100}"/>`, cls+' print');
+}
+const prints = [
+  ['pip',3,'kakerlake kellerspinne mausefalle',3],
+  ['tiere',4,'holzwurm weinfliegen alte-kellerspinne fassspinne gans mauz motte silberfischchen aufziehsoldat wollknaeuel schlagfalle zinnritter hofhahn wiegegewicht wachhund egel',0],
+  ['wasser',3,'flusskrebs schlammaal wasserratte schnecke panzerschnecke krebs aalknoten kroete',0],
+];
+const portraits = new Map(prints.flatMap(([file,n,names,start]) =>
+  names.split(' ').map((name,i) => [name,[file,n,i+start]])));
+
+export function fieldArt(name) {
+  return printSprite('pip',3,6+['atk','def','trick'].indexOf(name),'icon');
+}
+
 /** Pip als Bild. gear: Rolle (Zubehör), Standard Nadelfechter. o wie bei pipRig. */
 export function pip(gear = 'nadelfechter', o = {}) {
+  const role = ['nadelfechter','knopftraeger','huscher','kraeuterkundler'].indexOf(gear);
+  if (role >= 0) return o.curl ? printSprite('pip',3,1,'pip') : printSprite('rollen',2,role,'pip');
   return svg(o.up ? '-46 -56 94 78' : '-50 -48 102 70', pipRig(gear, o), 'pip');
 }
 
@@ -1102,6 +1122,7 @@ export const inkify = (s, w = 0.8, c = '#1a0d08', solid = false) => s.replace(so
 
 /** Gegner als Bild. Breite Wächter bekommen ein breiteres Bild. */
 export function enemy(id, width = 1) {
+  if (portraits.has(id)) return printSprite(...portraits.get(id),`enemy-art w${width}`);
   const box = width === 3 ? '-96 -60 192 100' : width === 2 ? '-72 -56 144 92' : '-48 -46 96 78';
   return svg(box, ENEMIES[id] ? inkify(ENEMIES[id](), width > 1 ? 1.1 : 0.8) : '<circle r="20" fill="#888"/>', `enemy-art w${width}`);
 }
@@ -1181,13 +1202,36 @@ export const shelf = (x, y, w) => `<path d="M${x} ${y} h${w} v5 h-${w}Z" fill="#
 export const jar = (x, y, w, h, fill = '#b5703a') => `<g><rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" rx="${f1(w * 0.25)}" fill="#cfe0e6" opacity=".25"/><rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" rx="${f1(w * 0.25)}" fill="none" stroke="#1a0e06" stroke-width=".7"/><rect x="${f1(x - w / 2 + 1.2)}" y="${f1(y - h * 0.65)}" width="${f1(w - 2.4)}" height="${f1(h * 0.65 - 1.2)}" rx="${f1(w * 0.2)}" fill="${fill}" opacity=".85"/><rect x="${f1(x - w / 2 - 0.6)}" y="${f1(y - h - 2.6)}" width="${f1(w + 1.2)}" height="3" rx="1" fill="#8a5a2e"/><path d="M${f1(x - w / 2 + 2)} ${f1(y - h + 3)} V${f1(y - 3)}" stroke="#fff" stroke-width="1.2" opacity=".45" stroke-linecap="round"/></g>`;
 
 /** Das Lager der Schenke als Bild für den Startbildschirm. */
+// Bleiglas und Mondlicht hinter den Fässern.
+export function moonWindow(k, x, y) {
+  return `<g transform="translate(${x} ${y})">
+    <defs>${lin(k+'sky',0,0,0,1,[[0,'#1b3156'],[1,'#73cac1']])}
+    ${rad(k+'blue',.5,.5,.5,[[0,'#75e4ff',.42],[1,'#64b6ff',0]])}</defs>
+    <circle r="86" fill="url(#${k}blue)"/>
+    <path d="M-23 4 L50 105 L128 104 L20 -13Z" fill="#80d7ec" opacity=".1"/>
+    <circle r="29" fill="#241525" stroke="#996339" stroke-width="2"/>
+    <circle r="24" fill="url(#${k}sky)" stroke="#da9c5a"/>
+    <path d="M-12 -17a10 10 0 1 0 14 12q-14 4-14-12" fill="#fff3cd"/>
+    <path d="M-22 8l9-7 9 10 10-7 5 4 5-10 7 6A23 23 0 0 1-22 8" fill="#263353"/>
+    <path d="M0 -24V24M-24 0H24" stroke="#312436" stroke-width="3"/>
+    <path d="M-30 27H30" stroke="#be8055" stroke-width="4"/>
+  </g>`;
+}
+
 export function storeroom({ withPip = true, gear = 'nadelfechter' } = {}) {
+  if (withPip && gear === 'nadelfechter') {
+    return svg('0 0 360 200', `<image href="./lager.webp" width="360" height="360" y="-25"/>
+      <ellipse cx="176" cy="174" rx="61" ry="8" fill="#190c09" opacity=".6"/>
+      <svg x="112" y="46" width="128" height="128" viewBox="0 0 100 100"><image href="./rollen.webp" width="200" height="200"/></svg>
+      ${motes(18,30,40,290,130,7)}`, 'scene');
+  }
   const k = uid('sr');
   return svg('0 0 360 200', `
     <rect width="360" height="200" fill="#1e120a"/>
     ${plankWall(k, 0, 168, { top: '#20130a', bottom: '#4e301a', seed: 11, step: 34 })}
     <path d="M0 22 H360 V36 H0Z" fill="#3a2414"/><path d="M0 22 H360" stroke="#7a5228" stroke-width="1.2" opacity=".6"/><path d="M0 36 H360" stroke="#000" stroke-width="5" opacity=".3"/>
     <path d="M150 36 V168 H164 V36Z" fill="#3a2414"/><path d="M151 36 V168" stroke="#7a5228" stroke-width="1" opacity=".5"/>
+    ${moonWindow(k, 119, 70)}
     ${cornerWeb(0, 36, 1.1, 'l')}
     ${shelf(222, 82, 130)}
     ${jar(240, 82, 14, 20, '#d9a441')}${jar(258, 82, 12, 16, '#7a2a3a')}${jar(330, 82, 16, 22, '#8fbf5a')}
@@ -1245,7 +1289,10 @@ export function die(p, { trapped = false, kind = 'num' } = {}) {
   const k = KINDS[kind];
   const tile = k ? `<rect x="-19" y="-19" width="38" height="38" rx="8" fill="${k.fill}"/>` : '';
   const mark = k && k.mark ? `<g transform="translate(16 -16)"><circle r="8" fill="#fff8ea" stroke="#2a170b" stroke-width="1.2"/><g fill="#2a170b">${k.mark}</g></g>` : '';
-  return svg('-25 -25 50 50', `<rect x="-23" y="-23" width="46" height="46" rx="10" class="wood"/>${tile}<g class="dots">${dots}</g>${web}${mark}`, 'die-art');
+  return svg('-25 -25 50 50', `<rect x="-23" y="-23" width="46" height="46" rx="10" class="wood"/>
+    <path d="M-23 10Q-21 17-13 17H13Q21 17 23 10V14Q23 24 13 24H-13Q-23 24-23 14Z" fill="#683718" opacity=".65"/>
+    <path d="M-20 1V-11Q-20-20-11-20H12Q18-20 20-14" fill="none" stroke="#fff5cf" stroke-width="2.4" opacity=".8"/>
+    ${tile}<g class="dots">${dots}</g>${web}${mark}`, 'die-art');
 }
 
 const ICONS = {

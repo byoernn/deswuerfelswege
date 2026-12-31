@@ -8,7 +8,7 @@ import {
   contentOf, chapterOf, placeError, trickError, enemyAt, threatAt, roleTricks, nextChoices, pips, fieldBonus, trickCost, eventOptionError, RULES, ATTACKS,
 } from '../rules/rules.js';
 import { STORIES, DEFAULT_STORY } from '../content/index.js';
-import { pip, enemy as enemyArt, die as dieArt, icon, storeroom } from './art.js';
+import { fieldArt, pip, enemy as enemyArt, die as dieArt, icon, storeroom } from './art.js';
 import * as scenes from './scenes.js';
 const { sectionScene, eventScene, portrait, backdrop, endScene } = scenes;
 import { store } from './store.js';
@@ -1311,7 +1311,9 @@ function renderArena(s, c, f) {
           e.block > 0 ? h('span', { class: 'eblock' }, raw(icon('shield')), String(e.block)) : null,
           e.poison > 0 ? h('span', { class: 'epoison' }, '☠', String(e.poison)) : null)))));
   }
-  const bg = h('div', { class: 'arena-bg', 'aria-hidden': 'true' }, raw(backdrop(chapterOf(s).sections[s.section].id)));
+  const room = chapterOf(s).sections[s.section].id;
+  const bg = h('div', { class: 'arena-bg', 'aria-hidden': 'true' }, raw(backdrop(room)),
+    h('img', { class:'painted-room', src: `./${room}.webp`, alt:'' }));
   return h('section', { class: 'arena', 'aria-label': t(`node.${s.node.type}`) }, bg, cells, h('div', { key: 'fx', keep: true, class: 'fx', 'aria-hidden': 'true' }));
 }
 
@@ -1339,9 +1341,9 @@ function renderTray(f) {
       h('button', { class: 'tool', disabled: !room.canUndo(), onclick: () => room.undo(), 'aria-label': t('tray.undo') }, raw(icon('undo')), h('span', {}, t('tray.undo')))));
 }
 
-function fieldButton(name, iconName, extra = null) {
+function fieldButton(name, extra = null) {
   return h('button', { class: `field f-${name}`, 'data-f': name, 'data-info': `field:${name}`, onclick: (ev) => onFieldTap(ev.currentTarget) },
-    raw(icon(iconName)), h('span', { class: 'fname' }, t(`field.${name}`)), extra);
+    raw(fieldArt(name)), h('span', { class: 'fname' }, t(`field.${name}`)), extra);
 }
 
 function renderFields(s, c, f) {
@@ -1356,9 +1358,9 @@ function renderFields(s, c, f) {
     }, col < f.col ? raw(icon('left')) : col > f.col ? raw(icon('right')) : raw(icon('paws')), h('span', { class: 'fname' }, col === f.col ? t('mov.here') : t(`col.${col}`))));
   }
   return h('section', { class: 'fields' },
-    fieldButton('atk', 'needle', f.mult > 1 ? h('small', { class: 'mult' }, `×${f.mult}`) : null),
-    fieldButton('def', 'shield', f.anchor > 0 ? h('small', { class: 'mult' }, `⚓ ${f.anchor}`) : null),
-    fieldButton('trick', 'pouch', h('span', { class: 'pouch' }, bar(f.pouch, f.pouchMax, 'pbar'), h('small', {}, t('field.pouch', { n: f.pouch, max: f.pouchMax })))),
+    fieldButton('atk', f.mult > 1 ? h('small', { class: 'mult' }, `×${f.mult}`) : null),
+    fieldButton('def', f.anchor > 0 ? h('small', { class: 'mult' }, `⚓ ${f.anchor}`) : null),
+    fieldButton('trick', h('span', { class: 'pouch' }, bar(f.pouch, f.pouchMax, 'pbar'), h('small', {}, t('field.pouch', { n: f.pouch, max: f.pouchMax })))),
     h('div', { class: 'movrow', role: 'group', 'aria-label': t('field.mov') }, movs));
 }
 

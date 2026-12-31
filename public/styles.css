@@ -133,7 +133,7 @@ body.in-fight { overflow: hidden; overscroll-behavior: none; }
 .enemy.empty { flex: 1; }
 /* --free: Höhe, die nach Absicht, Namensschild, Pip und Gefahr für den Gegner bleibt. */
 .enemy-art { width: min(86px, 100%); height: auto; }
-.arena .foe { --free: calc(72cqh - 108px); }
+.arena .foe { --free: calc(72cqh - 117px); }
 .arena .enemy-art { height: min(var(--free), 27cqw); width: auto; max-width: 100%; }
 .arena .foe.w2 .enemy-art { height: min(var(--free), 41cqw); }
 .arena .foe.w3 .enemy-art { height: min(var(--free), 48cqw); }
@@ -158,8 +158,8 @@ body.in-fight { overflow: hidden; overscroll-behavior: none; }
 .pipslot[data-col="0"] .pip { transform: scaleX(-1); } /* schaut in die Arena, nicht aus dem Bild */
 /* Niedrige Arena (kleines oder quer gehaltenes Handy): Schilder greifen ineinander, damit die Figuren groß bleiben. */
 @container (max-height: 290px) {
-  .arena .foe { --free: calc(73cqh - 57px); padding: 3px 2px 2px; }
-  .arena .foe.w3 { --free: calc(73cqh - 64px); }
+  .arena .foe { --free: calc(73cqh - 67px); padding: 3px 2px 2px; }
+  .arena .foe.w3 { --free: calc(73cqh - 76px); }
   .intent { margin-bottom: -10px; z-index: 2; position: relative; }
   .foe.w3 .intent { margin-bottom: -2px; }
   .eplate { margin-top: -8px; padding-bottom: 3px; }
@@ -687,3 +687,45 @@ h1[tabindex="-1"]:focus { outline: none; }
 .over-screen .fresh-count .record { margin: 0; }
 .over-screen .fresh { width: fit-content; max-width: 100%; margin: 14px auto 0; padding: 10px 16px; border: 2px solid var(--gold); border-radius: 16px; background: #3a2616; }
 @media (orientation: landscape) and (max-height: 500px) { .over-screen .fresh { margin-left: 51%; } }
+
+/* Mondlicht, geprägtes Leder und Messing */
+body { background: radial-gradient(ellipse at 50% 12%, #413040, #211824 54%, #130f18); }
+.start h1 { color: #ffda84; text-shadow: 0 2px #8c4021, 0 4px 8px #110911; }
+.start .story { color: #a4d9d4; letter-spacing: .05em; }
+.start .story::before, .start .story::after { content: '◆'; color: #d99751; font-size: .6em; margin: 0 12px; vertical-align: middle; }
+.start .btn, .page .btn {
+  border-radius: 9px; border: 1px solid #bc8354;
+  background: linear-gradient(#513438,#301f29);
+  box-shadow: inset 0 0 0 3px #241622, inset 0 0 0 4px #ffdb9a33, 0 3px 4px #120e16;
+}
+.start .btn.primary, .page .btn.primary {
+  background: linear-gradient(#ffe69a,#f3b353 75%,#ce773a);
+  border-color: #ffdc8c; box-shadow: inset 0 0 0 3px #f4b859,inset 0 0 0 4px #9a572a,0 4px #73341b;
+}
+.tray { background: radial-gradient(ellipse at top,#275358,#112b32); box-shadow: inset 0 0 0 1px #bc8954, inset 0 3px 9px #0e0b15; }
+.arena-bg::after { content:''; position:absolute; inset:0; background:linear-gradient(115deg,#38538155,transparent 45%,#ffb44c10),radial-gradient(ellipse,transparent 52%,#190f235c); }
+.arena { outline: 1px solid #98623e; }
+
+/* Die alte Bühne bleibt sichtbar, bis die Illustration geladen ist. */
+.painted-room { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 34%; }
+.arena-bg::after { background:linear-gradient(#1a0e12aa, #180e131a 32%,#10091755),radial-gradient(ellipse,transparent 58%,#16071880); }
+.arena .col:not([data-col="2"])::after { top:35%; background:linear-gradient(transparent,#ffe8aa99); }
+.arena .col.here { background:linear-gradient(transparent 46%,#ffc5545e); }
+.arena .col.hot { background:linear-gradient(transparent 46%,#d7382873); }
+.print { overflow:hidden; }
+.arena .print { filter:drop-shadow(0 3px 2px #1a0809b8); }
+.print.enemy-art image, .pip.print image { transform-origin:50px 94px; }
+@media (prefers-reduced-motion:no-preference) {
+  .arena .print.enemy-art image, .arena .pip.print image { animation:g-breathe 3s ease-in-out infinite; }
+}
+.top { background:linear-gradient(#573221,#2d1714); box-shadow:inset 0 0 0 1px #945738; border-radius:9px; padding:4px 6px; }
+.field:not(.f-mov) {
+  background:repeating-linear-gradient(2deg,#ffedbb20 0 1px,transparent 2px 6px),linear-gradient(115deg,#db9856,#ffe1a3 47%,#d69856);
+  border-color:#be7736; color:#371c14; font-family:Georgia,serif; font-size:1rem;
+}
+.field:not(.f-mov):not(.over):not(.ok) {box-shadow:inset 0 0 0 2px #ffe4a0, inset 0 0 0 3px #8f5127, 0 2px #6e331c;}
+.field .print {width:34px;height:34px;}
+.field .mult {color:#452516}
+.field .pouch small {font-weight:bold;}
+.f-mov { background:linear-gradient(#67442e,#38201b);color:#ffe0a6;border:1px solid #aa7348; }
+@media(max-height:700px){.field .print{width:24px;height:24px}.top{padding:1px 3px}.field:not(.f-mov){font-size:.875rem}}
